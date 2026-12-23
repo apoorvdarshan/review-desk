@@ -13,155 +13,132 @@
   })();
 </script>
 <style>
-  @font-face { font-family: "Bricolage"; src: url("/display.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
   /* Colour only ever means a star rating (the macaw's feathers, yellow to scarlet). Solid ink means it's your turn, or your words. */
   :root {
-    --page: #ebebea; --sheet: #ffffff; --raise: #f4f4f3; --press: #e6e6e4; --rule: #dcdcd9; --staff: #c4c4c0;
-    --ink: #0a0a0a; --soft: #51514e; --quiet: #6f6f6b; --turned: #ffffff; --pick: #ffffff; --weave: none;
-    --s5: #c98500; --s4: #cc6a00; --s3: #cb4f12; --s2: #c4351c; --s1: #b01512;
+    --page: #f1f1ef; --sheet: #ffffff; --raise: #f1f1ef; --press: #e4e4e1; --rule: #dededb;
+    --ink: #0d0d0d; --soft: #444441; --quiet: #686864; --turned: #ffffff;
+    --s5: #a86c00; --s4: #b35a00; --s3: #bd4a12; --s2: #bd3119; --s1: #a81412;
     color-scheme: light;
   }
   :root[data-theme="dark"] {
-    --page: #000000; --sheet: #0c0c0c; --raise: #161616; --press: #212121; --rule: #242424; --staff: #343434;
-    --ink: #f4f4f2; --soft: #a8a8a4; --quiet: #868682; --turned: #0a0a0a; --pick: #212121;
-    --s5: #ffc42e; --s4: #ff9f2a; --s3: #ff7a33; --s2: #ff553b; --s1: #f5322a;
-    --weave: linear-gradient(45deg, #0b0b0b 25%, transparent 25% 75%, #0b0b0b 75%) 0 0 / 6px 6px, linear-gradient(45deg, #0b0b0b 25%, transparent 25% 75%, #0b0b0b 75%) 3px 3px / 6px 6px;
+    --page: #000000; --sheet: #0d0d0d; --raise: #1a1a1a; --press: #282828; --rule: #262626;
+    --ink: #f5f5f3; --soft: #c4c4c0; --quiet: #9b9b96; --turned: #0a0a0a;
+    --s5: #ffc42e; --s4: #ff9f2a; --s3: #ff7f3a; --s2: #ff6248; --s1: #ff4d43;
     color-scheme: dark;
   }
   * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--press) transparent; }
   html, body { height: 100%; margin: 0; }
-  body { background: var(--weave), var(--page); background-color: var(--page); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased;
-         display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
-  button, input, textarea { font: inherit; color: inherit; }
+  body { background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+  button, input, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; background: none; padding: 0; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  h1, h2, .figure, .face { font-family: "Bricolage", system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+  h1, h2, h3 { margin: 0; letter-spacing: -.012em; }
   .r5 { --tone: var(--s5); } .r4 { --tone: var(--s4); } .r3 { --tone: var(--s3); } .r2 { --tone: var(--s2); } .r1 { --tone: var(--s1); }
-  .stars { color: var(--tone); letter-spacing: .06em; white-space: nowrap; font-size: 13px; }
-  .stars i { font-style: normal; color: var(--staff); }
-  .stars.part { width: fit-content; background: linear-gradient(90deg, var(--tone) var(--part), var(--staff) 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .app { width: 24px; height: 24px; border-radius: 7px; object-fit: cover; flex: none; display: inline-grid; place-items: center; background: var(--ink); color: var(--turned); font-weight: 700; font-size: 12px; }
+  .stars { color: var(--tone); letter-spacing: .05em; white-space: nowrap; font-size: 14px; }
+  .stars i { font-style: normal; opacity: .28; }
+  .avg { color: var(--tone); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .app { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; flex: none; display: inline-grid; place-items: center; background: var(--ink); color: var(--turned); font-weight: 700; font-size: 13px; }
 
-  header { display: flex; align-items: center; gap: 8px 14px; padding: 16px 26px 0; }
-  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
-  .brand img { width: 42px; height: 42px; display: block; }
-  .brand h1 { font-size: 23px; }
+  header { display: flex; align-items: center; gap: 8px 12px; padding: 12px 22px; }
+  .brand { display: flex; align-items: center; gap: 11px; margin-right: auto; }
+  .brand img { width: 36px; height: 36px; display: block; }
+  .brand h1 { font-size: 19px; }
   .links { display: flex; align-items: center; gap: 2px; }
-  .links a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border-radius: 999px; color: var(--soft); text-decoration: none; font-size: 13px; white-space: nowrap; }
+  .links a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border-radius: 999px; color: var(--soft); text-decoration: none; font-size: 14px; white-space: nowrap; }
   .links a:hover { background: var(--press); color: var(--ink); }
   .links svg { width: 16px; height: 16px; flex: none; }
   .tool { background: var(--raise); border-radius: 999px; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  :root[data-theme="light"] header .tool { background: var(--sheet); }
   .tool:hover { background: var(--press); }
   .tool svg { width: 16px; height: 16px; }
   .tool.busy svg { animation: turn 1s linear infinite; }
   @keyframes turn { to { transform: rotate(360deg); } }
 
-  /* the staff: five lines for five stars, one note per review */
-  #score { display: grid; grid-template-columns: 224px minmax(0, 1fr); padding: 6px 26px 14px; }
-  .clef { align-self: center; padding-bottom: 14px; }
-  .clef .figure { font-size: 76px; line-height: .92; letter-spacing: -.055em; }
-  .clef .stars { font-size: 17px; display: block; margin-top: 6px; }
-  .clef p { margin: 1px 0 0; color: var(--soft); font-size: 13px; }
-  .staffwrap { overflow-x: auto; overflow-y: hidden; }
-  .staff { position: relative; height: 200px; min-width: 560px; }
-  .line { position: absolute; left: 0; right: 0; height: 26px; margin-top: -13px; text-align: left; }
-  .line::after { content: ""; position: absolute; left: 48px; right: 0; top: 12.5px; height: 1px; background: var(--staff); }
-  .line span { position: sticky; display: inline-block; left: 0; z-index: 4; background: var(--page); font-size: 12.5px; color: var(--tone); padding: 1px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-  .line:hover span { background: var(--press); }
-  .line[aria-pressed="true"] span { background: var(--tone); color: var(--turned); font-weight: 700; }
-  .line[aria-pressed="true"]::after { background: var(--tone); }
-  .month { position: absolute; bottom: 0; font-size: 12px; color: var(--quiet); padding-left: 6px; white-space: nowrap; }
-  .month::before { content: ""; position: absolute; left: 0; bottom: 27px; top: auto; height: 132px; width: 1px; background: var(--rule); }
-  .note { position: absolute; width: 13px; height: 10px; margin: -5px 0 0 -6.5px; color: var(--tone); z-index: 1; }
-  .note::before { content: ""; position: absolute; inset: 0; border-radius: 50%; transform: rotate(-22deg); background: currentColor; }
-  .note::after { content: ""; position: absolute; width: 1.6px; height: 21px; background: currentColor; left: 11.5px; bottom: 5px; }
-  .note.top::after { left: 0; bottom: auto; top: 5px; }
-  .note.top.over::after { height: 11px; }
-  .note.waiting::before { background: var(--page); border: 2.5px solid currentColor; inset: -1.5px; }
-  .note.faded { opacity: .18; }
-  .note:hover, .note.on { z-index: 3; }
-  .note:hover::before { transform: rotate(-22deg) scale(1.3); }
-  .note.on { color: var(--ink); }
-  .note.on::before { transform: rotate(-22deg) scale(1.5); }
+  main { display: grid; grid-template-columns: 262px minmax(340px, 430px) minmax(0, 1fr); min-height: 0; }
 
-  main { display: grid; grid-template-columns: 224px minmax(300px, 410px) minmax(0, 1fr); min-height: 0; padding-left: 26px; }
-  nav { overflow-y: auto; padding: 0 18px 24px 0; margin-left: -9px; }
-  nav button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 7px 9px; border-radius: 11px; text-align: left; color: var(--soft); }
-  nav button:hover { background: var(--raise); color: var(--ink); }
-  nav button[aria-pressed="true"] { background: var(--pick); color: var(--ink); font-weight: 600; }
-  nav button > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  nav .n { margin-left: auto; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
-  nav .n.due, .views .due b { background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 8px; font-weight: 700; }
-  nav .glyph { display: grid; place-items: center; width: 24px; height: 24px; flex: none; font-size: 19px; line-height: 1; }
-  nav .glyph svg { width: 19px; height: 19px; }
-  nav h2 { font-size: 15px; letter-spacing: -.005em; margin: 20px 9px 5px; }
+  /* the rail: one total for everything, then each store and each app */
+  nav { overflow-y: auto; padding: 0 14px 24px; }
+  nav button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; text-align: left; }
+  nav button:hover { background: var(--raise); }
+  nav button[aria-pressed="true"] { background: var(--press); }
+  :root[data-theme="light"] nav button[aria-pressed="true"] { background: var(--sheet); }
+  nav button > span:nth-child(2) { min-width: 0; line-height: 1.35; }
+  nav b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav small { display: block; font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  nav .whole { padding: 12px 12px 13px; gap: 14px; margin-bottom: 4px; }
+  nav .whole .avg { font-size: 46px; line-height: 1; font-weight: 700; letter-spacing: -.04em; color: var(--ink); }
+  nav .glyph { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--soft); }
+  nav .glyph svg { width: 20px; height: 20px; }
+  nav h2 { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--quiet); margin: 16px 10px 4px; }
+  .due { margin-left: auto; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 8px; font-size: 13px; line-height: 21px; font-weight: 700; }
 
-  .column { background: var(--sheet); border-radius: 24px 0 0 0; border-right: 1px solid var(--rule); display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
-  .sift { padding: 14px 14px 8px; }
-  .sift input { width: 100%; border: 0; background: var(--raise); border-radius: 999px; padding: 9px 17px; }
-  .sift input::placeholder { color: var(--quiet); }
-  .views { display: flex; gap: 2px; margin-top: 9px; }
-  .views button { white-space: nowrap; padding: 6px 12px; border-radius: 999px; color: var(--soft); font-size: 13.5px; }
+  .column { background: var(--sheet); border-radius: 18px 0 0 0; border-right: 1px solid var(--rule); display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+  .sift { padding: 14px 14px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 10px; }
+  .sift input, .sift select { width: 100%; min-width: 0; border: 0; background: var(--raise); border-radius: 10px; padding: 9px 13px; }
+  .sift input::placeholder { color: var(--quiet); opacity: 1; }
+  .sift select { padding: 7px 30px 7px 13px; font-size: 14px; text-overflow: ellipsis; appearance: none; background: var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .sift select:disabled { opacity: .45; }
+  .narrow { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; }
+  .views { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .views button { white-space: nowrap; padding: 6px 11px; border-radius: 999px; color: var(--soft); font-size: 14px; }
   .views button:hover { background: var(--raise); color: var(--ink); }
   .views button[aria-pressed="true"] { background: var(--press); color: var(--ink); font-weight: 600; }
-  .views b { font-weight: 500; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .views span { margin-left: 6px; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .views .due { padding: 0 7px; color: var(--turned); font-weight: 700; }
   #list { overflow-y: auto; padding: 0 8px 24px; }
-  #list h3 { position: sticky; top: 0; z-index: 1; background: var(--sheet); font: 600 13px/1.4 system-ui, -apple-system, sans-serif; color: var(--quiet); margin: 0; padding: 12px 12px 6px; display: flex; justify-content: space-between; }
+  #list h3 { position: sticky; top: 0; z-index: 1; background: var(--sheet); font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--quiet); padding: 13px 12px 7px; display: flex; justify-content: space-between; }
   #list h3 span { font-weight: 400; font-variant-numeric: tabular-nums; }
-  .row { width: 100%; text-align: left; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 13px; padding: 11px 12px 12px; border-radius: 14px; }
-  .row:hover { background: var(--raise); }
-  .row.on { background: var(--press); }
-  .face { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--raise); color: var(--tone); font-size: 18px; flex: none; }
-  .row:hover .face { background: var(--press); } .row.on .face { background: var(--sheet); }
-  .face .app { position: absolute; right: -5px; bottom: -3px; width: 19px; height: 19px; border-radius: 6px; font-size: 10px; }
-  .row .face { grid-row: span 3; margin-top: 2px; }
-  .row .name { font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .name span { font-weight: 400; margin-left: 6px; }
-  .row time { color: var(--quiet); font-size: 12.5px; white-space: nowrap; }
-  .row .meta { grid-column: 2 / -1; display: flex; gap: 10px; align-items: center; min-width: 0; }
-  .row p { grid-column: 2 / -1; margin: 3px 0 0; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.45; }
-  .row p b { color: var(--ink); font-weight: 600; }
-  .tag { font-size: 12px; font-weight: 700; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 9px; line-height: 19px; white-space: nowrap; }
-  .tag.fine { color: var(--quiet); background: none; font-weight: 400; padding: 0; overflow: hidden; text-overflow: ellipsis; }
+  .row { width: 100%; text-align: left; display: block; padding: 11px 12px 12px; border-radius: 12px; }
+  .row > span { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+  button.row:hover { background: var(--raise); }
+  .row.on, button.row.on:hover { background: var(--press); }
+  .row b { font-weight: 640; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row time { margin-left: auto; color: var(--quiet); font-size: 13.5px; white-space: nowrap; }
+  .row .meta { color: var(--quiet); font-size: 13.5px; white-space: nowrap; overflow: hidden; }
+  .row .meta em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+  .row .words { margin-top: 4px; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; }
+  .row .words strong { color: var(--ink); font-weight: 600; }
+  .tag { font-size: 12.5px; font-weight: 700; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 9px; line-height: 20px; }
+  .sums { display: none; }
 
   /* one review, read as a conversation */
   #talk { background: var(--sheet); overflow-y: auto; min-width: 0; container-type: inline-size; }
-  .talk { max-width: 940px; padding: 34px 48px 56px; }
-  .who { display: flex; gap: 17px; align-items: center; }
-  .who .face { width: 60px; height: 60px; font-size: 27px; }
-  .who .face .app { width: 27px; height: 27px; border-radius: 8px; right: -7px; bottom: -4px; font-size: 13px; }
-  .who b { font-size: 18px; font-weight: 650; display: block; line-height: 1.35; }
-  .who p { margin: 0; color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 16px; }
-  .who > .stars { margin-left: auto; font-size: 25px; align-self: flex-start; }
-  .pair { display: grid; gap: 30px 44px; margin-top: 30px; }
-  .talk h2 { font-size: 33px; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; }
-  .talk h2.long { font-size: 24px; line-height: 1.32; font-weight: 560; letter-spacing: -.012em; text-wrap: pretty; }
-  .said { font-size: 17px; line-height: 1.62; margin: 13px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 68ch; }
-  .said:first-child { margin-top: 0; font-size: 18px; }
-  .first-said { color: var(--soft); font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
-  .first-said h3 { font: 600 13px/1.4 system-ui, -apple-system, sans-serif; color: var(--quiet); margin: 0 0 7px; }
+  .talk { max-width: 920px; padding: 30px 44px 56px; }
+  .who { display: flex; gap: 15px; align-items: flex-start; }
+  .who .app { width: 46px; height: 46px; border-radius: 12px; font-size: 20px; margin-top: 3px; }
+  .who b { font-size: 20px; font-weight: 680; display: block; line-height: 1.35; letter-spacing: -.012em; }
+  .who p { margin: 1px 0 0; color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .who > .stars { margin-left: auto; font-size: 22px; line-height: 1.3; }
+  .pair { display: grid; gap: 28px 40px; margin-top: 30px; }
+  .talk h2 { font-size: 27px; line-height: 1.25; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+  .talk h2.long { font-size: 21px; line-height: 1.45; font-weight: 560; text-wrap: pretty; }
+  .said { font-size: 18px; line-height: 1.6; margin: 11px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 66ch; }
+  .said:first-child { margin-top: 0; }
+  .first-said { color: var(--soft); line-height: 1.6; overflow-wrap: anywhere; }
+  .first-said h3 { font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--quiet); margin: 0 0 6px; }
   .first-said p { margin: 0 0 6px; white-space: pre-wrap; }
   .first-said p.t { font-weight: 600; color: var(--ink); }
-  @container (min-width: 700px) { .pair.two { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .pair.two .first-said { padding-top: 7px; } }
-  .facts { display: flex; flex-wrap: wrap; gap: 3px 20px; margin: 24px 0 0; color: var(--quiet); font-size: 13px; }
-  .answer { margin: 40px 0 0 auto; width: fit-content; max-width: min(580px, 92%); min-width: 230px; }
-  .answer blockquote { margin: 0; background: var(--ink); color: var(--turned); border-radius: 22px 22px 5px 22px; padding: 14px 20px; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; width: fit-content; margin-left: auto; }
+  @container (min-width: 700px) { .pair.two { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .pair.two .first-said { padding-top: 5px; } }
+  .facts { display: flex; flex-wrap: wrap; gap: 3px 20px; margin: 22px 0 0; color: var(--quiet); font-size: 14px; }
+  .answer { margin: 36px 0 0 auto; width: fit-content; max-width: min(600px, 92%); min-width: 230px; }
+  .answer blockquote { margin: 0; background: var(--ink); color: var(--turned); border-radius: 20px 20px 5px 20px; padding: 14px 20px; font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; width: fit-content; margin-left: auto; }
   .answer .in { margin: 10px 4px 0; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .answer footer { color: var(--quiet); font-size: 13px; margin: 8px 4px 0; text-align: right; }
-  .event { margin: 28px 0 0; padding: 13px 18px; background: var(--raise); border-radius: 14px; display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; color: var(--soft); }
+  .answer footer { color: var(--quiet); font-size: 14px; margin: 8px 4px 0; text-align: right; }
+  .event { margin: 28px 0 0; padding: 13px 18px; background: var(--raise); border-radius: 12px; display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; color: var(--soft); }
   .event.warn { color: var(--ink); font-weight: 600; }
   .event a { font-weight: 600; text-underline-offset: 3px; color: var(--ink); }
   details { margin-top: 18px; color: var(--soft); }
   details p { white-space: pre-wrap; }
   form { margin-top: 36px; }
   form label { font-weight: 600; display: block; margin-bottom: 10px; }
-  textarea { width: 100%; min-height: 132px; resize: vertical; border: 0; background: var(--raise); border-radius: 18px; padding: 15px 18px; font-size: 16px; line-height: 1.5; display: block; }
+  textarea { width: 100%; min-height: 132px; resize: vertical; border: 0; background: var(--raise); border-radius: 14px; padding: 15px 18px; font-size: 16.5px; line-height: 1.55; display: block; }
   .starters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 11px; }
-  .starters button { background: var(--raise); border-radius: 999px; padding: 5px 13px; font-size: 13px; color: var(--soft); }
+  .starters button { background: var(--raise); border-radius: 999px; padding: 5px 13px; font-size: 14px; color: var(--soft); }
   .starters button:hover { background: var(--press); color: var(--ink); }
   .send { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-  .send .count { margin-right: auto; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .send .count { margin-right: auto; color: var(--quiet); font-size: 14px; font-variant-numeric: tabular-nums; }
   .send .count.over { color: var(--ink); font-weight: 700; }
   .main { background: var(--ink); color: var(--turned); border-radius: 999px; padding: 10px 22px; font-weight: 650; }
   .main:hover { opacity: .86; }
@@ -169,53 +146,56 @@
   .plain { color: var(--soft); border-radius: 999px; padding: 10px 14px; }
   .plain:hover { background: var(--raise); color: var(--ink); }
   .wrong { font-weight: 600; margin: 12px 0 0; }
-  .empty { padding: 46px 30px; color: var(--soft); max-width: 46ch; }
-  .empty h2 { color: var(--ink); font-size: 22px; margin-bottom: 6px; }
+  .empty { padding: 42px 26px; color: var(--soft); max-width: 48ch; }
+  .empty h2 { color: var(--ink); font-size: 20px; margin-bottom: 6px; }
+  .empty p { margin: 0 0 10px; }
   .back { display: none; }
-  #trouble { color: var(--ink); background: var(--press); border-radius: 12px; padding: 9px 13px; margin: 4px 4px 8px; font-size: 13px; }
-  #trouble:empty { display: none; }
+  #trouble { color: var(--ink); background: var(--press); border-radius: 12px; padding: 9px 13px; margin: 10px 4px 4px; font-size: 14px; }
+
+  /* all stars, also the ones without words */
+  .lead { font-size: 17px; color: var(--soft); margin: 6px 0 0; max-width: 60ch; }
+  .shops { display: grid; gap: 34px 52px; margin-top: 30px; }
+  @container (min-width: 660px) { .shops.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .shops h3 { font-size: 17px; font-weight: 650; }
+  .shops p { margin: 2px 0 14px; color: var(--soft); }
+  .shops table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .shops td { padding: 7px 0; border-top: 1px solid var(--rule); }
+  .shops td:nth-child(n+2) { text-align: right; padding-left: 14px; white-space: nowrap; }
+  .shops td:last-child { color: var(--soft); width: 52px; }
+  .shops .bars td:nth-child(2) { width: 100%; }
+  .bar { display: block; height: 10px; border-radius: 5px; min-width: 3px; background: var(--tone); }
+  .shops small { display: block; font-size: 14px; color: var(--quiet); margin-top: 14px; }
 
   @media (max-width: 1080px) {
-    #score { grid-template-columns: 160px minmax(0, 1fr); }
-    .clef .figure { font-size: 58px; }
-    main { grid-template-columns: minmax(290px, 360px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding-left: 0; }
-    nav { grid-column: 1 / -1; display: flex; align-items: center; gap: 2px; overflow-x: auto; padding: 0 20px 12px; margin: 0; scrollbar-width: none; }
-    nav button { width: auto; flex: none; }
-    nav h2 { margin: 0 4px 0 14px; white-space: nowrap; }
-    nav .n { margin-left: 0; }
+    main { grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .views { gap: 0; } .views button { padding: 6px 10px; }
+    nav { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; }
+    nav button, nav .whole { width: auto; flex: none; margin: 0; padding: 7px 12px 7px 9px; gap: 10px; }
+    nav .whole .avg { font-size: 34px; }
+    nav h2 { display: none; }
+    nav .due { margin-left: 2px; }
     .column { border-radius: 0; }
-    .talk { padding: 26px 30px 40px; }
+    .talk { padding: 24px 28px 40px; }
   }
   @media (max-width: 720px) {
-    header, #score { padding-left: 16px; padding-right: 16px; }
-    header { gap: 6px; }
+    header { gap: 6px; padding: 12px 14px; }
     .links span, .tool span { display: none; }
     .links a { padding: 0 8px; }
     .tool { padding: 0 10px; }
-    .brand { gap: 9px; } .brand img { width: 36px; height: 36px; } .brand h1 { font-size: 20px; white-space: nowrap; }
-    #score { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 14px; padding-bottom: 8px; }
-    .clef { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: center; padding: 0; }
-    .clef .figure { font-size: 54px; grid-row: span 2; }
-    .clef .stars { margin: 0; align-self: end; } .clef p { align-self: start; }
-    .staff { height: 164px; }
-    nav { padding: 0 10px 8px; }
+    .brand { gap: 9px; } .brand h1 { white-space: nowrap; }
     main { grid-template-columns: minmax(0, 1fr); }
-    .column { border: 0; border-radius: 22px 22px 0 0; }
+    .column { border: 0; }
+    .sift input, .sift select, textarea { font-size: 16px; }
     #talk { display: none; }
     body.reading #talk { display: block; position: fixed; inset: 0; z-index: 9; }
-    .talk { padding: 16px 20px 40px; }
-    .talk h2 { font-size: 27px; } .talk h2.long { font-size: 21px; }
-    .who > .stars { display: none; } .small-stars { display: inline !important; }
-    .back { display: inline-flex; margin: 0 0 14px -14px; }
-  }
-  .small-stars { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .note::before { transition: transform .15s; }
-    .first .note { animation: land .5s cubic-bezier(.2, 1.3, .5, 1) backwards; animation-delay: min(calc(var(--i) * 6ms), 1.1s); }
-    @keyframes land { from { opacity: 0; translate: 0 -26px; } }
+    .talk { padding: 14px 18px 40px; }
+    .talk h2 { font-size: 24px; } .talk h2.long { font-size: 20px; }
+    .who { flex-wrap: wrap; } .who > div { flex: 1; min-width: 0; } .who > .stars { margin: 0; flex-basis: 100%; }
+    .back { display: inline-flex; margin: 0 0 12px -14px; }
+    .sums { display: block; width: calc(100% - 8px); margin: 10px 4px 2px; padding: 11px 14px; border-radius: 12px; background: var(--raise); font-weight: 600; text-align: left; }
   }
 </style>
-<body class="first">
+<body>
 <header>
   <div class="brand"><img src="/logo.svg" alt=""><h1>Review desk</h1></div>
   <div class="links">
@@ -226,16 +206,13 @@
   <button class="tool" id="sync" title="Fetch new reviews from the stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.500M4 13a8 8 0 0 0 14.500 3.500L21 14m0 5.500V14h-5.500"/></svg><span>Refresh</span></button>
   <button class="tool" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </header>
-<section id="score" aria-label="Every review over time, by stars">
-  <div class="clef" id="clef"></div>
-  <div class="staffwrap"><div class="staff" id="staff"></div></div>
-</section>
 <main>
-  <nav id="apps" aria-label="Apps, stores and countries"></nav>
+  <nav id="apps" aria-label="Ratings by store and app"></nav>
   <div class="column">
     <div class="sift">
       <input id="find" type="search" placeholder="Search words, people or countries" aria-label="Search reviews">
       <div class="views" id="views" role="group" aria-label="Which reviews"></div>
+      <div class="narrow"><select id="stars" aria-label="Stars"></select><select id="land" aria-label="Country"></select></div>
     </div>
     <div id="list" aria-label="Reviews"></div>
   </div>
@@ -249,127 +226,160 @@ const MARK = { ios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   android: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 4.5v15l13-7.5z"/></svg>' };
 const ISO = "ABWAWAFGAFAGOAOAIAAIALAAXALBALANDADAREAEARGARARMAMASMASATAAQATFTFATGAGAUSAUAUTATAZEAZBDIBIBELBEBENBJBESBQBFABFBGDBDBGRBGBHRBHBHSBSBIHBABLMBLBLRBYBLZBZBMUBMBOLBOBRABRBRBBBBRNBNBTNBTBVTBVBWABWCAFCFCANCACCKCCCHECHCHLCLCHNCNCIVCICMRCMCODCDCOGCGCOKCKCOLCOCOMKMCPVCVCRICRCUBCUCUWCWCXRCXCYMKYCYPCYCZECZDEUDEDJIDJDMADMDNKDKDOMDODZADZECUECEGYEGERIERESHEHESPESESTEEETHETFINFIFJIFJFLKFKFRAFRFROFOFSMFMGABGAGBRGBGEOGEGGYGGGHAGHGIBGIGINGNGLPGPGMBGMGNBGWGNQGQGRCGRGRDGDGRLGLGTMGTGUFGFGUMGUGUYGYHKGHKHMDHMHNDHNHRVHRHTIHTHUNHUIDNIDIMNIMINDINIOTIOIRLIEIRNIRIRQIQISLISISRILITAITJAMJMJEYJEJORJOJPNJPKAZKZKENKEKGZKGKHMKHKIRKIKNAKNKORKRKWTKWLAOLALBNLBLBRLRLBYLYLCALCLIELILKALKLSOLSLTULTLUXLULVALVMACMOMAFMFMARMAMCOMCMDAMDMDGMGMDVMVMEXMXMHLMHMKDMKMLIMLMLTMTMMRMMMNEMEMNGMNMNPMPMOZMZMRTMRMSRMSMTQMQMUSMUMWIMWMYSMYMYTYTNAMNANCLNCNERNENFKNFNGANGNICNINIUNUNLDNLNORNONPLNPNRUNRNZLNZOMNOMPAKPKPANPAPCNPNPERPEPHLPHPLWPWPNGPGPOLPLPRIPRPRKKPPRTPTPRYPYPSEPSPYFPFQATQAREUREROURORUSRURWARWSAUSASDNSDSENSNSGPSGSGSGSSHNSHSJMSJSLBSBSLESLSLVSVSMRSMSOMSOSPMPMSRBRSSSDSSSTPSTSURSRSVKSKSVNSISWESESWZSZSXMSXSYCSCSYRSYTCATCTCDTDTGOTGTHATHTJKTJTKLTKTKMTMTLSTLTONTOTTOTTTUNTNTURTRTUVTVTWNTWTZATZUGAUGUKRUAUMIUMURYUYUSAUSUZBUZVATVAVCTVCVENVEVGBVGVIRVIVNMVNVUTVUWLFWFWSMWSYEMYEZAFZAZMBZMZWEZWXKSXK";
 const alpha2 = Object.fromEntries((ISO.match(/.{5}/g) || []).map((x) => [x.slice(0, 3), x.slice(3)]));
-let D = { apps: [], reviews: [], errors: {}, templates: [] }, view = "all", app = "", shop = "", land = "", stars = 0, find = "", open = "", drafts = {}, asking = false, problem = "", shownKey = "";
+let D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [] }, tag = "", started = false;
+let view = "all", app = "", shop = "", land = "", stars = 0, find = "", open = "", drafts = {}, asking = false, problem = "", shownKey = "";
+let rows = [], drawn = 0, month = "", sums = {};       // the list on screen: only what has been scrolled to is drawn
 
 const appOf = (r) => D.apps.find((a) => a.key === r.app) || { name: r.app, key: r.app };
-const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
-const starRow = (n, more = "") => `<span class="stars r${n} ${more}" role="img" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
-const face = (r) => `<span class="face r${r.stars}" aria-hidden="true">${esc(([...(r.author || "?").trim()][0] || "?").toUpperCase())}${icon(appOf(r))}</span>`;
+const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="" decoding="async">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
+const tone = (n) => "r" + Math.min(5, Math.max(1, Math.round(n)));
+const starRow = (n) => `<span class="stars r${n}" role="img" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
 const needs = (r) => r.status === "waiting" || r.status === "changed";
 const plural = (n, one, many) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
-const day = (d, long) => new Date(d).toLocaleDateString(undefined, long ? { day: "numeric", month: "long", year: "numeric" }
-  : { day: "numeric", month: "short", ...(new Date(d).getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
-const names = (type) => { const d = new Intl.DisplayNames(undefined, { type }); return (code) => { try { return d.of(code); } catch { return code; } }; };
+const dates = (o) => { const f = new Intl.DateTimeFormat(undefined, o); return (d) => f.format(new Date(d)); };      // one formatter each: making them is slow
+const dayLong = dates({ day: "numeric", month: "long", year: "numeric" }), dayShort = dates({ day: "numeric", month: "short" });
+const dayYear = dates({ day: "numeric", month: "short", year: "numeric" }), monthOf = dates({ month: "long", year: "numeric" });
+const thisYear = String(new Date().getFullYear());
+const day = (d) => d.startsWith(thisYear) ? dayShort(d) : dayYear(d);
+const names = (type) => { const d = new Intl.DisplayNames(undefined, { type }), known = {}; return (code) => { try { return known[code] ||= d.of(code); } catch { return code; } }; };
 const region = names("region"), speech = names("language");
+const flag = (two) => String.fromCodePoint(...[...two.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)));
 function country(code) {
   const two = alpha2[code];
-  return two ? { flag: String.fromCodePoint(...[...two].map((c) => 127397 + c.charCodeAt(0))), name: region(two) } : code ? { flag: "", name: code } : null;
+  return two ? { flag: flag(two), name: region(two) } : code ? { flag: "", name: code } : null;
 }
 const english = (r) => r.translation || r;                               // what to show first: the owner's language
-const spoken = (r) => { const l = r.lang || r.language; return l && l !== "none" ? speech(l.replace("_", "-")) : ""; };
+const tongue = (l) => l && l !== "none" ? speech(l.replace("_", "-")) : "";
+const spoken = (r) => tongue(r.lang || r.language);
 function android(api) {
   const v = { 26: 8, 27: 8, 28: 9, 29: 10, 30: 11, 31: 12, 32: 12, 33: 13, 34: 14, 35: 15, 36: 16, 37: 17 }[api];
   return v ? "Android " + v : "Android API " + api;
 }
-const inScope = (r) => (!app || r.app === app) && (!shop || r.store === shop) && (!land || (r.country || "?") === land);
-const match = (r) => inScope(r) && (!stars || r.stars === stars)
+
+/* every star given, with or without words */
+function total(key, store) {
+  const t = { count: 0, sum: 0, by: {}, split: [0, 0, 0, 0, 0] };
+  for (const [k, stores] of Object.entries(D.ratings)) if (!key || k === key)
+    for (const [s, v] of Object.entries(stores)) if (!store || s === store) {
+      t.count += v.count; t.sum += v.sum;
+      v.split?.forEach((n, i) => t.split[i] += n);
+      for (const [c, [n, avg]] of Object.entries(v.by || {})) { const b = t.by[c] ||= { count: 0, sum: 0 }; b.count += n; b.sum += n * avg; }
+    }
+  t.avg = t.count ? t.sum / t.count : 0;
+  return t;
+}
+const rate = (t) => t.count ? `<span class="avg ${tone(t.avg)}">${t.avg.toFixed(1)} ★</span> ${plural(t.count, "rating", "ratings")}` : "No ratings yet";
+
+const inShop = (r) => (!app || r.app === app) && (!shop || r.store === shop);
+const inScope = (r) => inShop(r) && (!land || (r.country || "?") === land);
+const mode = () => view === "all" && !D.reviews.some(inShop) && total(app, shop).count ? "stars" : view;     // nothing written: show the stars instead
+const match = (r) => mode() !== "stars" && inScope(r) && (!stars || r.stars === stars)
   && (view === "all" || (view === "due" ? needs(r) : !!r.issue))
   && (!find || [r.title, r.body, r.author, r.reply?.text, r.translation?.title, r.translation?.body, country(r.country)?.name, appOf(r).name].join(" ").toLowerCase().includes(find));
+const matchLone = (r) => (!app || r.app === app) && shop !== "ios" && (!stars || r.stars === stars)
+  && (!find || [appOf(r).name, tongue(r.language), r.version].join(" ").toLowerCase().includes(find));
 
-function render() {
+function render(stay) {
   if (D.setup) {
-    $("score").hidden = true; $("apps").innerHTML = ""; $("talk").innerHTML = "";
+    $("apps").innerHTML = $("talk").innerHTML = "";
     $("list").innerHTML = `<div class="empty"><h2>Set up your apps</h2><p>${esc(D.setup)}</p><p>The README has a prompt that lets a coding agent do this for you.</p></div>`;
     return;
   }
-  const scope = D.reviews.filter(inScope), shown = D.reviews.filter(match);
-  const due = scope.filter(needs).length, issues = scope.filter((r) => r.issue).length;
-  $("views").innerHTML = [["all", "All", scope.length], ["due", "Needs a reply", due], ["issues", "Issues", issues]].map(([k, t, n]) =>
-    `<button data-view="${k}" class="${k === "due" && n ? "due" : ""}" aria-pressed="${view === k}">${t}<b>${n || ""}</b></button>`).join("");
-  document.title = D.reviews.filter(needs).length ? `(${D.reviews.filter(needs).length}) Review desk` : "Review desk";
-
-  const tally = (list, name) => { const n = list.filter(needs).length; return `<span>${esc(name)}</span><span class="n ${n ? "due" : ""}" ${n ? 'title="Need a reply"' : ""}>${n || list.length}</span>`; };
-  const pick = (kind, key, on, glyph, name, list) => `<button data-${kind}="${esc(key)}" aria-pressed="${on}">${glyph}${tally(list, name)}</button>`;
-  const glyph = (inner) => `<span class="glyph" aria-hidden="true">${inner}</span>`;
-  const here = D.reviews.filter((r) => !app || r.app === app), lands = {};
-  here.filter((r) => !shop || r.store === shop).forEach((r) => (lands[r.country || "?"] ||= []).push(r));
-  const shops = ["ios", "android"].filter((s) => D.apps.some((a) => (!app || a.key === app) && a.stores.includes(s)));
-  const rail = $("apps").scrollTop, slide = $("apps").scrollLeft;
-  $("apps").innerHTML = pick("app", "", !app, glyph(`<svg viewBox="0 0 18 18" fill="currentColor"><rect width="8" height="8" rx="2.5"/><rect x="10" width="8" height="8" rx="2.5"/><rect y="10" width="8" height="8" rx="2.5"/><rect x="10" y="10" width="8" height="8" rx="2.5"/></svg>`), "All apps", D.reviews)
-    + D.apps.map((a) => pick("app", a.key, app === a.key, icon(a), a.name, D.reviews.filter((r) => r.app === a.key))).join("")
-    + (shops.length > 1 ? "<h2>Stores</h2>" + shops.map((s) => pick("shop", s, shop === s, glyph(MARK[s]), STORE[s], here.filter((r) => r.store === s))).join("") : "")
-    + (Object.keys(lands).length ? "<h2>Countries</h2>" + Object.entries(lands).sort(([a, x], [b, y]) => (a === "?") - (b === "?") || y.length - x.length)
-      .map(([c, list]) => pick("land", c, land === c, glyph(country(c)?.flag && c !== "?" ? country(c).flag : "?"), c === "?" ? "Not shared" : country(c).name, list)).join("") : "");
-  $("apps").scrollTop = rail; $("apps").scrollLeft = slide;
-
+  drawRail(); drawSift(); drawList(stay); drawTalk();
+  const due = D.reviews.filter(needs).length;
+  document.title = due ? `(${due}) Review desk` : "Review desk";
   $("sync").classList.toggle("busy", D.syncing);
   $("sync").title = D.synced ? "Last refreshed " + new Date(D.synced).toLocaleString() : "Not refreshed yet";
-  drawStaff(scope);
-  drawList(shown);
-  drawTalk();
 }
 
-function drawStaff(scope) {
-  const live = scope.filter((r) => r.status !== "removed"), avg = live.reduce((t, r) => t + r.stars, 0) / (live.length || 1);
-  $("clef").innerHTML = live.length ? `<div class="figure">${avg.toFixed(1)}</div><span class="stars r${Math.max(1, Math.round(avg))} part" style="--part:${avg / 5 * 100}%" aria-hidden="true">★★★★★</span><p>from ${plural(live.length, "written review", "written reviews")}</p>`
-    : `<div class="figure">0</div><p>written reviews so far</p>`;
-  const box = $("staff"), most = Math.max(0, ...[1, 2, 3, 4, 5].map((n) => scope.filter((r) => r.stars === n).length));
-  const NOTE = 14, CHORD = 4;                          // reviews that came in together stack up like a chord
-  box.style.minWidth = Math.max(560, Math.ceil(most / CHORD * NOTE * 2.2) + 90) + "px";
-  const wide = box.clientWidth, left = 62, right = wide - 12, tall = box.clientHeight, top = 36, gap = (tall - top - 36) / 4;
-  const y = (n) => top + (5 - n) * gap;
-  const end = Date.now(), first = Math.min(...scope.map((r) => +new Date(r.date)), end - 120 * 864e5), span = end - first;
-  const x = (t) => left + 14 + (t - first) / span * (right - left - 26);
-  let html = [5, 4, 3, 2, 1].map((n) => `<button class="line r${n}" style="top:${y(n)}px" data-stars="${n}" aria-pressed="${stars === n}" aria-label="Show only ${n} star reviews"><span>${n} ★</span></button>`).join("");
-  const m = new Date(first); m.setDate(1); m.setHours(0, 0, 0, 0);
-  const months = (end - first) / 2.63e9, step = Math.max(1, Math.ceil(months / ((right - left) / 62)));
-  for (let i = 0; m <= end; m.setMonth(m.getMonth() + 1), i++)
-    if (+m >= first && i % step === 0 && x(+m) < right - 28) html += `<span class="month" style="left:${x(+m)}px">${m.toLocaleDateString(undefined, m.getMonth() ? { month: "short" } : { year: "numeric" })}</span>`;
-  const last = Math.floor((right - left - 12) / NOTE), chords = {};
-  let i = 0;
-  for (const r of [...scope].reverse()) {
-    const want = Math.min(last, Math.round((x(+new Date(r.date)) - left - 12) / NOTE)), taken = (chords[r.stars] ||= {});
-    let at = want;                                     // a full chord spills into the nearest free spot
-    for (let d = 0; (taken[at] || 0) >= CHORD && d <= last; d++) at = [want - d, want + d].find((k) => k >= 0 && k <= last && (taken[k] || 0) < CHORD) ?? at;
-    const k = taken[at] || 0; taken[at] = k + 1;
-    html += `<button class="note r${r.stars} ${r.stars > 3 ? "top" : ""} ${k ? "over" : ""} ${needs(r) ? r.status : ""} ${match(r) ? "" : "faded"} ${r.id === open ? "on" : ""}"
-      style="left:${left + 12 + at * NOTE}px;top:${y(r.stars) - k * 9.5}px;--i:${i++}" data-id="${esc(r.id)}" title="${esc(`${r.author || "Someone"}: ${english(r).title || english(r).body.slice(0, 70)} (${day(r.date)})`)}" aria-label="${esc(`${r.stars} stars, ${r.title || "untitled"}, ${day(r.date)}`)}" tabindex="-1"></button>`;
-  }
-  box.innerHTML = html;
+function drawRail() {
+  const due = (list) => { const n = list.filter(needs).length; return n ? `<span class="due" title="Need a reply">${n}</span>` : ""; };
+  const pick = (kind, key, on, glyph, name, t, list) => `<button data-${kind}="${esc(key)}" aria-pressed="${on}">${glyph}<span><b>${esc(name)}</b><small>${rate(t)}</small></span>${due(list)}</button>`;
+  const all = total(), here = D.reviews.filter((r) => !app || r.app === app);
+  const shops = ["ios", "android"].filter((s) => D.apps.some((a) => (!app || a.key === app) && a.stores.includes(s)));
+  const x = $("apps").scrollLeft, y = $("apps").scrollTop;
+  $("apps").innerHTML = `<button class="whole" data-app="" aria-pressed="${!app}"><span class="avg">${all.avg.toFixed(1)}</span><span><b>All apps</b><small>${all.count ? `<span class="stars ${tone(all.avg)}" aria-hidden="true">★</span> ` : ""}${plural(all.count, "rating", "ratings")}</small></span>${due(D.reviews)}</button>`
+    + `<h2>Stores</h2>` + shops.map((s) => pick("shop", s, shop === s, `<span class="glyph" aria-hidden="true">${MARK[s]}</span>`, STORE[s], total(app, s), here.filter((r) => r.store === s))).join("")
+    + `<h2>Apps</h2>` + D.apps.map((a) => pick("app", a.key, app === a.key, icon(a), a.name, total(a.key), D.reviews.filter((r) => r.app === a.key))).join("");
+  $("apps").scrollLeft = x; $("apps").scrollTop = y;
 }
 
-function drawList(shown) {
+function drawSift() {
+  const now = mode(), scope = D.reviews.filter(inScope), n = (list) => list.length ? `<span>${list.length.toLocaleString()}</span>` : "";
+  const silent = total(app, shop).count - D.reviews.filter((r) => inShop(r) && r.status !== "removed").length, due = scope.filter(needs).length;
+  $("views").innerHTML = [["all", "Written", n(scope)], ["stars", "Stars only", silent > 0 ? `<span>${silent.toLocaleString()}</span>` : ""],
+    ["due", "To reply", due ? `<span class="due">${due}</span>` : ""], ["issues", "Issues", n(scope.filter((r) => r.issue))]]
+    .map(([k, t, c]) => `<button data-view="${k}" aria-pressed="${now === k}">${t}${c}</button>`).join("");
+  const lone = now === "stars", among = lone ? D.quiet.filter((r) => !app || r.app === app) : scope;
+  $("stars").innerHTML = `<option value="0">Any stars</option>` + [5, 4, 3, 2, 1].map((k) => `<option value="${k}" ${stars === k ? "selected" : ""}>${"★".repeat(k)} (${among.filter((r) => r.stars === k).length})</option>`).join("");
+  const lands = {};
+  D.reviews.filter(inShop).forEach((r) => lands[r.country || "?"] = (lands[r.country || "?"] || 0) + 1);
+  $("land").disabled = lone;
+  $("land").innerHTML = `<option value="">All countries</option>` + Object.entries(lands).sort(([a, x], [b, y]) => (a === "?") - (b === "?") || y - x)
+    .map(([c, k]) => `<option value="${esc(c)}" ${land === c ? "selected" : ""}>${c === "?" ? "Not shared by Google" : esc(country(c).flag + " " + country(c).name)} (${k})</option>`).join("");
+}
+
+function drawList(stay) {
+  const box = $("list"), keep = stay ? box.scrollTop : 0, lone = mode() === "stars";
   const trouble = Object.entries(D.errors).map(([k, why]) => {
     const [a, s] = k.split(":"); return s ? `Couldn't refresh ${D.apps.find((x) => x.key === a)?.name || a} on the ${STORE[s]}: ${why}` : why; });
-  const keep = $("list").scrollTop;
-  const month = (r) => new Date(r.date).toLocaleDateString(undefined, { month: "long", year: "numeric" }), sums = {};
-  shown.forEach((r) => sums[month(r)] = (sums[month(r)] || 0) + 1);
-  let last = "";
-  $("list").innerHTML = `<p id="trouble">${trouble.map(esc).join("<br>")}</p>` + (shown.map((r) => {
-    const t = english(r), from = country(r.country), m = month(r), head = m === last ? "" : `<h3>${m}<span>${sums[m]}</span></h3>`; last = m;
-    return `${head}<button class="row ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}">${face(r)}
-      <span class="name">${esc(r.author || "Someone")}${from?.flag ? `<span title="${esc(from.name)}">${from.flag}</span>` : ""}</span><time datetime="${esc(r.date)}">${day(r.date)}</time>
-      <span class="meta">${starRow(r.stars)}${r.status === "waiting" ? '<span class="tag">Needs a reply</span>' : r.status === "changed" ? '<span class="tag">Edited after your reply</span>'
-        : r.issue ? '<span class="tag fine">Issue opened</span>' : r.status === "skipped" ? '<span class="tag fine">Set aside</span>' : r.status === "removed" ? '<span class="tag fine">No longer in the store</span>'
-        : r.translation ? `<span class="tag fine">Translated from ${esc(spoken(r))}</span>` : ""}</span>
-      <p>${t.title ? `<b>${esc(t.title)}</b> ` : ""}${esc(t.body)}</p></button>`; }).join("") || nothing());
-  $("list").scrollTop = keep;
+  rows = lone ? D.quiet.filter(matchLone) : D.reviews.filter(match);
+  sums = {}; month = "";
+  rows.forEach((r) => { const m = monthOf(r.date); sums[m] = (sums[m] || 0) + 1; });
+  const enough = Math.max(40, stay ? drawn : 0, rows.findIndex((r) => r.id && r.id === open) + 10);
+  drawn = 0;
+  box.innerHTML = (trouble.length ? `<p id="trouble">${trouble.map(esc).join("<br>")}</p>` : "") + (lone ? `<button class="sums" data-sums>See totals by store and country</button>` : "") + (rows.length ? "" : nothing());
+  more(enough);
+  box.scrollTop = keep;
+}
+function more(n = 40) {
+  const next = rows.slice(drawn, drawn += n);
+  if (next.length) $("list").insertAdjacentHTML("beforeend", next.map(line).join(""));
+}
+function line(r) {
+  const m = monthOf(r.date), head = m === month ? "" : `<h3>${m}<span>${sums[m]}</span></h3>`; month = m;
+  const when = `<time datetime="${esc(r.date)}">${day(r.date)}</time>`, name = app ? "" : esc(appOf(r).name);
+  if (!r.id) return `${head}<div class="row"><span>${starRow(r.stars)}${when}</span><span class="meta"><em>${[name || "Google Play", r.language && `Phone in ${esc(tongue(r.language))}`, r.version && `Version ${esc(r.version)}`].filter(Boolean).join(" · ")}</em></span></div>`;
+  const t = english(r), from = country(r.country);
+  const note = r.issue ? "Issue opened" : r.status === "skipped" ? "Set aside" : r.status === "removed" ? "No longer in the store" : r.translation ? "From " + esc(spoken(r)) : "";
+  return `${head}<button class="row ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}"><span><b>${esc(r.author || "Someone")}</b>${from?.flag ? `<span title="${esc(from.name)}">${from.flag}</span>` : ""}${when}</span>
+    <span class="meta">${starRow(r.stars)}${r.status === "waiting" ? '<span class="tag">Needs a reply</span>' : r.status === "changed" ? '<span class="tag">Edited after your reply</span>' : ""}<em>${[name, note].filter(Boolean).join(" · ")}</em></span>
+    <span class="words">${t.title ? `<strong>${esc(t.title)}</strong> ` : ""}${esc(t.body.slice(0, 220))}</span></button>`;
 }
 
 function nothing() {
-  const name = app && D.apps.find((a) => a.key === app)?.name;
+  const name = D.apps.find((a) => a.key === app)?.name || "your apps";
   if (find || stars || land) return `<div class="empty"><h2>No matches</h2><p>Clear the search, stars or country to see the rest.</p></div>`;
+  if (mode() === "stars") return total(app, shop).by && shop !== "android" && total(app, "ios").count ? `<div class="empty"><h2>Only totals here</h2><p>Apple shares star ratings as totals for each country, not one by one.</p></div>`
+    : `<div class="empty"><h2>No star ratings yet</h2><p>Nobody has rated ${esc(name)} without writing something.</p></div>`;
   if (view === "due") return `<div class="empty"><h2>Everyone has an answer</h2><p>New reviews that need a reply show up here.</p></div>`;
   if (view === "issues") return `<div class="empty"><h2>No issues opened</h2><p>When a review reports a problem, the GitHub issue opened for it is linked here.</p></div>`;
-  return `<div class="empty"><h2>No written reviews yet</h2><p>${name ? esc(name) + "'s first one" : "The first one"} appears here after the next refresh. Star ratings without text aren't shared by the stores.</p></div>`;
+  return `<div class="empty"><h2>No ratings yet</h2><p>Nobody has rated or reviewed ${esc(name)} so far.</p></div>`;
+}
+
+/* the right side while looking at stars: totals by country and by number of stars */
+function drawTotals() {
+  const written = (s) => D.reviews.filter((r) => (!app || r.app === app) && r.store === s && r.status !== "removed").length;
+  const all = total(app, shop), used = ["ios", "android"].filter((s) => (!shop || shop === s) && total(app, s).count);
+  const words = used.reduce((n, s) => n + written(s), 0), most = (list) => Math.max(1, ...list);
+  const part = (s) => {
+    const t = total(app, s), w = written(s);
+    return `<section><h3>${STORE[s]}</h3><p>${rate(t)}, ${w ? `${w.toLocaleString()} with a review` : "none with a review"}</p>`
+      + (s === "ios" ? `<table>${Object.entries(t.by).sort(([, a], [, b]) => b.count - a.count).map(([c, b]) => `<tr><td>${flag(c)} ${esc(region(c.toUpperCase()))}</td><td><span class="avg ${tone(b.sum / b.count)}">${(b.sum / b.count).toFixed(1)} ★</span></td><td>${b.count.toLocaleString()}</td></tr>`).join("")}</table><small>Apple only shares star ratings as totals for each country.</small>`
+        : `<table class="bars">${[5, 4, 3, 2, 1].map((n) => `<tr><td><span class="avg r${n}">${n} ★</span></td><td>${t.split[n - 1] ? `<span class="bar r${n}" style="width:${t.split[n - 1] / most(t.split) * 100}%"></span>` : ""}</td><td>${t.split[n - 1].toLocaleString()}</td></tr>`).join("")}</table><small>Google never shares a name or country for ratings without words.</small>`) + `</section>`;
+  };
+  return `<div class="talk"><button class="plain back" data-back>Back to the list</button><h2>${esc(D.apps.find((a) => a.key === app)?.name || "All apps")}</h2>
+    <p class="lead">${rate(all)} ${used.length > 1 ? "on both stores together" : used.length ? "on " + (used[0] === "ios" ? "the App Store" : "Google Play") : ""}. ${words ? `${plural(words, "person", "people")} also wrote a review.` : "Nobody has written a review yet."}</p>
+    <div class="shops ${used.length > 1 ? "two" : ""}">${used.map(part).join("")}</div></div>`;
 }
 
 function drawTalk() {
-  const r = D.reviews.find((x) => x.id === open), box = $("talk");
-  const key = JSON.stringify([open, r, asking, problem]);
+  const lone = mode() === "stars", r = lone ? null : D.reviews.find((x) => x.id === open), box = $("talk");
+  const key = lone ? JSON.stringify(["stars", app, shop, D.synced]) : JSON.stringify([open, r, asking, problem]);
   if (key === shownKey) return;                       // leave a half-written reply alone
   shownKey = key;
-  if (!r) { box.innerHTML = `<div class="empty"><h2>Pick a review</h2><p>Choose one from the list or tap a note above. The J and K keys move between them.</p></div>`; return; }
+  if (lone) { box.innerHTML = drawTotals(); return; }
+  if (!r) { box.innerHTML = rows.length ? `<div class="empty"><h2>Pick a review</h2><p>Choose one from the list. The J and K keys move between them.</p></div>` : ""; return; }
   const a = appOf(r), late = r.store === "android" && Date.now() - new Date(r.date) > 7 * 864e5;
   const t = english(r), from = country(r.country), size = t.body.length;
   const quote = (x) => x.title ? `<h2 dir="auto">${esc(x.title)}</h2>${x.body ? `<p class="said" dir="auto">${esc(x.body)}</p>` : ""}`
@@ -380,14 +390,14 @@ function drawTalk() {
   const by = { agent: "Answered by your agent", you: "Answered by you" }[r.reply?.by] || "Your reply";
   box.innerHTML = `<div class="talk">
     <button class="plain back" data-back>Back to the list</button>
-    <div class="who">${face(r)}<div><b>${esc(r.author || "Someone")}</b>
-      <p>${from ? `<span>${from.flag} ${esc(from.name)}</span>` : ""}<span>${esc(a.name)} on ${r.store === "ios" ? "the App Store" : "Google Play"}</span><time datetime="${esc(r.date)}">${day(r.date, true)}</time></p>${starRow(r.stars, "small-stars")}</div>${starRow(r.stars)}</div>
+    <div class="who">${icon(a)}<div><b>${esc(r.author || "Someone")}</b>
+      <p>${from ? `<span>${from.flag} ${esc(from.name)}</span>` : ""}<span>${esc(a.name)} on ${r.store === "ios" ? "the App Store" : "Google Play"}</span><time datetime="${esc(r.date)}">${dayLong(r.date)}</time></p></div>${starRow(r.stars)}</div>
     <div class="pair ${r.translation ? "two" : ""}"><div>${quote(t)}</div>${r.translation ? `<div class="first-said"><h3>Original, in ${esc(spoken(r))}</h3>${r.title ? `<p class="t" dir="auto" lang="${esc(r.lang || r.language)}">${esc(r.title)}</p>` : ""}<p dir="auto" lang="${esc(r.lang || r.language)}">${esc(r.body)}</p></div>` : ""}</div>
     ${facts.length ? `<p class="facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
-    ${(r.before || []).length ? `<details><summary>This review was edited. See the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${day(b.date, true)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
+    ${(r.before || []).length ? `<details><summary>This review was edited. See the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${dayLong(b.date)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
     ${r.status === "changed" ? `<p class="event warn">The rating dropped after this reply. Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
     ${r.issue ? `<p class="event"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a><span>${r.issue.public ? "Public, so the reply can link it" : "In a private repo, so the reply never links it"}</span></p>` : ""}
-    ${r.reply ? `<div class="answer"><blockquote dir="auto">${esc(r.reply.text.trim())}</blockquote>${r.reply.translation ? `<p class="in">${esc(r.reply.translation.text)}</p>` : ""}<footer>${by}${r.reply.date ? " on " + day(r.reply.date, true) : ""}${r.reply.state === "publishing" ? ". The App Store is still publishing it." : ""}</footer></div>`
+    ${r.reply ? `<div class="answer"><blockquote dir="auto">${esc(r.reply.text.trim())}</blockquote>${r.reply.translation ? `<p class="in">${esc(r.reply.translation.text)}</p>` : ""}<footer>${by}${r.reply.date ? " on " + dayLong(r.reply.date) : ""}${r.reply.state === "publishing" ? ". The App Store is still publishing it." : ""}</footer></div>`
       : r.status === "removed" ? `<p class="event"><span>This review is no longer in the store.</span></p>`
       : late ? `<p class="event"><span>Google only takes replies here in the first 7 days. Answer this one in Play Console.</span>${console}</p>` : `<form>
         <label for="text">Reply to ${esc(r.author || "this review")}</label>
@@ -408,37 +418,47 @@ function count() {
   document.querySelectorAll(".send .main").forEach((b) => b.disabled = !n || n > max || holes);
 }
 
-function pick(id, focus) {
+function pick(id, quiet) {
   if (!id) return;
   open = id; asking = false; problem = ""; history.replaceState(null, "", "#" + encodeURIComponent(id));
-  document.body.classList.toggle("reading", focus !== "quiet"); $("talk").scrollTop = 0; render();
-  document.querySelector(".row.on")?.scrollIntoView({ block: "nearest" });
+  document.body.classList.toggle("reading", !quiet);
+  const at = rows.findIndex((r) => r.id === id); if (at >= drawn) more(at - drawn + 10);
+  document.querySelector(".row.on")?.classList.remove("on");
+  const row = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`); row?.classList.add("on");
+  if (!quiet) row?.scrollIntoView({ block: "nearest" });
+  $("talk").scrollTop = 0; drawTalk();
+}
+function sift() {                                       // a filter changed: keep the open review if it still fits
+  render();
+  if (mode() === "stars") { $("talk").scrollTop = 0; return; }
+  if (!rows.some((r) => r.id === open)) { if (rows.length) pick(rows[0].id, true); else { open = ""; drawTalk(); } }
 }
 async function ask(path, body) {
   const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await res.json(); if (!res.ok) throw new Error(d.error); return d;
 }
 async function load() {
-  try { D = { apps: [], reviews: [], errors: {}, templates: [], ...await ask("/api/reviews") }; }
-  catch { D.errors = { page: "Review desk isn't running. Start it with: python3 server.py" }; }
-  if (!open && D.reviews.length) {
-    const wanted = decodeURIComponent(location.hash.slice(1)), start = D.reviews.find((r) => r.id === wanted) || D.reviews.find(needs) || D.reviews[0];
-    return pick(start.id, wanted === start.id ? "" : "quiet");
-  }
-  render();
+  try {
+    const res = await fetch("/api/reviews", { headers: tag ? { "If-None-Match": tag } : {} });
+    if (res.status === 304) return;                     // nothing new, so nothing is drawn again
+    D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [], ...await res.json() }; tag = res.headers.get("ETag");
+  } catch { D.errors = { page: "Review desk isn't running. Start it with: python3 server.py" }; tag = ""; }
+  if (started || !D.reviews.length) return render(true);
+  started = true;
+  const wanted = decodeURIComponent(location.hash.slice(1)), start = D.reviews.find((r) => r.id === wanted) || D.reviews.find(needs) || D.reviews[0];
+  open = start.id; render();
+  if (wanted === start.id) pick(open);
 }
 
+let typing;
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
-  if (d.view) { view = d.view; render(); }
-  else if ("app" in d || d.shop || d.land) {
-    if ("app" in d) { app = d.app; shop = land = ""; stars = 0; } else if (d.shop) { shop = shop === d.shop ? "" : d.shop; land = ""; } else land = land === d.land ? "" : d.land;
-    const f = D.reviews.find(match); if (f) pick(f.id, "quiet"); else { open = ""; render(); }
-    $("list").scrollTop = 0;
-  }
-  else if (d.stars) { stars = stars === +d.stars ? 0 : +d.stars; render(); }
+  if (d.view) { view = d.view; if (view === "stars") land = ""; sift(); }
+  else if ("app" in d) { app = d.app; shop = land = ""; stars = 0; sift(); }
+  else if (d.shop) { shop = shop === d.shop ? "" : d.shop; land = ""; sift(); }
   else if (d.id) pick(d.id);
+  else if ("sums" in d) { document.body.classList.add("reading"); $("talk").scrollTop = 0; }
   else if ("back" in d) { document.body.classList.remove("reading"); }
   else if (d.template) {
     const r = D.reviews.find((x) => x.id === open), t = $("text");
@@ -446,33 +466,38 @@ document.addEventListener("click", async (e) => {
     t.value = drafts[open] = D.templates[d.template].text.replace(/\{([^}]+)\}/g, (all, k) => fill[k] || (k === "community" || k === "issue" ? "" : all)).replace(/[:,] *$/gm, ".").trim();
     count(); t.focus();
   }
-  else if ("no" in d) { asking = false; render(); $("text").focus(); }
-  else if ("skip" in d) { try { D = await ask("/api/skip", { id: open }); } catch (x) { problem = x.message; } render(); }
+  else if ("no" in d) { asking = false; drawTalk(); $("text").focus(); }
+  else if ("skip" in d) { try { D = await ask("/api/skip", { id: open }); } catch (x) { problem = x.message; } render(true); }
   else if ("yes" in d) {
     b.disabled = true; b.textContent = "Posting";
     try { D = await ask("/api/reply", { id: open, text: drafts[open] }); delete drafts[open]; problem = ""; } catch (x) { problem = x.message; }
-    asking = false; render();
+    asking = false; render(true);
   }
-  else if (b.id === "sync") { try { D = await ask("/api/sync", {}); } catch {} render(); const t = setInterval(async () => { await load(); if (!D.syncing) clearInterval(t); }, 2000); }
+  else if (b.id === "sync") { try { D = await ask("/api/sync", {}); } catch {} render(true); const t = setInterval(async () => { await load(); if (!D.syncing) clearInterval(t); }, 2000); }
   else if (b.id === "theme") { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); }
 });
-document.addEventListener("submit", (e) => { e.preventDefault(); drafts[open] = $("text").value.trim(); asking = true; problem = ""; render(); document.querySelector("[data-yes]").focus(); });
+document.addEventListener("submit", (e) => { e.preventDefault(); drafts[open] = $("text").value.trim(); asking = true; problem = ""; drawTalk(); document.querySelector("[data-yes]").focus(); });
 document.addEventListener("input", (e) => {
-  if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); render(); }
-  if (e.target.id === "text") { drafts[open] = e.target.value; if (asking) { asking = false; const at = e.target.selectionStart; render(); $("text").focus(); $("text").setSelectionRange(at, at); } count(); }
+  if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(sift, 120); }
+  if (e.target.id === "text") { drafts[open] = e.target.value; if (asking) { asking = false; const at = e.target.selectionStart; drawTalk(); $("text").focus(); $("text").setSelectionRange(at, at); } count(); }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.target.matches("input, textarea")) { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.target.matches("input, textarea, select")) { if (e.key === "Escape") e.target.blur(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); $("find").focus(); }
   if (e.key === "Escape") document.body.classList.remove("reading");
-  const shown = D.reviews.filter(match), at = shown.findIndex((r) => r.id === open);
-  if (e.key === "j") pick(shown[Math.min(at + 1, shown.length - 1)]?.id);
-  if (e.key === "k") pick(shown[Math.max(at - 1, 0)]?.id);
+  const at = rows.findIndex((r) => r.id === open);
+  if (e.key === "j") pick(rows[Math.min(at + 1, rows.length - 1)]?.id);
+  if (e.key === "k") pick(rows[Math.max(at - 1, 0)]?.id);
 });
-addEventListener("resize", () => D.setup || render());
-load().then(() => { const w = document.querySelector(".staffwrap"); w.scrollLeft = w.scrollWidth; setTimeout(() => document.body.classList.remove("first"), 1600); });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "stars") { stars = +e.target.value; sift(); }
+  if (e.target.id === "land") { land = e.target.value; sift(); }
+});
+$("list").addEventListener("scroll", (e) => { const b = e.target; if (drawn < rows.length && b.scrollTop + b.clientHeight > b.scrollHeight - 700) more(); }, { passive: true });
+load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
 </body>
 </html>

@@ -35,6 +35,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 DATA = Path(os.environ.get("REVIEW_DESK_DATA", "~/.review-desk")).expanduser()
@@ -50,6 +51,11 @@ LIMIT = {"ios": 5970, "android": 350}          # what each store accepts
 AGENT_LIMIT = {"ios": 700, "android": 350}     # what an agent may write
 STORE_NAME = {"ios": "App Store", "android": "Google Play", "reports": "Google Play's review files"}
 LOOKUPS = 150                                  # older Google reviews to look up per sync; Google allows 200 an hour
+COUNTRIES = ("ae af ag ai al am ao ar at au az ba bb be bf bg bh bj bm bn bo br bs bt bw by bz ca cd cg ch ci cl cm cn co cr "
+             "cv cy cz de dk dm do dz ec ee eg es fi fj fm fr ga gb gd ge gh gm gr gt gw gy hk hn hr hu id ie il in iq is it "
+             "jm jo jp ke kg kh kn kr kw ky kz la lb lc lk lr lt lu lv ly ma md me mg mk ml mm mn mo mr ms mt mu mv mw mx my "
+             "mz na ne ng ni nl no np nr nz om pa pe pg ph pk pl pt pw py qa ro rs ru rw sa sb sc se sg si sk sl sn sr st sv "
+             "sz tc td th tj tm tn to tr tt tw tz ua ug us uy uz vc ve vg vn vu xk ye za zm zw").split()   # every App Store
 SUPPORT_LINKS = ("support.apple.com", "reportaproblem.apple.com", "support.google.com/googleplay")
 AGENT_RULES = [
     (r"free forever|forever free|always (be )?free", "promises the app stays free"),
@@ -334,11 +340,20 @@ def from_report(row):
         **({"link": re.sub("^http:", "https:", link)} if re.match(r"https?://play\.google\.com/", link) else {})}
 
 
+def only_stars(row):
+    """A rating without words, or None when the person did write something."""
+    if (row.get("Review Text") or row.get("Review Title") or "").strip():
+        return None
+    return {"stars": int(row["Star Rating"]), "date": row["Review Last Update Date and Time"], "language": row.get("Reviewer Language"),
+            "version": row.get("App Version Name"), "device": row.get("Device")}
+
+
 def read_reports(cfg):
     """Add what Google's monthly files know. Only files that changed since last time are read."""
     apps = {a["android"]: a["key"] for a in cfg.get("apps", []) if a.get("android")}
-    known, base = read_archive().get("reports", {}), STORAGE + bucket(cfg) + "/o"
-    rows, stamps, page = {}, {}, ""
+    before, base = read_archive(), STORAGE + bucket(cfg) + "/o"
+    known = before.get("reports", {}) if "stars" in before else {}
+    rows, stamps, stars, page = {}, {}, {}, ""
     while page is not None:
         d = call(cfg, "reports", base + "?prefix=reviews/" + ("&pageToken=" + urllib.parse.quote(page) if page else ""))
         for f in d.get("items", []):
@@ -347,7 +362,9 @@ def read_reports(cfg):
                 continue
             raw = call(cfg, "reports", base + "/" + urllib.parse.quote(f["name"], safe="") + "?alt=media", raw=True)
             text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
-            for found in filter(None, map(from_report, csv.DictReader(io.StringIO(text, newline="")))):
+            lines = list(csv.DictReader(io.StringIO(text, newline="")))
+            stars[f["name"]] = {r["Review Submit Millis Since Epoch"]: only_stars(r) for r in lines}
+            for found in filter(None, map(from_report, lines)):
                 key = "%s:android:%s" % (apps[name.group(1)], found[0])
                 if key not in rows or when(found[1]["date"]) >= when(rows[key]["date"]):
                     rows[key] = found[1]
@@ -365,6 +382,7 @@ def read_reports(cfg):
             if when(fresh["date"]) > when(rec["date"]) or answered(fresh) > answered(rec):
                 rec.setdefault("partial", "known")    # changed since we saw it
         data.setdefault("reports", {}).update(stamps)
+        data.setdefault("stars", {}).update(stars)
 
 
 def look_up(cfg):
@@ -394,6 +412,66 @@ def look_up(cfg):
         raise trouble
 
 
+# ---------------------------------------------------------------- star ratings, with and without words
+
+def fetch_ratings(cfg):
+    """Apple only shares star counts per country, on the public store pages. Asked once a day."""
+    ids = {str(a["ios"]): a["key"] for a in cfg.get("apps", []) if a.get("ios")}
+    old = read_archive().get("ratings") or {}
+    if not ids or (old.get("at") and set(old["apps"]) == set(ids.values()) and time.time() - when(old["at"]).timestamp() < 72000):
+        return
+
+    def ask(country):
+        try:
+            return country, send("App Store", urllib.request.Request(
+                "https://itunes.apple.com/lookup?id=%s&country=%s" % (",".join(ids), country)))["results"]
+        except (DeskError, LookupError, ValueError):
+            return country, None
+    with ThreadPoolExecutor(5) as pool:
+        answers = dict(pool.map(ask, COUNTRIES))
+    failed = [c for c, rows in answers.items() if rows is None]
+    if len(failed) == len(COUNTRIES):
+        raise DeskError("The App Store's star ratings can't be refreshed right now")
+    apps = {key: {c: v for c, v in old.get("apps", {}).get(key, {}).items() if c in failed} for key in ids.values()}
+    for country, rows in answers.items():
+        for r in rows or []:
+            if r.get("userRatingCount") and str(r.get("trackId")) in ids:
+                apps[ids[str(r["trackId"])]][country] = [r["userRatingCount"], r["averageUserRating"]]
+    with archive() as data:                           # too many gaps: keep what came and try again next time
+        data["ratings"] = {"apps": apps, "at": now() if len(failed) <= len(COUNTRIES) // 10 else old.get("at")}
+
+
+def quiet(cfg, data):
+    """Google's ratings without words, newest first: {"app", "stars", "date", ...}."""
+    apps, people = {a["android"]: a["key"] for a in cfg.get("apps", []) if a.get("android")}, {}
+    for name in sorted(data.get("stars", {}), key=lambda n: n[-10:]):       # by month, so a later change wins
+        package = name[len("reviews/reviews_"):-len("_YYYYMM.csv")]
+        if package in apps:
+            people.update({(apps[package], who): r for who, r in data["stars"][name].items()})
+    return sorted(({"app": app, **r} for (app, _), r in people.items() if r), key=lambda r: when(r["date"]), reverse=True)
+
+
+def ratings(cfg, data):
+    """All stars per app and store, with words or not. Apple splits them "by" country, Google by number of stars ("split", from 1 up)."""
+    out = {a["key"]: {s: {"count": 0, "sum": 0, "split": [0] * 5} for s in ("ios", "android") if a.get(s)} for a in cfg.get("apps", [])}
+
+    def add(box, stars):
+        box["count"] += 1
+        box["sum"] += stars
+        box["split"][stars - 1] += 1
+    for rid, rec in data["reviews"].items():
+        key, store, _ = rid.split(":", 2)
+        if store in out.get(key, {}) and not rec.get("gone"):
+            add(out[key][store], rec["stars"])
+    for r in quiet(cfg, data):
+        add(out[r["app"]]["android"], r["stars"])
+    for key, by in ((data.get("ratings") or {}).get("apps") or {}).items():
+        total = sum(n for n, _ in by.values())
+        if "ios" in out.get(key, {}) and total >= out[key]["ios"]["count"]:                 # Apple's count includes the written ones
+            out[key]["ios"] = {"count": total, "sum": sum(n * avg for n, avg in by.values()), "by": by}
+    return out
+
+
 def sync(cfg):
     """Fetch every app. One store failing never stops the others. Returns {"app:store": error}."""
     if cfg.get("demo"):
@@ -415,6 +493,10 @@ def sync(cfg):
             look_up(cfg)
         except DeskError as e:
             errors["reports"] = str(e)
+    try:
+        fetch_ratings(cfg)
+    except DeskError as e:
+        errors["ratings"] = str(e)
     with archive() as data:
         data["errors"] = errors
     for app in cfg.get("apps", []):
@@ -432,7 +514,7 @@ def save_icon(app):
             raw, ext = src.read_bytes(), src.suffix.lower()
         elif app.get("ios"):
             found = send("App Store", urllib.request.Request("https://itunes.apple.com/lookup?id=" + str(app["ios"])))
-            raw = urllib.request.urlopen(found["results"][0]["artworkUrl512"], timeout=30).read()
+            raw = urllib.request.urlopen(found["results"][0]["artworkUrl512"].replace("512x512", "128x128"), timeout=30).read()
             ext = ".jpg"
         else:
             return

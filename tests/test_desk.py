@@ -28,12 +28,16 @@ class Desk(unittest.TestCase):
     def setUp(self):
         with desk.archive() as data:
             data["reviews"].clear()
-            data.pop("reports", None)
+            for name in ("reports", "stars", "ratings"):
+                data.pop(name, None)
         for name, value in {"is_public": lambda repo: repo == "me/open", "call": self.posted}.items():
             p = mock.patch.object(desk, name, value)
             p.start()
             self.addCleanup(p.stop)
         self.sent, self.store = [], {}
+        p = mock.patch.object(desk, "fetch_ratings")
+        self.fetch_ratings, _ = desk.fetch_ratings, p.start()
+        self.addCleanup(p.stop)
         p = mock.patch.dict(desk.FETCH, {s: lambda cfg, app, s=s: iter(self.store.get(app["key"] + ":" + s, [])) for s in ("ios", "android")})
         p.start()
         self.addCleanup(p.stop)
@@ -99,10 +103,10 @@ class Desk(unittest.TestCase):
     def test_older_google_reviews_come_from_the_monthly_files(self):
         link = "http://play.google.com/console/developers/1/app/2/user-feedback/review-details?reviewId=%s&corpus=PUBLIC_REVIEWS"
         head = ["Review Link", "Star Rating", "Review Title", "Review Text", "Reviewer Language", "Review Last Update Date and Time",
-                "Developer Reply Text", "Developer Reply Date and Time", "App Version Name", "Device"]
-        rows = [[link % "old", "4", "", "Sehr gut", "de", "2026-05-02T10:00:00Z", "Danke", "2026-05-03T10:00:00Z", "1.0", "oriole"],
-                [link % "erased", "5", "", "Nice", "en", "2026-05-04T10:00:00Z", "", "", "1.0", "oriole"],
-                ["", "5", "", "", "en", "2026-05-05T10:00:00Z", "", "", "1.0", "oriole"]]
+                "Developer Reply Text", "Developer Reply Date and Time", "App Version Name", "Device", "Review Submit Millis Since Epoch"]
+        rows = [[link % "old", "4", "", "Sehr gut", "de", "2026-05-02T10:00:00Z", "Danke", "2026-05-03T10:00:00Z", "1.0", "oriole", "1"],
+                [link % "erased", "5", "", "Nice", "en", "2026-05-04T10:00:00Z", "", "", "1.0", "oriole", "2"],
+                ["", "5", "", "", "en", "2026-05-05T10:00:00Z", "", "", "1.0", "oriole", "3"]]
         text = io.StringIO()
         csv.writer(text).writerows([head] + rows)
         name, asked = "reviews/reviews_com.x_202605.csv", []
@@ -130,9 +134,27 @@ class Desk(unittest.TestCase):
             self.assertNotIn("before", old)
             self.assertEqual(desk.status(reviews["open:android:erased"]), "removed")
             self.assertEqual(len(reviews), 2)                     # no star-only row, no other app
+            data = desk.read_archive()
+            self.assertEqual([r["stars"] for r in desk.quiet(cfg, data)], [5])
+            self.assertEqual(desk.ratings(cfg, data)["open"]["android"], {"count": 2, "sum": 9, "split": [0, 0, 0, 1, 1]})   # the deleted one doesn't count
             asked.clear()
             desk.sync(cfg)
             self.assertEqual(len(asked), 1)                       # an unchanged file is not read again
+
+    def test_app_store_stars_add_up_over_countries_and_survive_a_failure(self):
+        self.listed("shut:ios", [("9", rec(stars=4))])
+
+        def store(name, req):
+            country = req.full_url[-2:]
+            if country == "fr" and self.broken:
+                raise desk.DeskError("no")
+            return {"results": [{"trackId": 2, "userRatingCount": {"us": 3, "fr": 1}[country], "averageUserRating": 5}] if country in ("us", "fr") else []}
+        for self.broken in (False, True):
+            with mock.patch.object(desk, "send", store):
+                self.fetch_ratings(CFG)
+            with desk.archive() as data:
+                self.assertEqual(desk.ratings(CFG, data)["shut"]["ios"], {"count": 4, "sum": 20, "by": {"us": [3, 5], "fr": [1, 5]}})
+                data["ratings"]["at"] = None
 
     def test_unanswered_old_google_reviews_are_not_given_to_the_agent(self):
         self.listed("open:android", [("a", rec(date="2020-01-01T00:00:00Z"))])

@@ -77,11 +77,19 @@ reviews["hopper:ios:edit"] = review(3, "Was great, now stuck", "Level 40 can't b
                                     before=[{"stars": 5, "title": "So fun", "body": "Can't stop hopping.", "date": at(60)}])
 reviews["hopper:ios:edit"]["reply"] = {"text": "Thank you! Happy hopping.", "by": "you", "date": at(59), "state": "live"}
 
+# stars without words: totals per country from Apple, one row per person from Google
+by_country = {"tidepool": {"us": [61, 4.8], "de": [24, 4.9], "gb": [19, 4.7], "jp": [17, 4.9], "ie": [9, 5], "fr": [8, 4.6], "ca": [6, 4.3], "au": [3, 5]},
+              "loaf": {"us": [22, 4.7], "gb": [14, 4.9], "mx": [11, 4.8], "dk": [7, 5], "se": [4, 4.5]},
+              "nightjar": {"ca": [12, 4.4], "us": [9, 4.1], "se": [3, 3.3]}, "hopper": {"au": [16, 4.6], "nz": [5, 3.8], "us": [4, 5]}}
+silent = {"reviews/reviews_com.example.%s_202612.csv" % app: {
+    str(n): {"stars": R.choice([5] * 14 + [4] * 4 + [3, 2]), "date": at(R.randrange(200)), "language": R.choice(["en", "en", "en", "de", "es", "ja", "fr"]),
+             "version": "4.%d" % R.randrange(3), "device": "oriole"} for n in range(many)} for app, many in (("tidepool", 74), ("loaf", 31), ("nightjar", 12))}
+
 (OUT / "icons").mkdir(parents=True, exist_ok=True)
 for key, _, colour, art, _, _ in APPS:
     (OUT / "icons" / (key + ".svg")).write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%s"/>%s</svg>' % (colour, art))
 (OUT / "config.json").write_text(json.dumps({"demo": True, "sync_minutes": 0, "apps": [
     {"key": k, "name": n, "ios": "0", "android": "com.example." + k, "repo": "example/" + k, **({"community": c} if c else {})}
     for k, n, _, _, c, _ in APPS]}, indent=1))
-(OUT / "reviews.json").write_text(json.dumps({"reviews": reviews, "synced": {"demo": NOW.isoformat()}, "errors": {}}, ensure_ascii=False, indent=1))
+(OUT / "reviews.json").write_text(json.dumps({"reviews": reviews, "stars": silent, "ratings": {"apps": by_country, "at": NOW.isoformat()}, "synced": {"demo": NOW.isoformat()}, "errors": {}}, ensure_ascii=False, indent=1))
 print("Demo data written to", OUT)

@@ -19,12 +19,16 @@ import desk
 
 PORT = int(os.environ.get("REVIEW_DESK_PORT", "6767"))
 HERE = Path(__file__).resolve().parent
-STATIC = {"/logo.svg": HERE / "icons/logo.svg", "/favicon.svg": HERE / "icons/favicon.svg",
-          "/display.woff2": HERE / "fonts/bricolage-grotesque.woff2"}
+STATIC = {"/logo.svg": HERE / "icons/logo.svg", "/favicon.svg": HERE / "icons/favicon.svg"}
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-       "img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-mimetypes.add_type("font/woff2", ".woff2")
+       "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 syncing = threading.Lock()
+
+
+def stamp():
+    """Changes whenever the page would. The page asks every minute, and an unchanged stamp costs neither side any work."""
+    files = (desk.ARCHIVE, desk.CONFIG, desk.ICONS, HERE / "templates/replies.json", Path(__file__))
+    return '"%s-%d"' % ("-".join("%x" % f.stat().st_mtime_ns if f.exists() else "0" for f in files), syncing.locked())
 
 
 def payload():
@@ -42,7 +46,8 @@ def payload():
                             **{k: v for k, v in rec.items() if k != "seen_change"}})
     reviews.sort(key=lambda r: desk.when(r["date"]), reverse=True)
     templates = json.loads((HERE / "templates/replies.json").read_text())
-    return {"apps": apps, "reviews": reviews, "errors": data["errors"], "limits": desk.LIMIT, "templates": templates,
+    return {"apps": apps, "reviews": reviews, "ratings": desk.ratings(cfg, data), "quiet": desk.quiet(cfg, data)[:2000],
+            "errors": data["errors"], "limits": desk.LIMIT, "templates": templates,
             "synced": max(data["synced"].values(), default=None), "syncing": syncing.locked()}
 
 
@@ -70,12 +75,14 @@ def keep_synced():
 
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, code, body, kind="application/json; charset=utf-8", cache="no-store"):
+    def reply(self, code, body, kind="application/json; charset=utf-8", cache="no-store", tag=None):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)
+        if tag:
+            self.send_header("ETag", tag)
         self.send_header("Content-Security-Policy", CSP)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
@@ -93,14 +100,18 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             return self.reply(200, (HERE / "page.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/reviews":
+            tag = stamp()                             # before reading, so a change in between is picked up next time
+            if self.headers.get("If-None-Match") == tag:
+                self.send_response(304)
+                return self.end_headers()
             try:
-                return self.reply(200, payload())
+                return self.reply(200, payload(), tag=tag)
             except desk.DeskError as e:
                 return self.reply(200, {"setup": str(e)})
         file = STATIC.get("/favicon.svg" if path == "/favicon.ico" else path)
         if path.startswith("/icons/"):
             file = desk.ICONS / Path(path).name       # the name only, so nothing outside icons/ can be read
-        if file and file.is_file() and file.suffix in (".svg", ".png", ".jpg", ".jpeg", ".webp", ".woff2"):
+        if file and file.is_file() and file.suffix in (".svg", ".png", ".jpg", ".jpeg", ".webp"):
             return self.reply(200, file.read_bytes(), mimetypes.guess_type(file.name)[0], "max-age=3600")
         self.reply(404, {"error": "Not found"})
 

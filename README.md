@@ -3,17 +3,16 @@
 # Review desk
 
 Every App Store and Google Play review of all your apps on one local page: who wrote it, from where, what it says in your
-language, and the reply you gave. A coding agent can answer the new ones for you.
+language, and the reply you gave. Star ratings without words are there too, with one total for both stores. A coding agent
+can answer the new reviews for you.
 
-![The desk in the dark theme: a five-line staff with one note per review, filters for apps, stores and countries, the list, and one review with its reply](docs/desk-dark.png)
-
-The five lines are the five stars and every review is a note on them. Reviews that came in together stack up like a chord.
-A solid note has been answered. A hollow one is still waiting. Colour only ever means the rating, and solid white means
-it's your turn.
+![The desk in the dark theme: one rating for all apps, then each store and app with its own, the list of reviews, and one review with its reply](docs/desk-dark.png)
 
 - **The whole history**, including Google Play reviews older than the 7 days its API lists.
 - **In your language.** Foreign reviews and replies are translated, with the original beside them.
+- **All your stars added up**, per app, per store and together, including people who rated without writing anything.
 - **Filters** for app, store, country and stars, and a search that also covers names and translations.
+- **Light.** One plain HTML file. It only draws what you scroll to, and does nothing while nothing has changed.
 
 It runs at http://localhost:6767, needs only Python 3.9 or newer on macOS or Linux, and keeps your keys and reviews on
 your computer.
@@ -94,9 +93,18 @@ in when the page knows them, and it won't post while any are left.
 
 | Light theme, a translated review | Phone |
 |---|---|
-| ![A German review in the light theme: the translation, the original beside it, and the reply with its own translation](docs/translated-light.png) | <img src="docs/phone.png" width="240" alt="The page at phone width"> |
+| ![A Japanese review in the light theme: the translation, the original beside it, and the reply with its own translation](docs/translated-light.png) | <img src="docs/phone.png" width="240" alt="The page at phone width"> |
 
-`J` and `K` move between reviews, `/` searches, and clicking a star line shows only those reviews.
+`J` and `K` move between reviews and `/` searches.
+
+## Star ratings without words
+
+The Stars only tab shows them, and an app that nobody has written about yet opens there by itself.
+
+![The Stars only tab: single Google Play ratings on the left, App Store totals by country and Google Play totals by stars on the right](docs/stars-dark.png)
+
+Google lists each rating with its date, phone language and app version, so this needs `reports_bucket`. Apple only shares
+totals per country, which the page reads from the public App Store once a day.
 
 ## Config
 
@@ -136,7 +144,8 @@ to `~/Library/LaunchAgents/`, fix the path and label, and run `launchctl bootstr
 
 ## Good to know
 
-- **Written reviews only.** Star ratings without text are left out, so the average here is not your store rating.
+- **The total is your own count.** It adds up every country and both stores, so it can differ a little from the number a store
+  shows in one country. Google's files can run a few days behind.
 - **Google doesn't share countries.** Apple gives every reviewer's country. Google gives the phone and its language, so
   that's what you see for Play reviews.
 - **Older Google Play reviews** come from Google's monthly files and are then looked up one by one for the name, up to 150
@@ -160,8 +169,7 @@ They cover the rules above and need no network or keys.
 
 ## Credits
 
-The heading typeface is [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License, see
-`fonts/OFL.txt`). The macaw was drawn for this project, next to the rooster of
+The macaw was drawn for this project, next to the rooster of
 [Marketing calendar](https://github.com/apoorvdarshan/marketing-calendar) and the fox of
 [Job calendar](https://github.com/apoorvdarshan/job-calendar).
 
