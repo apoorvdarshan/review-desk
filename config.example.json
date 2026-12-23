@@ -1,0 +1,30 @@
+{
+  "apple": {
+    "key_id": "ABC123DEFG",
+    "issuer_id": "00000000-0000-0000-0000-000000000000",
+    "private_key": {"file": "~/keys/AuthKey_ABC123DEFG.p8"}
+  },
+  "google": {
+    "service_account": {"command": "op read 'op://Private/Play service account/notesPlain'"}
+  },
+  "sync_minutes": 60,
+  "voice": "Friendly and short, like a solo developer. One emoji at most.",
+  "apps": [
+    {
+      "key": "tidepool",
+      "name": "Tidepool",
+      "ios": "1234567890",
+      "android": "com.example.tidepool",
+      "repo": "example/tidepool",
+      "community": "discord.gg/example",
+      "website": "tidepool.example.com",
+      "facts": "~/tidepool/README.md"
+    },
+    {
+      "key": "nightjar",
+      "name": "Nightjar",
+      "ios": "2345678901",
+      "repo": "example/nightjar-private"
+    }
+  ]
+}

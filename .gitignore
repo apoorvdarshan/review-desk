@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+examples/.demo/
+
+# private files belong in ~/.review-desk; these lines are a second guard
+/config.json
+/reviews.json
+*.p8
+*.pem
+*service-account*.json
+.env*

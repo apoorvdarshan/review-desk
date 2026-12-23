@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Review desk: a macaw holding a star">
+  <g stroke="#0c1f26" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+    <!-- neck: blue, yellow, then the red head on top -->
+    <path fill="#1273b8" d="M84 262 C66 330 62 388 38 446 L92 426 L88 484 L146 442 L164 498 L212 442 L250 484 L268 424 L318 440 C300 400 292 372 296 330 Z"/>
+    <path fill="#ffc42e" d="M80 238 C66 292 62 334 48 376 L98 360 L104 408 L152 370 L178 416 L216 370 L256 402 L268 356 L306 366 C298 342 296 322 300 296 Z"/>
+    <path fill="#e8352b" d="M272 40 C168 22 84 92 74 196 C70 244 66 276 56 308 L106 296 L116 340 L160 304 L192 344 L222 304 L262 326 C286 316 304 298 314 270 L352 120 C338 76 312 48 272 40 Z"/>
+    <!-- face patch -->
+    <path fill="#fff8ec" d="M330 112 C290 92 236 102 212 142 C190 182 206 238 252 262 C280 276 306 272 322 256 Z"/>
+    <!-- lower beak, then the star, then the upper beak -->
+    <path fill="#26363d" d="M300 248 C296 292 318 330 366 336 C378 316 374 292 352 270 Z"/>
+  </g>
+  <path fill="#ffc42e" stroke="#0c1f26" stroke-width="12" stroke-linejoin="round" d="M404 236 L421 274 L462 279 L432 307 L440 348 L404 327 L368 348 L376 307 L346 279 L387 274 Z"/>
+  <path fill="#f7ead0" stroke="#0c1f26" stroke-width="13" stroke-linejoin="round" d="M322 104 C398 92 462 142 468 218 C470 244 464 262 452 276 C444 248 424 232 396 230 C362 228 330 240 306 256 C296 206 300 148 322 104 Z"/>
+  <path fill="none" stroke="#0c1f26" stroke-width="8" stroke-linecap="round" d="M338 138 C346 134 354 134 360 138"/>
+  <!-- eye and brow -->
+  <circle cx="258" cy="166" r="25" fill="#ffc42e" stroke="#0c1f26" stroke-width="10"/>
+  <circle cx="264" cy="166" r="11" fill="#0c1f26"/>
+  <circle cx="268" cy="161" r="4" fill="#fff"/>
+  <path fill="none" stroke="#0c1f26" stroke-width="15" stroke-linecap="round" d="M222 132 C242 116 270 116 292 130"/>
+  <!-- the fine feather lines macaws have on the cheek -->
+  <path fill="none" stroke="#e8352b" stroke-width="7" stroke-linecap="round" d="M226 204 C244 212 262 214 282 211 M236 226 C250 232 266 234 284 231"/>
+  <!-- feather marks on the head -->
+  <path fill="none" stroke="#a81d18" stroke-width="11" stroke-linecap="round" d="M128 142 C118 160 112 180 110 202 M168 98 C158 108 150 118 144 130 M140 226 C138 240 136 250 132 262"/>
+</svg>

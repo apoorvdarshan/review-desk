@@ -1,0 +1,8 @@
+[
+  {"name": "Thanks", "for": "praise", "text": "Thank you, this made my day! Really glad {what they like} works for you."},
+  {"name": "Feature idea", "for": "a good review with a request", "text": "Thank you, and good idea! I've noted {the request}. If you think of anything else, tell me here: {community}"},
+  {"name": "Bug", "for": "something is broken", "text": "Sorry about this. I've logged it and it will be taken care of: {issue}\nIf you can share your app version and what you tapped, it helps a lot: {community}"},
+  {"name": "Low rating, no details", "for": "1 to 3 stars with nothing to act on", "text": "Sorry it didn't work out for you. What went wrong? Tell me here and I'll look into it: {community}"},
+  {"name": "Refund or charge", "for": "billing on the App Store or Google Play", "text": "Sorry about the trouble. Payments are handled by the store, and they can check the charge or refund it: {store support}"},
+  {"name": "Fixed now", "for": "an old bug that has shipped", "text": "This is fixed in version {version}. Thank you for reporting it, and sorry for the wait."}
+]

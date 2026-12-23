@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review desk</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+  // theme before first paint: follows the system until the button is used
+  (function () {
+    var saved = localStorage.getItem("theme");
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  @font-face { font-family: "Bricolage"; src: url("/display.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+  :root {
+    --lagoon: #dfeceb; --sheet: #ffffff; --shade: #edf5f4; --press: #d3e4e2; --rule: #bfd4d2;
+    --ink: #0d2f36; --soft: #456a70; --quiet: #5f8086; --star: #e09a00; --coral: #cf3528; --leaf: #0d7c5b;
+    --mine: #d7eefb; --mine-ink: #0b3650; --on-ink: #ffffff; --focus: #0b6fa8;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --lagoon: #0c2b33; --sheet: #123841; --shade: #17434d; --press: #1e515c; --rule: #2b5e69;
+    --ink: #eef8f6; --soft: #a9c8c9; --quiet: #86abae; --star: #ffc53d; --coral: #ff8472; --leaf: #5fdcaa;
+    --mine: #1b5f86; --mine-ink: #f0f9ff; --on-ink: #0c2b33; --focus: #ffc53d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--lagoon); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased;
+         display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  h1, h2, .figure { font-family: "Bricolage", system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+  .stars { color: var(--star); letter-spacing: .08em; white-space: nowrap; font-size: 13px; }
+  .stars i { font-style: normal; color: var(--rule); }
+  .app { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; flex: none; display: inline-grid; place-items: center; background: var(--ink); color: var(--on-ink); font-weight: 700; font-size: 12px; }
+
+  /* top */
+  header { display: flex; align-items: center; gap: 8px 22px; padding: 14px 24px 6px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 38px; height: 38px; display: block; }
+  .brand h1 { font-size: 22px; }
+  .views { display: flex; gap: 4px; }
+  .views button { white-space: nowrap; border: 0; background: none; padding: 7px 12px; border-radius: 999px; color: var(--soft); }
+  .views button:hover { background: var(--press); color: var(--ink); }
+  .views button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+  .views b { font-weight: 600; margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .views .due b { background: var(--coral); color: var(--lagoon); padding: 1px 7px; border-radius: 999px; }
+  .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .end input { width: 200px; border: 0; background: var(--sheet); border-radius: 999px; padding: 8px 15px; }
+  .end input::placeholder { color: var(--quiet); }
+  .tool { border: 0; background: var(--sheet); border-radius: 999px; height: 37px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tool:hover { background: var(--press); }
+  .tool svg { width: 16px; height: 16px; }
+  .tool.busy svg { animation: turn 1s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+
+  /* the staff: five lines for five stars, one note per review */
+  #score { display: grid; grid-template-columns: 206px minmax(0, 1fr); padding: 8px 24px 12px; }
+  .clef { align-self: center; }
+  .clef .figure { font-size: 62px; line-height: .95; letter-spacing: -.05em; }
+  .clef p { margin: 4px 0 0; color: var(--soft); font-size: 13px; }
+  .staffwrap { overflow-x: auto; overflow-y: hidden; }
+  .staff { position: relative; height: 178px; min-width: 620px; }
+  .line { position: absolute; left: 0; right: 0; height: 26px; margin-top: -13px; border: 0; background: none; padding: 0; text-align: left; }
+  .line::after { content: ""; position: absolute; left: 46px; right: 0; top: 12.5px; height: 1px; background: var(--rule); }
+  .line span { position: absolute; left: 0; top: 2px; font-size: 12.5px; color: var(--soft); padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .line:hover span { background: var(--press); color: var(--ink); }
+  .line[aria-pressed="true"] span { background: var(--star); color: #0c2b33; font-weight: 700; }
+  .line[aria-pressed="true"]::after { background: var(--star); height: 2px; }
+  .month { position: absolute; bottom: 0; font-size: 12px; color: var(--quiet); padding-left: 6px; white-space: nowrap; }
+  .month::before { content: ""; position: absolute; left: 0; bottom: 25px; height: 120px; width: 1px; background: var(--rule); opacity: .75; }
+  .note { position: absolute; width: 13px; height: 10px; margin: -5px 0 0 -6.5px; border: 0; padding: 0; background: none; color: var(--ink); z-index: 1; }
+  .note::before { content: ""; position: absolute; inset: 0; border-radius: 50%; transform: rotate(-22deg); background: currentColor; }
+  .note::after { content: ""; position: absolute; width: 1.6px; height: 20px; background: currentColor; left: 11.5px; bottom: 5px; }
+  .note.top::after { left: 0; bottom: auto; top: 5px; }
+  .note.low { color: var(--coral); }
+  .note.waiting::before { background: var(--lagoon); border: 2.5px solid currentColor; inset: -1.5px; }
+  .note.waiting::after { display: none; }
+  .note.waiting { color: var(--coral); }
+  .note.faded { opacity: .16; }
+  .note:hover, .note.on { z-index: 3; }
+  .note:hover::before { transform: rotate(-22deg) scale(1.3); }
+  .note.on { color: var(--star); }
+  .note.on::before { transform: rotate(-22deg) scale(1.45); }
+
+  /* desk */
+  main { display: grid; grid-template-columns: 206px minmax(280px, 400px) minmax(0, 1fr); min-height: 0; padding: 0 24px 24px; }
+  nav { overflow-y: auto; padding-right: 16px; }
+  nav button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 7px 10px 7px 7px; border-radius: 10px; text-align: left; margin-bottom: 1px; }
+  nav button:hover { background: var(--press); }
+  nav button[aria-pressed="true"] { background: var(--sheet); font-weight: 600; }
+  nav .n { margin-left: auto; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+  nav .n.due { background: var(--coral); color: var(--lagoon); border-radius: 999px; padding: 0 7px; font-weight: 700; }
+  nav .every { display: grid; place-items: center; width: 22px; height: 22px; }
+  nav .every svg { width: 18px; }
+  nav hr { border: 0; height: 1px; background: var(--rule); margin: 10px 7px; }
+  #list { overflow-y: auto; background: var(--sheet); border-radius: 18px 0 0 18px; padding: 8px; border-right: 1px solid var(--rule); }
+  .row { width: 100%; border: 0; background: none; text-align: left; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 1px 11px; padding: 11px 12px; border-radius: 12px; }
+  .row:hover { background: var(--shade); }
+  .row.on { background: var(--press); }
+  .row .app { grid-row: span 3; margin-top: 2px; }
+  .row strong { font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row time { color: var(--quiet); font-size: 12.5px; white-space: nowrap; }
+  .row p { grid-column: 2 / -1; margin: 0; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 13.5px; }
+  .row .meta { grid-column: 2 / -1; display: flex; gap: 10px; align-items: center; }
+  .tag { font-size: 12px; font-weight: 600; color: var(--coral); }
+  .tag.fine { color: var(--quiet); font-weight: 400; }
+
+  /* one review, read as a conversation */
+  #talk { background: var(--sheet); border-radius: 0 18px 18px 0; overflow-y: auto; min-width: 0; }
+  .talk { max-width: 780px; padding: 30px 38px 40px; }
+  .who { display: flex; gap: 6px 14px; align-items: center; color: var(--soft); flex-wrap: wrap; }
+  .who b { color: var(--ink); font-weight: 600; }
+  .who .app { width: 30px; height: 30px; border-radius: 8px; }
+  .talk h2 { font-size: clamp(25px, 2.5vw, 34px); line-height: 1.14; margin: 20px 0 6px; text-wrap: balance; overflow-wrap: anywhere; }
+  .talk .stars { font-size: 21px; }
+  .said { font-size: 17px; line-height: 1.6; margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 66ch; }
+  .facts { display: flex; flex-wrap: wrap; gap: 3px 20px; margin: 16px 0 0; color: var(--soft); font-size: 13px; }
+  .answer { margin: 30px 0 0 auto; width: fit-content; max-width: min(560px, 92%); min-width: 230px; }
+  .answer blockquote { margin: 0; background: var(--mine); color: var(--mine-ink); border-radius: 18px 18px 4px 18px; padding: 13px 18px; font-size: 15.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .answer footer { color: var(--soft); font-size: 13px; margin-top: 7px; text-align: right; }
+  .event { margin: 26px 0 0; padding: 12px 16px; background: var(--shade); border-radius: 12px; display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; }
+  .event span { color: var(--soft); }
+  .event.warn { color: var(--coral); font-weight: 600; }
+  .event a { font-weight: 600; text-underline-offset: 3px; }
+  details { margin-top: 18px; color: var(--soft); }
+  details p { white-space: pre-wrap; }
+  form { margin-top: 30px; }
+  form label { font-weight: 600; display: block; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 128px; resize: vertical; border: 1.5px solid var(--rule); background: var(--shade); border-radius: 14px; padding: 13px 15px; font-size: 15.5px; line-height: 1.5; }
+  .starters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .starters button { border: 1px solid var(--rule); background: none; border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .starters button:hover { background: var(--shade); }
+  .send { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .send .count { margin-right: auto; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .send .count.over { color: var(--coral); font-weight: 600; }
+  .main { border: 0; background: var(--ink); color: var(--on-ink); border-radius: 999px; padding: 9px 20px; font-weight: 600; }
+  .main:hover { opacity: .88; }
+  .main:disabled { opacity: .4; cursor: default; }
+  .plain { border: 0; background: none; color: var(--soft); border-radius: 999px; padding: 9px 14px; }
+  .plain:hover { background: var(--shade); color: var(--ink); }
+  .wrong { color: var(--coral); margin: 10px 0 0; }
+  .empty { padding: 46px 30px; color: var(--soft); max-width: 46ch; }
+  .empty h2 { color: var(--ink); font-size: 21px; margin-bottom: 6px; }
+  .back { display: none; }
+  #trouble { grid-column: 1 / -1; color: var(--coral); margin: 0 0 8px; font-size: 13px; }
+  #trouble:empty { display: none; }
+
+  @media (max-width: 1080px) {
+    #score { grid-template-columns: 150px minmax(0, 1fr); }
+    main { grid-template-columns: minmax(270px, 350px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    nav { grid-column: 1 / -1; display: flex; gap: 4px; overflow-x: auto; padding: 0 0 10px; }
+    nav button { width: auto; flex: none; margin: 0; }
+    nav hr { height: auto; width: 1px; margin: 6px; flex: none; }
+    nav .n { margin-left: 0; }
+    .talk { padding: 24px 26px 34px; }
+  }
+  @media (max-width: 720px) {
+    header, #score { padding-left: 16px; padding-right: 16px; }
+    .end { margin-left: 0; width: 100%; }
+    .end input { flex: 1; width: 0; }
+    .tool span { display: none; }
+    .views { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .views button { padding: 7px 10px; font-size: 13.5px; }
+    #score { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .clef { display: flex; align-items: baseline; gap: 12px; }
+    .clef .figure { font-size: 40px; }
+    .staff { height: 146px; }
+    main { grid-template-columns: minmax(0, 1fr); padding: 0 10px 10px; }
+    #list { border-radius: 18px; border: 0; }
+    #talk { display: none; }
+    body.reading #talk { display: block; position: fixed; inset: 0; border-radius: 0; z-index: 9; }
+    .back { display: inline-flex; margin: 0 0 16px -14px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .note::before { transition: transform .15s; }
+    .first .note { animation: land .5s cubic-bezier(.2, 1.3, .5, 1) backwards; animation-delay: calc(var(--i) * 9ms); }
+    @keyframes land { from { opacity: 0; translate: 0 -26px; } }
+  }
+</style>
+<body class="first">
+<header>
+  <div class="brand"><img src="/logo.svg" alt=""><h1>Review desk</h1></div>
+  <div class="views" id="views" role="group" aria-label="Which reviews"></div>
+  <div class="end">
+    <input id="find" type="search" placeholder="Search reviews" aria-label="Search reviews">
+    <button class="tool" id="sync" title="Fetch new reviews from the stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.500M4 13a8 8 0 0 0 14.500 3.500L21 14m0 5.500V14h-5.500"/></svg><span>Refresh</span></button>
+    <button class="tool" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+<section id="score" aria-label="Every review over time, by stars">
+  <div class="clef" id="clef"></div>
+  <div class="staffwrap"><div class="staff" id="staff"></div></div>
+</section>
+<main>
+  <nav id="apps" aria-label="Apps"></nav>
+  <div id="list" aria-label="Reviews"></div>
+  <article id="talk" tabindex="-1"></article>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const STORE = { ios: "App Store", android: "Google Play" };
+const ISO = "ABWAWAFGAFAGOAOAIAAIALAAXALBALANDADAREAEARGARARMAMASMASATAAQATFTFATGAGAUSAUAUTATAZEAZBDIBIBELBEBENBJBESBQBFABFBGDBDBGRBGBHRBHBHSBSBIHBABLMBLBLRBYBLZBZBMUBMBOLBOBRABRBRBBBBRNBNBTNBTBVTBVBWABWCAFCFCANCACCKCCCHECHCHLCLCHNCNCIVCICMRCMCODCDCOGCGCOKCKCOLCOCOMKMCPVCVCRICRCUBCUCUWCWCXRCXCYMKYCYPCYCZECZDEUDEDJIDJDMADMDNKDKDOMDODZADZECUECEGYEGERIERESHEHESPESESTEEETHETFINFIFJIFJFLKFKFRAFRFROFOFSMFMGABGAGBRGBGEOGEGGYGGGHAGHGIBGIGINGNGLPGPGMBGMGNBGWGNQGQGRCGRGRDGDGRLGLGTMGTGUFGFGUMGUGUYGYHKGHKHMDHMHNDHNHRVHRHTIHTHUNHUIDNIDIMNIMINDINIOTIOIRLIEIRNIRIRQIQISLISISRILITAITJAMJMJEYJEJORJOJPNJPKAZKZKENKEKGZKGKHMKHKIRKIKNAKNKORKRKWTKWLAOLALBNLBLBRLRLBYLYLCALCLIELILKALKLSOLSLTULTLUXLULVALVMACMOMAFMFMARMAMCOMCMDAMDMDGMGMDVMVMEXMXMHLMHMKDMKMLIMLMLTMTMMRMMMNEMEMNGMNMNPMPMOZMZMRTMRMSRMSMTQMQMUSMUMWIMWMYSMYMYTYTNAMNANCLNCNERNENFKNFNGANGNICNINIUNUNLDNLNORNONPLNPNRUNRNZLNZOMNOMPAKPKPANPAPCNPNPERPEPHLPHPLWPWPNGPGPOLPLPRIPRPRKKPPRTPTPRYPYPSEPSPYFPFQATQAREUREROURORUSRURWARWSAUSASDNSDSENSNSGPSGSGSGSSHNSHSJMSJSLBSBSLESLSLVSVSMRSMSOMSOSPMPMSRBRSSSDSSSTPSTSURSRSVKSKSVNSISWESESWZSZSXMSXSYCSCSYRSYTCATCTCDTDTGOTGTHATHTJKTJTKLTKTKMTMTLSTLTONTOTTOTTTUNTNTURTRTUVTVTWNTWTZATZUGAUGUKRUAUMIUMURYUYUSAUSUZBUZVATVAVCTVCVENVEVGBVGVIRVIVNMVNVUTVUWLFWFWSMWSYEMYEZAFZAZMBZMZWEZWXKSXK";
+const alpha2 = Object.fromEntries((ISO.match(/.{5}/g) || []).map((x) => [x.slice(0, 3), x.slice(3)]));
+let D = { apps: [], reviews: [], errors: {}, templates: [] }, view = "all", app = "", stars = 0, find = "", open = "", drafts = {}, asking = false, problem = "", shownKey = "";
+
+const appOf = (r) => D.apps.find((a) => a.key === r.app) || { name: r.app, key: r.app };
+const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
+const starRow = (n) => `<span class="stars" role="img" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
+const needs = (r) => r.status === "waiting" || r.status === "changed";
+const plural = (n, one, many) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+const day = (d, long) => new Date(d).toLocaleDateString(undefined, long ? { day: "numeric", month: "long", year: "numeric" }
+  : { day: "numeric", month: "short", ...(new Date(d).getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+function place(r) {
+  const two = alpha2[r.country];
+  if (two) return String.fromCodePoint(...[...two].map((c) => 127397 + c.charCodeAt(0))) + " " + new Intl.DisplayNames(undefined, { type: "region" }).of(two);
+  if (r.language) try { return new Intl.DisplayNames(undefined, { type: "language" }).of(r.language.replace("_", "-")); } catch { return r.language; }
+  return r.country || "";
+}
+const match = (r, skip) => (!app || r.app === app) && (skip === "stars" || !stars || r.stars === stars)
+  && (view === "all" || (view === "due" ? needs(r) : !!r.issue))
+  && (!find || [r.title, r.body, r.author, r.reply?.text, appOf(r).name].join(" ").toLowerCase().includes(find));
+
+function render() {
+  if (D.setup) {
+    $("score").hidden = true; $("apps").innerHTML = ""; $("talk").innerHTML = "";
+    $("list").innerHTML = `<div class="empty"><h2>Set up your apps</h2><p>${esc(D.setup)}</p><p>The README has a prompt that lets a coding agent do this for you.</p></div>`;
+    return;
+  }
+  const scope = D.reviews.filter((r) => !app || r.app === app), shown = D.reviews.filter((r) => match(r));
+  const due = scope.filter(needs).length, issues = scope.filter((r) => r.issue).length;
+  $("views").innerHTML = [["all", "All reviews", scope.length], ["due", "Needs a reply", due], ["issues", "With an issue", issues]].map(([k, t, n]) =>
+    `<button data-view="${k}" class="${k === "due" && n ? "due" : ""}" aria-pressed="${view === k}">${t}<b>${n || ""}</b></button>`).join("");
+  document.title = D.reviews.filter(needs).length ? `(${D.reviews.filter(needs).length}) Review desk` : "Review desk";
+
+  const line = (key, name, pic) => {
+    const mine = D.reviews.filter((r) => !key || r.app === key), n = mine.filter(needs).length;
+    return `<button data-app="${esc(key)}" aria-pressed="${app === key}">${pic}<span>${esc(name)}</span><span class="n ${n ? "due" : ""}" ${n ? 'title="Need a reply"' : ""}>${n || mine.length}</span></button>`;
+  };
+  $("apps").innerHTML = line("", "All apps", `<span class="every"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect width="8" height="8" rx="2.500"/><rect x="10" width="8" height="8" rx="2.500"/><rect y="10" width="8" height="8" rx="2.500"/><rect x="10" y="10" width="8" height="8" rx="2.500"/></svg></span>`)
+    + "<hr>" + D.apps.map((a) => line(a.key, a.name, icon(a))).join("");
+
+  $("sync").classList.toggle("busy", D.syncing);
+  $("sync").title = D.synced ? "Last refreshed " + new Date(D.synced).toLocaleString() : "Not refreshed yet";
+  drawStaff(scope);
+  drawList(shown);
+  drawTalk();
+}
+
+function drawStaff(scope) {
+  const live = scope.filter((r) => r.status !== "removed"), avg = live.reduce((t, r) => t + r.stars, 0) / (live.length || 1);
+  $("clef").innerHTML = live.length ? `<div class="figure">${avg.toFixed(1)}</div><p>average of ${plural(live.length, "written review", "written reviews")}</p>`
+    : `<div class="figure">0</div><p>written reviews so far</p>`;
+  const box = $("staff"), most = Math.max(0, ...[1, 2, 3, 4, 5].map((n) => scope.filter((r) => r.stars === n).length));
+  box.style.minWidth = Math.max(620, Math.min(most * 13 + 90, 2400)) + "px";
+  const wide = box.clientWidth, left = 60, right = wide - 16, tall = box.clientHeight, gap = (tall - 58) / 4;
+  const y = (n) => 22 + (5 - n) * gap;
+  const end = Date.now(), first = Math.min(...scope.map((r) => +new Date(r.date)), end - 120 * 864e5), span = end - first;
+  const x = (t) => left + 14 + (t - first) / span * (right - left - 22);
+  let html = [5, 4, 3, 2, 1].map((n) => `<button class="line" style="top:${y(n)}px" data-stars="${n}" aria-pressed="${stars === n}" aria-label="Show only ${n} star reviews"><span>${n} ★</span></button>`).join("");
+  const m = new Date(first); m.setDate(1); m.setHours(0, 0, 0, 0);
+  const months = (end - first) / 2.63e9, step = Math.max(1, Math.ceil(months / ((right - left) / 62)));
+  for (let i = 0; m <= end; m.setMonth(m.getMonth() + 1), i++)
+    if (+m >= first && i % step === 0 && x(+m) < right - 28) html += `<span class="month" style="left:${x(+m)}px">${m.toLocaleDateString(undefined, m.getMonth() ? { month: "short" } : { year: "numeric" })}</span>`;
+  const rows = {};
+  [...scope].reverse().forEach((r) => (rows[r.stars] ||= []).push({ r, x: x(+new Date(r.date)) }));
+  let i = 0;
+  for (const row of Object.values(rows)) {
+    const room = Math.min(12.5, (right - left - 20) / row.length);        // keep notes from sitting on each other
+    for (let k = 1; k < row.length; k++) row[k].x = Math.max(row[k].x, row[k - 1].x + room);
+    let edge = right - 6;
+    for (let k = row.length - 1; k >= 0; k--) { row[k].x = Math.min(row[k].x, edge); edge = row[k].x - room; }
+    for (const { r, x } of row) html += `<button class="note ${r.stars > 3 ? "top" : "low"} ${needs(r) ? r.status : ""} ${match(r) ? "" : "faded"} ${r.id === open ? "on" : ""}"
+      style="left:${x}px;top:${y(r.stars)}px;--i:${i++}" data-id="${esc(r.id)}" title="${esc(`${r.title || r.body.slice(0, 60)} (${appOf(r).name}, ${day(r.date)})`)}" aria-label="${esc(`${r.stars} stars, ${r.title || "untitled"}, ${day(r.date)}`)}" tabindex="-1"></button>`;
+  }
+  box.innerHTML = html;
+}
+
+function drawList(shown) {
+  const trouble = Object.entries(D.errors).map(([k, why]) => {
+    const [a, s] = k.split(":"); return s ? `Couldn't refresh ${D.apps.find((x) => x.key === a)?.name || a} on the ${STORE[s]}: ${why}` : why; });
+  const keep = $("list").scrollTop;
+  $("list").innerHTML = `<p id="trouble">${trouble.map(esc).join("<br>")}</p>` + (shown.map((r) => `<button class="row ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}">
+      ${icon(appOf(r))}<strong>${esc(r.title || r.body)}</strong><time datetime="${esc(r.date)}">${day(r.date)}</time>
+      <span class="meta">${starRow(r.stars)}${r.status === "waiting" ? '<span class="tag">Needs a reply</span>' : r.status === "changed" ? '<span class="tag">Edited after your reply</span>'
+        : r.issue ? '<span class="tag fine">Issue opened</span>' : r.status === "skipped" ? '<span class="tag fine">Set aside</span>' : r.status === "removed" ? '<span class="tag fine">No longer in the store</span>' : ""}</span>
+      ${r.title ? `<p>${esc(r.body)}</p>` : ""}</button>`).join("") || nothing());
+  $("list").scrollTop = keep;
+}
+
+function nothing() {
+  const name = app && D.apps.find((a) => a.key === app)?.name;
+  if (find || stars) return `<div class="empty"><h2>No matches</h2><p>Clear the search or the star filter to see the rest.</p></div>`;
+  if (view === "due") return `<div class="empty"><h2>Everyone has an answer</h2><p>New reviews that need a reply show up here.</p></div>`;
+  if (view === "issues") return `<div class="empty"><h2>No issues opened</h2><p>When a review reports a problem, the GitHub issue opened for it is linked here.</p></div>`;
+  return `<div class="empty"><h2>No written reviews yet</h2><p>${name ? esc(name) + "'s first one" : "The first one"} appears here after the next refresh. Star ratings without text aren't shared by the stores.</p></div>`;
+}
+
+function drawTalk() {
+  const r = D.reviews.find((x) => x.id === open), box = $("talk");
+  const key = JSON.stringify([open, r, asking, problem]);
+  if (key === shownKey) return;                       // leave a half-written reply alone
+  shownKey = key;
+  if (!r) { box.innerHTML = `<div class="empty"><h2>Pick a review</h2><p>Choose one from the list or tap a note above. The J and K keys move between them.</p></div>`; return; }
+  const a = appOf(r), late = r.store === "android" && Date.now() - new Date(r.date) > 7 * 864e5;
+  const long = !r.title && r.body.length > 90;
+  const facts = [place(r), r.version && "Version " + r.version, (r.device || "").replace(/^\S+ \((.+)\)$/, "$1"), r.android_api && "Android API " + r.android_api].filter(Boolean);
+  const by = { agent: "Answered by your agent", you: "Answered by you" }[r.reply?.by] || "Your reply";
+  box.innerHTML = `<div class="talk">
+    <button class="plain back" data-back>Back to the list</button>
+    <div class="who">${icon(a)}<b>${esc(r.author || "Someone")}</b><span>on ${esc(a.name)}, ${STORE[r.store]}</span><time datetime="${esc(r.date)}">${day(r.date, true)}</time></div>
+    ${long ? '<div style="height:20px"></div>' : `<h2 dir="auto">${esc(r.title || r.body)}</h2>`}${starRow(r.stars)}
+    ${r.title || long ? `<p class="said" dir="auto">${esc(r.body)}</p>` : ""}
+    <p class="facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>
+    ${(r.before || []).length ? `<details><summary>This review was edited. See the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${day(b.date, true)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
+    ${r.status === "changed" ? `<p class="event warn">The rating dropped after this reply. Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
+    ${r.issue ? `<p class="event"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a><span>${r.issue.public ? "Public, so the reply can link it" : "In a private repo, so the reply never links it"}</span></p>` : ""}
+    ${r.reply ? `<div class="answer"><blockquote dir="auto">${esc(r.reply.text)}</blockquote><footer>${by}${r.reply.date ? " on " + day(r.reply.date, true) : ""}${r.reply.state === "publishing" ? ". The App Store is still publishing it." : ""}</footer></div>`
+      : r.status === "removed" ? `<p class="event"><span>This review is no longer in the store.</span></p>`
+      : late ? `<p class="event"><span>Google only takes replies here in the first 7 days. Answer this one in Play Console.</span></p>` : `<form>
+        <label for="text">Reply to ${esc(r.author || "this review")}</label>
+        <div class="starters">${D.templates.map((t, i) => `<button type="button" data-template="${i}" title="For ${esc(t.for)}">${esc(t.name)}</button>`).join("")}</div>
+        <textarea id="text" maxlength="6000">${esc(drafts[r.id] || "")}</textarea>
+        <div class="send"><span class="count"></span>${asking ? `<span>Everyone on the ${STORE[r.store]} will see this.</span><button type="button" class="plain" data-no>Keep editing</button><button type="button" class="main" data-yes>Post it</button>`
+          : `${r.status === "waiting" ? '<button type="button" class="plain" data-skip>Set aside</button>' : ""}<button class="main">Post reply</button>`}</div>
+        ${problem ? `<p class="wrong" role="alert">${esc(problem)}</p>` : ""}</form>`}
+  </div>`;
+  count();
+}
+
+function count() {
+  const t = $("text"), r = D.reviews.find((x) => x.id === open); if (!t || !r) return;
+  const n = t.value.trim().length, max = D.limits[r.store], c = document.querySelector(".count");
+  c.textContent = `${n.toLocaleString()} of ${max.toLocaleString()} characters`; c.classList.toggle("over", n > max);
+  const holes = /\{[^}]+\}/.test(t.value); if (holes && n) c.textContent += ". Fill in the {parts} first";
+  document.querySelectorAll(".send .main").forEach((b) => b.disabled = !n || n > max || holes);
+}
+
+function pick(id, focus) {
+  if (!id) return;
+  open = id; asking = false; problem = ""; history.replaceState(null, "", "#" + encodeURIComponent(id));
+  document.body.classList.toggle("reading", focus !== "quiet"); $("talk").scrollTop = 0; render();
+  document.querySelector(".row.on")?.scrollIntoView({ block: "nearest" });
+}
+async function ask(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await res.json(); if (!res.ok) throw new Error(d.error); return d;
+}
+async function load() {
+  try { D = { apps: [], reviews: [], errors: {}, templates: [], ...await ask("/api/reviews") }; }
+  catch { D.errors = { page: "Review desk isn't running. Start it with: python3 server.py" }; }
+  if (!open && D.reviews.length) {
+    const wanted = decodeURIComponent(location.hash.slice(1)), start = D.reviews.find((r) => r.id === wanted) || D.reviews.find(needs) || D.reviews[0];
+    return pick(start.id, wanted === start.id ? "" : "quiet");
+  }
+  render();
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.view) { view = d.view; render(); }
+  else if ("app" in d) { app = d.app; stars = 0; const f = D.reviews.find((r) => match(r)); if (f) pick(f.id, "quiet"); else { open = ""; render(); } }
+  else if (d.stars) { stars = stars === +d.stars ? 0 : +d.stars; render(); }
+  else if (d.id) pick(d.id);
+  else if ("back" in d) { document.body.classList.remove("reading"); }
+  else if (d.template) {
+    const r = D.reviews.find((x) => x.id === open), t = $("text");
+    const fill = { community: appOf(r).community, issue: r.issue?.public && r.issue.url.replace("https://", ""), "store support": r.store === "ios" ? "support.apple.com" : "support.google.com/googleplay" };
+    t.value = drafts[open] = D.templates[d.template].text.replace(/\{([^}]+)\}/g, (all, k) => fill[k] || (k === "community" || k === "issue" ? "" : all)).replace(/[:,] *$/gm, ".").trim();
+    count(); t.focus();
+  }
+  else if ("no" in d) { asking = false; render(); $("text").focus(); }
+  else if ("skip" in d) { try { D = await ask("/api/skip", { id: open }); } catch (x) { problem = x.message; } render(); }
+  else if ("yes" in d) {
+    b.disabled = true; b.textContent = "Posting";
+    try { D = await ask("/api/reply", { id: open, text: drafts[open] }); delete drafts[open]; problem = ""; } catch (x) { problem = x.message; }
+    asking = false; render();
+  }
+  else if (b.id === "sync") { try { D = await ask("/api/sync", {}); } catch {} render(); const t = setInterval(async () => { await load(); if (!D.syncing) clearInterval(t); }, 2000); }
+  else if (b.id === "theme") { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); }
+});
+document.addEventListener("submit", (e) => { e.preventDefault(); drafts[open] = $("text").value.trim(); asking = true; problem = ""; render(); document.querySelector("[data-yes]").focus(); });
+document.addEventListener("input", (e) => {
+  if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); render(); }
+  if (e.target.id === "text") { drafts[open] = e.target.value; if (asking) { asking = false; const at = e.target.selectionStart; render(); $("text").focus(); $("text").setSelectionRange(at, at); } count(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea")) { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); $("find").focus(); }
+  if (e.key === "Escape") document.body.classList.remove("reading");
+  const shown = D.reviews.filter((r) => match(r)), at = shown.findIndex((r) => r.id === open);
+  if (e.key === "j") pick(shown[Math.min(at + 1, shown.length - 1)]?.id);
+  if (e.key === "k") pick(shown[Math.max(at - 1, 0)]?.id);
+});
+addEventListener("resize", () => D.setup || render());
+load().then(() => { const w = document.querySelector(".staffwrap"); w.scrollLeft = w.scrollWidth; setTimeout(() => document.body.classList.remove("first"), 1600); });
+setInterval(() => { if (!document.hidden) load(); }, 60000);
+</script>
+</body>
+</html>

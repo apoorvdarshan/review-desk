@@ -1,0 +1,73 @@
+"""Make-believe apps and reviews, for trying the page and for the screenshots. Nothing here is real.
+
+  python3 examples/demo.py
+  REVIEW_DESK_DATA=examples/.demo REVIEW_DESK_PORT=6777 python3 server.py
+"""
+import datetime as dt
+import json
+import random
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent / ".demo"
+APPS = [("tidepool", "Tidepool", "#0f7c8a", '<path d="M8 40c8-9 16-9 24 0s16 9 24 0v24H8z" fill="#bff3ec"/><circle cx="40" cy="20" r="7" fill="#ffd166"/>', "discord.gg/example", True),
+        ("loaf", "Loaf", "#b5622d", '<path d="M12 44c-6-18 8-28 20-28s26 10 20 28z" fill="#ffe2b8"/><path d="M24 24l4 8M34 22l4 9" stroke="#b5622d" stroke-width="3" stroke-linecap="round"/>', None, True),
+        ("nightjar", "Nightjar", "#2c2a6b", '<path d="M42 40A18 18 0 1 1 26 14a15 15 0 0 0 16 26z" fill="#cfd0ff"/>', None, False),
+        ("hopper", "Parcel Hopper", "#2f8f4e", '<path d="M16 26l16-9 16 9v18l-16 9-16-9z" fill="#fff3b0"/><path d="M16 26l16 9 16-9M32 35v18" stroke="#2f8f4e" stroke-width="3" fill="none"/>', "discord.gg/example", False)]
+NOW = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+R = random.Random(5)
+
+
+def at(days):
+    return (NOW - dt.timedelta(days=days, minutes=R.randrange(900))).isoformat()
+
+
+GOOD = [("The calm one", "I log the tide every morning before work. No ads, no nagging, just the pool.", "USA"),
+        ("Endlich!", "Genau das, was ich gesucht habe. Schnell und übersichtlich.", "DEU"),
+        ("Bakes better than me", "The fold reminders saved my last three loaves.", "GBR"),
+        ("Muy buena", "Sencilla y bonita. La uso todos los días.", "MEX"),
+        ("Asleep in ten minutes", "The rain on canvas sound is perfect.", "CAN"),
+        ("とても良い", "シンプルで使いやすいです。", "JPN"),
+        ("My kids fight over it", "Parcel Hopper is the only game we all agree on.", "AUS"),
+        ("Parfait", "Rien à redire, bravo au développeur.", "FRA"),
+        ("Lovely details", "The little waves move with the real tide. Who does that? Brilliant.", "IRL"),
+        ("Simple and quick", "Does one thing and does it well.", "IND")]
+THANKS = ["Thank you, this made my day! Really glad it fits your mornings.", "Vielen Dank! Schön, dass die App dir hilft.",
+          "Thank you! Three good loaves is the best review there is.", "¡Muchas gracias! Me alegra que la uses todos los días.",
+          "Sleep well, and thank you for writing.", "ありがとうございます！とても嬉しいです。", "Thank you! Say hi to the whole team at home.",
+          "Merci beaucoup, ça fait très plaisir !", "Thank you for noticing the waves. They took a while!", "Thank you, that was the goal."]
+
+
+def review(stars, title, body, days, country="USA", author="Robin K", reply=None, **more):
+    rec = {"stars": stars, "title": title, "body": body, "date": at(days), "author": author, "country": country, "reply": None, **more}
+    if reply:
+        rec["reply"] = {"text": reply[1], "by": reply[0], "date": at(max(days - 1, 0)), "state": "live"}
+    return rec
+
+
+reviews = {}
+for n in range(46):
+    i = R.randrange(len(GOOD))
+    title, body, country = GOOD[i]
+    app = ["tidepool", "tidepool", "loaf", "tidepool", "nightjar", "loaf", "hopper", "tidepool", "tidepool", "loaf"][i]
+    reviews["%s:ios:%d" % (app, n)] = review(R.choice([5, 5, 5, 5, 4]), title, body, 9 + n * 7 + R.randrange(5), country,
+                                             R.choice(["Mika", "J. Ortega", "saltwater_sam", "Lena", "Kofi A", "Priya"]), (R.choice(["agent", "agent", "you"]), THANKS[i]))
+reviews["tidepool:android:a"] = review(2, "", "Widget stopped updating after the last update. It shows yesterday's tide until I open the app.", 1, None, "Marta W",
+                                       ("agent", "So sorry about this, a tide widget stuck on yesterday is no use at all. I've logged it and it will be taken care of: github.com/example/tidepool/issues/214\nIf you want to follow along or add details, come say hi: discord.gg/example"),
+                                       language="en", version="4.2.0", device="oriole (Pixel 6)", android_api=35,
+                                       issue={"url": "https://github.com/example/tidepool/issues/214", "public": True, "opened": at(1)})
+reviews["loaf:ios:new"] = review(5, "Rye mode please", "Best sourdough timer I've tried. Could you add longer rests for rye? I bake it every Sunday.", 0, "DNK", "Astrid")
+reviews["nightjar:ios:old"] = review(1, "Cuts out", "Sound stops after about an hour, every night.", 38, "SWE", "Nils",
+                                     ("agent", "Sorry about the broken nights. I've logged this and it will be taken care of. Which sound were you using when it stopped?"),
+                                     issue={"url": "https://github.com/example/nightjar/issues/31", "public": False, "opened": at(38)})
+reviews["hopper:ios:edit"] = review(3, "Was great, now stuck", "Level 40 can't be finished since the update.", 3, "NZL", "Tui",
+                                    before=[{"stars": 5, "title": "So fun", "body": "Can't stop hopping.", "date": at(60)}])
+reviews["hopper:ios:edit"]["reply"] = {"text": "Thank you! Happy hopping.", "by": "you", "date": at(59), "state": "live"}
+
+(OUT / "icons").mkdir(parents=True, exist_ok=True)
+for key, _, colour, art, _, _ in APPS:
+    (OUT / "icons" / (key + ".svg")).write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%s"/>%s</svg>' % (colour, art))
+(OUT / "config.json").write_text(json.dumps({"demo": True, "sync_minutes": 0, "apps": [
+    {"key": k, "name": n, "ios": "0", "android": "com.example." + k, "repo": "example/" + k, **({"community": c} if c else {})}
+    for k, n, _, _, c, _ in APPS]}, indent=1))
+(OUT / "reviews.json").write_text(json.dumps({"reviews": reviews, "synced": {"demo": NOW.isoformat()}, "errors": {}}, ensure_ascii=False, indent=1))
+print("Demo data written to", OUT)
