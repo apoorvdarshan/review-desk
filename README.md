@@ -151,6 +151,8 @@ The heading typeface is [Bricolage Grotesque](https://github.com/ateliertriay/br
 [Marketing calendar](https://github.com/apoorvdarshan/marketing-calendar) and the fox of
 [Job calendar](https://github.com/apoorvdarshan/job-calendar).
 
+The GitHub, X and Instagram marks are from [Simple Icons](https://simpleicons.org) (CC0).
+
 App Store is a trademark of Apple Inc. and Google Play is a trademark of Google LLC. This project isn't affiliated with
 either.
 
