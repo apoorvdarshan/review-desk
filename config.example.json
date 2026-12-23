@@ -5,9 +5,11 @@
     "private_key": {"file": "~/keys/AuthKey_ABC123DEFG.p8"}
   },
   "google": {
-    "service_account": {"command": "op read 'op://Private/Play service account/notesPlain'"}
+    "service_account": {"command": "op read 'op://Private/Play service account/notesPlain'"},
+    "reports_bucket": "pubsite_prod_1234567890123456789"
   },
   "sync_minutes": 60,
+  "read_in": "en",
   "voice": "Friendly and short, like a solo developer. One emoji at most.",
   "apps": [
     {

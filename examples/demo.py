@@ -13,6 +13,7 @@ APPS = [("tidepool", "Tidepool", "#0f7c8a", '<path d="M8 40c8-9 16-9 24 0s16 9 2
         ("loaf", "Loaf", "#b5622d", '<path d="M12 44c-6-18 8-28 20-28s26 10 20 28z" fill="#ffe2b8"/><path d="M24 24l4 8M34 22l4 9" stroke="#b5622d" stroke-width="3" stroke-linecap="round"/>', None, True),
         ("nightjar", "Nightjar", "#2c2a6b", '<path d="M42 40A18 18 0 1 1 26 14a15 15 0 0 0 16 26z" fill="#cfd0ff"/>', None, False),
         ("hopper", "Parcel Hopper", "#2f8f4e", '<path d="M16 26l16-9 16 9v18l-16 9-16-9z" fill="#fff3b0"/><path d="M16 26l16 9 16-9M32 35v18" stroke="#2f8f4e" stroke-width="3" fill="none"/>', "discord.gg/example", False)]
+PEOPLE = ["Mika", "Jorge Ortega", "saltwater_sam", "Lena Voss", "Kofi A", "Priya", "Odile", "tidewatcher", "Bram", "Yuki", "Hanne L", "Rosa"]
 NOW = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 R = random.Random(5)
 
@@ -31,16 +32,28 @@ GOOD = [("The calm one", "I log the tide every morning before work. No ads, no n
         ("Parfait", "Rien à redire, bravo au développeur.", "FRA"),
         ("Lovely details", "The little waves move with the real tide. Who does that? Brilliant.", "IRL"),
         ("Simple and quick", "Does one thing and does it well.", "IND")]
+SPOKEN = {"DEU": ("de", "Finally!", "Exactly what I was looking for. Fast and clear.", "Thank you! Great that the app helps you."),
+          "MEX": ("es", "Very good", "Simple and pretty. I use it every day.", "Thank you so much! I'm glad you use it every day."),
+          "JPN": ("ja", "Very good", "Simple and easy to use.", "Thank you! That makes me very happy."),
+          "FRA": ("fr", "Perfect", "Nothing to criticise, well done to the developer.", "Thank you, that makes me very happy!")}
+PHONES = [("oriole (Pixel 6)", 35), ("e3q (Galaxy S24 Ultra)", 37), ("Asteroids (Nothing Phone (3a))", 36), ("duchamp (POCO X6 Pro 5G)", 34)]
 THANKS = ["Thank you, this made my day! Really glad it fits your mornings.", "Vielen Dank! Schön, dass die App dir hilft.",
           "Thank you! Three good loaves is the best review there is.", "¡Muchas gracias! Me alegra que la uses todos los días.",
           "Sleep well, and thank you for writing.", "ありがとうございます！とても嬉しいです。", "Thank you! Say hi to the whole team at home.",
           "Merci beaucoup, ça fait très plaisir !", "Thank you for noticing the waves. They took a while!", "Thank you, that was the goal."]
 
 
-def review(stars, title, body, days, country="USA", author="Robin K", reply=None, **more):
+def review(stars, title, body, days, country="USA", author="Robin K", reply=None, store="ios", **more):
     rec = {"stars": stars, "title": title, "body": body, "date": at(days), "author": author, "country": country, "reply": None, **more}
     if reply:
-        rec["reply"] = {"text": reply[1], "by": reply[0], "date": at(max(days - 1, 0)), "state": "live"}
+        rec["reply"] = {"text": reply[1], "by": reply[0], "date": at(max(days - 1, 0)), "state": "live", "lang": "en"}
+    if country in SPOKEN:
+        lang, t, b, answer = SPOKEN[country]
+        rec.update(lang=lang, translation={"to": "en", "title": t if title else "", "body": b})
+        rec["reply"].update(lang=lang, translation={"to": "en", "text": answer})
+    if store == "android":                            # Google shares the phone and its language, never the country
+        phone = R.choice(PHONES)
+        rec.update(country=None, language=rec.get("lang", "en"), device=phone[0], android_api=phone[1], version="4.%d" % R.randrange(3))
     return rec
 
 
@@ -49,8 +62,9 @@ for n in range(46):
     i = R.randrange(len(GOOD))
     title, body, country = GOOD[i]
     app = ["tidepool", "tidepool", "loaf", "tidepool", "nightjar", "loaf", "hopper", "tidepool", "tidepool", "loaf"][i]
-    reviews["%s:ios:%d" % (app, n)] = review(R.choice([5, 5, 5, 5, 4]), title, body, 9 + n * 7 + R.randrange(5), country,
-                                             R.choice(["Mika", "J. Ortega", "saltwater_sam", "Lena", "Kofi A", "Priya"]), (R.choice(["agent", "agent", "you"]), THANKS[i]))
+    store = "android" if n % 3 == 1 else "ios"
+    reviews["%s:%s:%d" % (app, store, n)] = review(R.choice([5, 5, 5, 5, 4]), "" if store == "android" else title, body, 6 + n * 7 + R.randrange(5), country,
+                                                   PEOPLE[n % len(PEOPLE)], (R.choice(["agent", "agent", "you"]), THANKS[i]), store)
 reviews["tidepool:android:a"] = review(2, "", "Widget stopped updating after the last update. It shows yesterday's tide until I open the app.", 1, None, "Marta W",
                                        ("agent", "So sorry about this, a tide widget stuck on yesterday is no use at all. I've logged it and it will be taken care of: github.com/example/tidepool/issues/214\nIf you want to follow along or add details, come say hi: discord.gg/example"),
                                        language="en", version="4.2.0", device="oriole (Pixel 6)", android_api=35,

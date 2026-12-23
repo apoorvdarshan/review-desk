@@ -1,5 +1,7 @@
 """The rules that keep a public reply from going wrong. No network, no keys: python3 -m unittest discover tests"""
 import base64
+import csv
+import io
 import json
 import os
 import subprocess
@@ -26,6 +28,7 @@ class Desk(unittest.TestCase):
     def setUp(self):
         with desk.archive() as data:
             data["reviews"].clear()
+            data.pop("reports", None)
         for name, value in {"is_public": lambda repo: repo == "me/open", "call": self.posted}.items():
             p = mock.patch.object(desk, name, value)
             p.start()
@@ -92,6 +95,61 @@ class Desk(unittest.TestCase):
         self.assertEqual(desk.read_archive()["reviews"]["shut:ios:9"]["before"][0]["stars"], 5)
         desk.skip(CFG, "shut:ios:9", "told the owner")
         self.assertEqual(desk.pending(CFG), [])
+
+    def test_older_google_reviews_come_from_the_monthly_files(self):
+        link = "http://play.google.com/console/developers/1/app/2/user-feedback/review-details?reviewId=%s&corpus=PUBLIC_REVIEWS"
+        head = ["Review Link", "Star Rating", "Review Title", "Review Text", "Reviewer Language", "Review Last Update Date and Time",
+                "Developer Reply Text", "Developer Reply Date and Time", "App Version Name", "Device"]
+        rows = [[link % "old", "4", "", "Sehr gut", "de", "2026-05-02T10:00:00Z", "Danke", "2026-05-03T10:00:00Z", "1.0", "oriole"],
+                [link % "erased", "5", "", "Nice", "en", "2026-05-04T10:00:00Z", "", "", "1.0", "oriole"],
+                ["", "5", "", "", "en", "2026-05-05T10:00:00Z", "", "", "1.0", "oriole"]]
+        text = io.StringIO()
+        csv.writer(text).writerows([head] + rows)
+        name, asked = "reviews/reviews_com.x_202605.csv", []
+
+        def google(cfg, store, url, body=None, raw=False):
+            asked.append(url)
+            if raw:
+                return text.getvalue().encode("utf-16")
+            if store == "reports":
+                return {"items": [{"name": name, "updated": "1"}, {"name": "reviews/reviews_com.other_202605.csv", "updated": "1"}]}
+            if "/erased" in url:
+                refused = desk.DeskError("Google Play answered 404")
+                refused.code = 404
+                raise refused
+            return {"reviewId": "old", "authorName": "Lena", "comments": [{"userComment": {
+                "text": "\tVery good", "originalText": "\tSehr gut", "starRating": 4, "reviewerLanguage": "de", "lastModified": {"seconds": "1777716000"}}},
+                {"developerComment": {"text": "Danke", "lastModified": {"seconds": "1777802400"}}}]}
+        cfg = {**CFG, "google": {"reports_bucket": "gs://pubsite_prod_1/reviews/"}}
+        with mock.patch.object(desk, "call", google), mock.patch.object(desk, "save_icon"):
+            self.assertEqual(desk.sync(cfg), {})
+            reviews = desk.read_archive()["reviews"]
+            old = reviews["open:android:old"]
+            self.assertEqual((old["author"], old["body"], old["translation"]["body"], old["reply"]["text"]), ("Lena", "Sehr gut", "Very good", "Danke"))
+            self.assertTrue(old["link"].startswith("https://play.google.com/"))
+            self.assertNotIn("before", old)
+            self.assertEqual(desk.status(reviews["open:android:erased"]), "removed")
+            self.assertEqual(len(reviews), 2)                     # no star-only row, no other app
+            asked.clear()
+            desk.sync(cfg)
+            self.assertEqual(len(asked), 1)                       # an unchanged file is not read again
+
+    def test_unanswered_old_google_reviews_are_not_given_to_the_agent(self):
+        self.listed("open:android", [("a", rec(date="2020-01-01T00:00:00Z"))])
+        self.assertEqual(desk.pending(CFG), [])
+
+    def test_translations_are_kept_until_the_text_changes(self):
+        self.listed("shut:ios", [("9", rec(body="Gut", reply={"text": "Danke", "date": "2026-12-02T00:00:00Z", "state": "live"}))])
+        self.assertEqual(desk.untranslated(CFG)[0]["reply"], "Danke")
+        with self.assertRaisesRegex(desk.DeskError, "missing a part"):
+            desk.translate(CFG, [{"id": "shut:ios:9", "lang": "de", "title": "Hi"}])
+        desk.translate(CFG, [{"id": "shut:ios:9", "lang": "de", "title": "Hi", "body": "Good", "reply_lang": "de", "reply": "Thanks"}])
+        self.assertEqual(desk.untranslated(CFG), [])
+        self.listed("shut:ios", [("9", rec(body="Gut", reply={"text": "Danke", "date": "2026-12-02T00:00:00Z", "state": "live"}))])
+        kept = desk.read_archive()["reviews"]["shut:ios:9"]
+        self.assertEqual((kept["translation"]["body"], kept["reply"]["translation"]["text"]), ("Good", "Thanks"))
+        self.listed("shut:ios", [("9", rec(body="Schlecht", stars=2))])
+        self.assertEqual(desk.untranslated(CFG)[0]["body"], "Schlecht")
 
     def test_one_store_failing_leaves_the_other(self):
         def broken(cfg, app):
