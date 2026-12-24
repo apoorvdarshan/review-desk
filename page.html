@@ -682,7 +682,7 @@ document.addEventListener("click", async (e) => {
   else if (b.id === "copy") { try { await copy(); b.textContent = "Copied"; } catch { $("said").textContent = "Your browser didn't allow copying. Save it instead."; } }
   else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(ready); a.download = file().name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   else if (b.id === "post") {                             // X can't take a picture from a link, so it goes to the clipboard first
-    let how = "The picture is copied. Paste it into your post."; try { await copy(); } catch { how = "Save the picture and add it to your post."; }
+    let how = `The picture is copied. On X, click inside the post first, then press ${/Mac|iP/.test(navigator.platform) ? "⌘V" : "Ctrl+V"}.`; try { await copy(); } catch { how = "Save the picture and add it to your post."; }
     $("said").textContent = how; window.open("https://x.com/intent/post?text=" + encodeURIComponent(words(true)), "_blank", "noopener");
   }
   else if (b.id === "more") navigator.share({ files: [file()], text: words() }).catch(() => {});

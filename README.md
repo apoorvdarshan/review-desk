@@ -114,7 +114,7 @@ the agent runs, and every six hours in between.
 
 Press a card above the reviews. You get a picture of the rating behind liquid glass, or a plain poster in the colour of the
 icon, black or white. Copy it, save it, or press Share on X: the picture is copied and the post is already written, so you
-only paste and send. Untick GitHub link to leave the link to this project out of the picture and the post.
+only click inside the post, paste and send (X ignores a paste until its cursor is in the text). Untick GitHub link to leave the link to this project out of the picture and the post.
 
 | One app | All apps |
 |---|---|
