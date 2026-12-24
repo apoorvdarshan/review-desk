@@ -113,8 +113,13 @@ the agent runs, and every six hours in between.
 ## Share your ratings
 
 Press a card above the reviews. You get a picture of the rating behind liquid glass, or a plain poster in the colour of the
-icon, black or white. Copy it, save it, or press Share on X: the picture is copied and the post is already written, so you
-only paste and send. Untick GitHub link to leave the link to this project out of the picture and the post.
+icon, black or white. Untick GitHub link to leave the link to this project out of the picture and the words.
+
+- **Share on X** opens a post with the words and the picture already in it. You check it and press Post. This needs
+  [browse](https://github.com/anomalyco/browse), because a link to X can't carry a picture. Without browse, the picture is
+  copied and the post opens with the words, so you only paste.
+- **Other apps** opens your device's share menu with the picture and the words. It shows up in browsers that can share files.
+- **Copy** and **Save** give you the picture for anywhere else.
 
 | One app | All apps |
 |---|---|
@@ -131,6 +136,7 @@ only paste and send. Untick GitHub link to leave the link to this project out of
 | `google.reports_bucket` | Where Google keeps your monthly review files. Leave it out and only the last 7 days are fetched |
 | `read_in` | The language you read, such as `en` or `de`. English by default |
 | `voice` | How agent replies should sound. An app can have its own |
+| `x` | The X account to share from. An app can have its own. Leave it out to use the one that is active in your browser |
 | `apps[].key`, `name` | A short id made of a-z, 0-9 and dashes, and the name to show |
 | `apps[].ios`, `android` | The App Store id and the Play package name. Either or both |
 | `apps[].repo` | Where issues go. Public or private is checked every time |
@@ -170,7 +176,7 @@ to `~/Library/LaunchAgents/`, fix the path and label, and run `launchctl bootstr
   replies that you plan to fix later. Apple recommends personal replies over generic ones.
 - **App Store replies take a while** to appear after posting.
 - **Privacy.** The page answers only on your own machine. It talks to Apple and Google with your keys, to GitHub through
-  your `gh` login when an issue is opened, and to nothing else. If an agent writes your replies, the review text goes to
+  your `gh` login when an issue is opened, to X in your own browser when you press Share on X, and to nothing else. If an agent writes your replies, the review text goes to
   the AI provider that agent uses.
 
 ## Tests

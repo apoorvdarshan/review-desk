@@ -10,6 +10,7 @@
   },
   "sync_minutes": 60,
   "read_in": "en",
+  "x": "example",
   "voice": "Friendly and short, like a solo developer. One emoji at most.",
   "apps": [
     {

@@ -14,6 +14,7 @@ from unittest import mock
 os.environ["REVIEW_DESK_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import desk  # noqa: E402
+import x_post  # noqa: E402
 
 OPEN = {"key": "open", "name": "Open", "ios": "1", "android": "com.x", "repo": "me/open", "community": "discord.gg/abc"}
 SHUT = {"key": "shut", "name": "Shut", "ios": "2", "repo": "me/shut"}
@@ -218,6 +219,61 @@ class Desk(unittest.TestCase):
                 raw = base64.urlsafe_b64decode(sig + "=" * (-len(sig) % 4))
                 self.assertEqual(json.loads(base64.urlsafe_b64decode(claims + "==")), {"iss": "me"})
                 self.assertEqual(len(raw), 64 if elliptic else 256)
+
+
+class FakeBrowse:
+    """Stands in for the browser. `fails` names the step that breaks."""
+    def __init__(self, fails=None):
+        self.steps, self.active, self.fails, self.tab = [], "me", fails, 1
+
+    def step(self, name, seconds=60, **args):
+        self.steps.append((name, args))
+        if name == self.fails:
+            raise desk.DeskError("broke")
+        return {"connected": True}
+
+    call = step
+    go = lambda self, url: self.step("go", url=url)
+    until = lambda self, code, seconds, problem: self.step("until")
+    show = lambda self, message: self.step("show")
+    close_tab = lambda self: self.steps.append(("closed", {}))
+    quit = lambda self: self.steps.append(("quit", {}))
+    account = lambda self: self.active
+
+    def use(self, account):
+        self.active = account
+
+
+class SharingOnX(unittest.TestCase):
+    def share(self, account=None, picture="iVBORw0KGgoAAA", **how):
+        fake = FakeBrowse(**how)
+        with mock.patch.object(x_post, "Browse", lambda: fake), mock.patch.object(x_post, "program", lambda: "browse"), \
+                mock.patch.object(x_post, "watch", lambda b: fake.steps.append(("watched", {}))):
+            try:
+                x_post.open_post("Loaf is at 4.8 \u2605 & more", picture, account)
+                problem = None
+            except desk.DeskError as e:
+                problem = str(e)
+        x_post.state.update(open=0, before=None)
+        return fake, [name for name, _ in fake.steps], problem
+
+    def test_the_post_is_filled_in_and_shown_but_never_sent(self):
+        fake, steps, problem = self.share()
+        self.assertIsNone(problem)
+        self.assertEqual(steps[-2:], ["show", "quit"])
+        self.assertNotIn("click", steps)
+        self.assertIn("text=Loaf%20is%20at%204.8%20%E2%98%85%20%26%20more", fake.steps[1][1]["url"])
+
+    def test_another_account_is_used_and_the_old_one_remembered(self):
+        fake, steps, _ = self.share("@Other")
+        self.assertEqual((fake.active, steps[-1]), ("other", "watched"))
+        self.assertNotIn("watched", self.share("me")[1])
+
+    def test_a_failure_closes_its_tab_and_lets_you_try_again(self):
+        _, steps, problem = self.share(fails="upload")
+        self.assertEqual((problem, steps[-2:]), ("broke", ["closed", "quit"]))
+        self.assertIsNone(self.share()[2])
+        self.assertEqual(self.share(picture="R0lGOD")[2], "That is not a PNG picture.")
 
 
 if __name__ == "__main__":
