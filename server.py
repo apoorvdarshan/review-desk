@@ -16,7 +16,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import desk
-import x_post
 
 PORT = int(os.environ.get("REVIEW_DESK_PORT", "6767"))
 HERE = Path(__file__).resolve().parent
@@ -49,7 +48,7 @@ def payload():
     templates = json.loads((HERE / "templates/replies.json").read_text())
     return {"apps": apps, "reviews": reviews, "ratings": desk.ratings(cfg, data), "quiet": desk.quiet(cfg, data)[:2000],
             "errors": data["errors"], "limits": desk.LIMIT, "templates": templates,
-            "synced": max(data["synced"].values(), default=None), "syncing": syncing.locked(), "x": bool(x_post.program())}
+            "synced": max(data["synced"].values(), default=None), "syncing": syncing.locked()}
 
 
 def run_sync(age=600):
@@ -120,9 +119,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local() or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self.reply(403, {"error": "This page only answers on this machine"})
         try:
+            body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 65536)) or b"{}")
             path = urlsplit(self.path).path
-            most = 12_000_000 if path == "/api/x" else 65536              # only a post on X carries a picture
-            body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), most)) or b"{}")
             if path == "/api/sync":
                 threading.Thread(target=run_sync, daemon=True).start()
                 time.sleep(.2)
@@ -130,11 +128,6 @@ class Handler(BaseHTTPRequestHandler):
                 desk.post_reply(desk.config(), str(body["id"]), str(body["text"]), "you")
             elif path == "/api/skip":
                 desk.skip(desk.config(), str(body["id"]), "Set aside on the page")
-            elif path == "/api/x":
-                cfg = desk.config()
-                app = next((a for a in cfg.get("apps", []) if a["key"] == body["app"]), {})
-                x_post.open_post(str(body["text"]), str(body["picture"]), app.get("x") or cfg.get("x"))
-                return self.reply(200, {})
             else:
                 return self.reply(404, {"error": "Not found"})
             self.reply(200, payload())

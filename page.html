@@ -257,7 +257,7 @@
 <dialog id="sheet" aria-label="Share a rating">
   <div><div id="which" role="group" aria-label="Which app" style="display:flex"></div><button class="plain" id="shut">Close</button></div>
   <canvas width="0" height="0" role="img"></canvas>
-  <div class="deal"><div id="grounds" role="group" aria-label="Style"></div><label><input type="checkbox" id="linked" checked>GitHub link</label><button class="plain" id="more" hidden>Other apps</button><button class="plain" id="save">Save</button><button class="plain" id="copy">Copy</button><button class="main" id="post"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>Share on X</button></div>
+  <div class="deal"><div id="grounds" role="group" aria-label="Style"></div><label><input type="checkbox" id="linked" checked>GitHub link</label><button class="plain" id="more" hidden>More</button><button class="plain" id="save">Save</button><button class="plain" id="copy">Copy</button><button class="main" id="post"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>Share on X</button></div>
   <p id="said" role="status"></p>
 </dialog>
 <script>
@@ -616,8 +616,7 @@ async function paint() {
   $("more").hidden = !navigator.canShare?.({ files: [file()] });
 }
 const file = () => new File([ready], `${chosen}-rating.png`, { type: "image/png" });
-const words = (onX) => { const a = subject(chosen), on = ["ios", "android"].filter((s) => total(chosen === "all" ? "" : chosen, s).count).map(onStore).join(" and "); return `${chosen === "all" ? "My apps are" : a.name + " is"} at ${a.t.avg.toFixed(1)} ★ from ${plural(a.t.count, "rating", "ratings")} on ${on}\n\nMade with Review desk${onX ? " by @apoorvdarshan" : ""}${linked ? "\nhttps://" + LINK : ""}`; };      // the name is only right on X
-const base64 = (blob) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(blob); });
+const words = (onX) => { const a = subject(chosen), on = ["ios", "android"].filter((s) => total(chosen === "all" ? "" : chosen, s).count).map(onStore).join(" and "); return `${chosen === "all" ? "My apps are" : a.name + " is"} at ${a.t.avg.toFixed(1)} ★ from ${plural(a.t.count, "rating", "ratings")} on ${on}\n\nMade with Review desk${onX ? " by @apoorvdarshan" : ""}${linked ? "\n" + LINK : ""}`; };
 const copy = () => navigator.clipboard.write([new ClipboardItem({ "image/png": ready })]);
 async function share(key) { chosen = key; await paint(); if (!$("sheet").open) { $("sheet").showModal(); $("post").focus(); } }
 const png = () => new Promise((ok) => $("sheet").querySelector("canvas").toBlob(ok, "image/png"));
@@ -682,14 +681,9 @@ document.addEventListener("click", async (e) => {
   else if ("everywhere" in d) { everywhere = true; drawFilters(); }
   else if (b.id === "copy") { try { await copy(); b.textContent = "Copied"; } catch { $("said").textContent = "Your browser didn't allow copying. Save it instead."; } }
   else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(ready); a.download = file().name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-  else if (b.id === "post") {                             // a link to X can't carry a picture: browse adds it, or you paste it
-    let how = "The picture is copied. Paste it into your post."; const say = $("said"), url = "https://x.com/intent/post?text=" + encodeURIComponent(words(true));
-    try { await copy(); } catch { how = "Save the picture and add it to your post."; }
-    if (!D.x) { say.textContent = how; window.open(url, "_blank", "noopener"); return; }
-    b.disabled = true; say.textContent = "Adding the picture to your post. This takes a few seconds.";
-    try { await ask("/api/x", { app: chosen, text: words(true), picture: await base64(ready) }); say.textContent = "Your post is open in your browser, with the picture. Check it and press Post."; }
-    catch (x) { say.innerHTML = `${esc(x.message)} <a href="${esc(url)}" target="_blank" rel="noopener">Open X</a> instead. ${how}`; }
-    b.disabled = false;
+  else if (b.id === "post") {                             // X can't take a picture from a link, so it goes to the clipboard first
+    let how = "The picture is copied. Paste it into your post."; try { await copy(); } catch { how = "Save the picture and add it to your post."; }
+    $("said").textContent = how; window.open("https://x.com/intent/post?text=" + encodeURIComponent(words(true)), "_blank", "noopener");
   }
   else if (b.id === "more") navigator.share({ files: [file()], text: words() }).catch(() => {});
   else if (b.id === "shut") $("sheet").close();
