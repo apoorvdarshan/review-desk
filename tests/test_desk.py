@@ -151,10 +151,17 @@ class Desk(unittest.TestCase):
             return {"results": [{"trackId": 2, "userRatingCount": {"us": 3, "fr": 1}[country], "averageUserRating": 5}] if country in ("us", "fr") else []}
         for self.broken in (False, True):
             with mock.patch.object(desk, "send", store):
-                self.fetch_ratings(CFG)
+                self.fetch_ratings(CFG, 600)
             with desk.archive() as data:
                 self.assertEqual(desk.ratings(CFG, data)["shut"]["ios"], {"count": 4, "sum": 20, "by": {"us": [3, 5], "fr": [1, 5]}})
                 data["ratings"]["at"] = None
+        self.broken = False
+        with mock.patch.object(desk, "send", store):
+            self.fetch_ratings(CFG, 600)
+        with mock.patch.object(desk, "send", side_effect=AssertionError("asked again too soon")) as asked:
+            self.fetch_ratings(CFG, 600)
+            asked.assert_not_called()
+            self.assertRaises(AssertionError, self.fetch_ratings, CFG, 0)      # a run that wants fresh stars gets them
 
     def test_unanswered_old_google_reviews_are_not_given_to_the_agent(self):
         self.listed("open:android", [("a", rec(date="2020-01-01T00:00:00Z"))])

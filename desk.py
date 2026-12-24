@@ -414,11 +414,11 @@ def look_up(cfg):
 
 # ---------------------------------------------------------------- star ratings, with and without words
 
-def fetch_ratings(cfg):
-    """Apple only shares star counts per country, on the public store pages. Asked once a day."""
+def fetch_ratings(cfg, age):
+    """Apple only shares star counts per country, on the public store pages. Asked again when the last answer is older than age seconds."""
     ids = {str(a["ios"]): a["key"] for a in cfg.get("apps", []) if a.get("ios")}
     old = read_archive().get("ratings") or {}
-    if not ids or (old.get("at") and set(old["apps"]) == set(ids.values()) and time.time() - when(old["at"]).timestamp() < 72000):
+    if not ids or (old.get("at") and set(old["apps"]) == set(ids.values()) and time.time() - when(old["at"]).timestamp() < age):
         return
 
     def ask(country):
@@ -472,7 +472,7 @@ def ratings(cfg, data):
     return out
 
 
-def sync(cfg):
+def sync(cfg, age=600):
     """Fetch every app. One store failing never stops the others. Returns {"app:store": error}."""
     if cfg.get("demo"):
         return {}
@@ -494,7 +494,7 @@ def sync(cfg):
         except DeskError as e:
             errors["reports"] = str(e)
     try:
-        fetch_ratings(cfg)
+        fetch_ratings(cfg, age)
     except DeskError as e:
         errors["ratings"] = str(e)
     with archive() as data:
@@ -514,7 +514,7 @@ def save_icon(app):
             raw, ext = src.read_bytes(), src.suffix.lower()
         elif app.get("ios"):
             found = send("App Store", urllib.request.Request("https://itunes.apple.com/lookup?id=" + str(app["ios"])))
-            raw = urllib.request.urlopen(found["results"][0]["artworkUrl512"].replace("512x512", "128x128"), timeout=30).read()
+            raw = urllib.request.urlopen(found["results"][0]["artworkUrl512"].replace("512x512", "256x256"), timeout=30).read()
             ext = ".jpg"
         else:
             return

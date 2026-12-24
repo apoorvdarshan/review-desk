@@ -13,211 +13,234 @@
   })();
 </script>
 <style>
-  /* Colour only ever means a star rating (the macaw's feathers, yellow to scarlet). Solid ink means it's your turn, or your words. */
+  /* Colour only ever means a star rating, and so does the light behind the glass. White means it's your turn. */
   :root {
-    --page: #f1f1ef; --sheet: #ffffff; --raise: #f1f1ef; --press: #e4e4e1; --rule: #dededb;
-    --ink: #0d0d0d; --soft: #444441; --quiet: #686864; --turned: #ffffff;
-    --s5: #a86c00; --s4: #b35a00; --s3: #bd4a12; --s2: #bd3119; --s1: #a81412;
+    --page: #efeeeb; --ink: #0c0c0c; --soft: #3d3c39; --quiet: #63615c; --turned: #ffffff;
+    --fill: rgba(255,255,255,.62); --lift: rgba(255,255,255,.92); --well: rgba(0,0,0,.055); --press: rgba(0,0,0,.09); --line: rgba(0,0,0,.09);
+    --rim: linear-gradient(140deg, #fff, rgba(255,255,255,.35) 35%, rgba(0,0,0,.05) 65%, rgba(255,255,255,.9));
+    --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.55); --drop: 0 18px 44px rgba(60,50,30,.13); --bar: rgba(250,249,247,.72); --glow: 30%; --answer: rgba(0,0,0,.07);
+    --s5: #9c6500; --s4: #ab5500; --s3: #b8450f; --s2: #b82e17; --s1: #a31210;
     color-scheme: light;
   }
   :root[data-theme="dark"] {
-    --page: #000000; --sheet: #0d0d0d; --raise: #1a1a1a; --press: #282828; --rule: #262626;
-    --ink: #f5f5f3; --soft: #c4c4c0; --quiet: #9b9b96; --turned: #0a0a0a;
+    --page: #000000; --ink: #ffffff; --soft: #d2d0cb; --quiet: #a5a29c; --turned: #0a0a0a;
+    --fill: rgba(255,255,255,.065); --lift: rgba(255,255,255,.17); --well: rgba(255,255,255,.08); --press: rgba(255,255,255,.15); --line: rgba(255,255,255,.1);
+    --rim: linear-gradient(140deg, rgba(255,255,255,.62), rgba(255,255,255,.1) 30%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.36));
+    --edge: inset 0 1px 0 rgba(255,255,255,.15), inset 0 0 0 1px rgba(255,255,255,.055); --drop: 0 22px 60px rgba(0,0,0,.55); --bar: rgba(22,21,19,.62); --glow: 34%; --answer: rgba(255,255,255,.13);
     --s5: #ffc42e; --s4: #ff9f2a; --s3: #ff7f3a; --s2: #ff6248; --s1: #ff4d43;
     color-scheme: dark;
   }
   * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--press) transparent; }
-  html, body { height: 100%; margin: 0; }
-  body { background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-         display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+  [hidden] { display: none !important; }
+  html { background: var(--page); }
+  body { margin: 0; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; grid-template-columns: 412px minmax(0, 1fr); gap: 18px; padding: 16px; align-items: start; }
   button, input, textarea, select { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  h1, h2, h3 { margin: 0; letter-spacing: -.012em; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3 { letter-spacing: -.015em; }
   .r5 { --tone: var(--s5); } .r4 { --tone: var(--s4); } .r3 { --tone: var(--s3); } .r2 { --tone: var(--s2); } .r1 { --tone: var(--s1); }
-  .stars { color: var(--tone); letter-spacing: .05em; white-space: nowrap; font-size: 14px; }
-  .stars i { font-style: normal; opacity: .28; }
+  .stars { color: var(--tone); letter-spacing: .06em; white-space: nowrap; font-size: 15px; }
+  .stars i { font-style: normal; opacity: .26; }
   .avg { color: var(--tone); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .app { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; flex: none; display: inline-grid; place-items: center; background: var(--ink); color: var(--turned); font-weight: 700; font-size: 13px; }
+  .app { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--turned); font-weight: 700; }
+  .mark svg { width: 15px; height: 15px; display: block; }
 
-  header { display: flex; align-items: center; gap: 8px 12px; padding: 12px 22px; }
-  .brand { display: flex; align-items: center; gap: 11px; margin-right: auto; }
-  .brand img { width: 36px; height: 36px; display: block; }
-  .brand h1 { font-size: 19px; }
-  .links { display: flex; align-items: center; gap: 2px; }
-  .links a { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border-radius: 999px; color: var(--soft); text-decoration: none; font-size: 14px; white-space: nowrap; }
-  .links a:hover { background: var(--press); color: var(--ink); }
-  .links svg { width: 16px; height: 16px; flex: none; }
-  .tool { background: var(--raise); border-radius: 999px; height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-  :root[data-theme="light"] header .tool { background: var(--sheet); }
-  .tool:hover { background: var(--press); }
-  .tool svg { width: 16px; height: 16px; }
-  .tool.busy svg { animation: turn 1s linear infinite; }
+  /* one lamp behind everything, in the colour of the rating you're looking at */
+  #lamp { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(75vw 80vh at -6% -10%, color-mix(in oklab, var(--tone) var(--glow), transparent), transparent 72%),
+                radial-gradient(60vw 70vh at 108% 112%, color-mix(in oklab, var(--tone) calc(var(--glow) * .55), transparent), transparent 70%); }
+  .glass { position: relative; background: var(--fill); box-shadow: var(--drop); }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; background: var(--rim); pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+  /* the scoreboard: every app, each store, total on the right */
+  #board { position: sticky; top: 16px; max-height: calc(100dvh - 32px); border-radius: 32px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 18px 18px 8px 18px; }
+  .brand img { width: 40px; height: 40px; display: block; }
+  .brand h1 { font-size: 20px; margin-right: auto; white-space: nowrap; }
+  .round { min-width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--well); box-shadow: var(--edge); }
+  .round:hover { background: var(--press); }
+  .round svg { width: 17px; height: 17px; }
+  #share { padding: 0 14px 0 12px; font-weight: 600; font-size: 14.5px; }
+  .round.busy svg { animation: turn 1s linear infinite; }
   @keyframes turn { to { transform: rotate(360deg); } }
+  #scores { overflow-y: auto; padding: 0 12px; }
+  .score { display: grid; grid-template-columns: minmax(0, 1fr) 70px 80px 74px; align-items: stretch; border-radius: 19px; }
+  .score > button { border-radius: 15px; min-height: 58px; }
+  .score > button:not(.app-name) { text-align: center; line-height: 1.25; }
+  .score > button:enabled:hover { background: var(--well); }
+  .score > button:disabled { cursor: default; }
+  .score.on { background: var(--well); box-shadow: var(--edge); }
+  .score > button.on, .score > button.on:hover { background: var(--lift); box-shadow: var(--edge); }
+  .app-name { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 9px; font-weight: 600; line-height: 1.25; }
+  .score .avg { display: block; font-size: 17px; }
+  .score small { font-size: 12.5px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .score .sum .avg { font-size: 21px; font-weight: 720; letter-spacing: -.02em; }
+  .score.heads > button { min-height: 32px; font-size: 13px; color: var(--quiet); }
+  .score.heads > button.sum { font-weight: 600; color: var(--ink); }
+  .score.whole { margin-bottom: 8px; }
+  .score.whole > button { min-height: 78px; }
+  .score.whole .app-name { font-size: 19px; font-weight: 680; padding-left: 12px; letter-spacing: -.015em; }
+  .score.whole .avg { font-size: 20px; }
+  .score.whole .sum .avg { font-size: 36px; line-height: 1; letter-spacing: -.045em; }
+  .due { display: inline-block; margin-left: 7px; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 7px; font-size: 12.5px; line-height: 20px; font-weight: 700; letter-spacing: 0; }
+  .score:not(.whole) .due { position: absolute; left: 33px; top: 3px; margin: 0; }
+  .links { display: flex; justify-content: space-between; padding: 10px 14px 14px; }
+  .links a { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 9px; border-radius: 999px; color: var(--quiet); text-decoration: none; font-size: 13.5px; white-space: nowrap; }
+  .links a:hover { background: var(--well); color: var(--ink); }
+  .links svg { width: 15px; height: 15px; flex: none; }
 
-  main { display: grid; grid-template-columns: 262px minmax(340px, 430px) minmax(0, 1fr); min-height: 0; }
+  /* the bar floats over the reviews, so it's the only place with real (costly) glass */
+  main { min-width: 0; container-type: inline-size; }
+  main::before { content: ""; display: block; position: sticky; top: 0; z-index: 4; height: 70px; margin: -16px -16px -54px -8px; pointer-events: none; background: linear-gradient(90deg, color-mix(in oklab, var(--tone) calc(var(--glow) * .38), var(--page)), var(--page) 370px); -webkit-mask: linear-gradient(#000 30%, transparent); mask: linear-gradient(#000 30%, transparent); }   /* reviews fade out as they pass under the bar */
+  @supports (animation-timeline: scroll()) { main::before { animation: show linear both; animation-timeline: scroll(); animation-range: 0 70px; } @keyframes show { from { opacity: 0; } } }
+  #bar { position: sticky; top: 16px; z-index: 5; border-radius: 30px; padding: 7px; display: flex; gap: 7px; background: var(--bar); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); }
+  #views { position: relative; display: flex; flex: none; }
+  #views button { position: relative; height: 44px; padding: 0 16px; border-radius: 999px; white-space: nowrap; color: var(--soft); }
+  #views button:hover { color: var(--ink); }
+  #views [aria-pressed="true"] { color: var(--ink); font-weight: 620; }
+  #views button span { margin-left: 6px; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+  #views button .due { color: var(--turned); font-weight: 700; }
+  #views .lens { position: absolute; left: 0; top: 0; height: 44px; border-radius: 999px; background: var(--lift); box-shadow: none; }
+  #bar input, #bar select, #sheet select { min-width: 0; height: 44px; border: 0; border-radius: 999px; background-color: var(--well); padding: 0 18px; }
+  #bar input { flex: 1 1 150px; }
+  #bar input::placeholder { color: var(--quiet); opacity: 1; }
+  #bar input:focus, #bar select:focus { background-color: var(--press); outline-offset: -2px; }
+  #bar select, #sheet select { appearance: none; padding-right: 36px; text-overflow: ellipsis; background: var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 15px center; }
+  #stars { width: 128px; } #land { width: 170px; }
+  #bar select:disabled { opacity: .45; }
+  option { color: CanvasText; background: Canvas; }
 
-  /* the rail: one total for everything, then each store and each app */
-  nav { overflow-y: auto; padding: 0 14px 24px; }
-  nav button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; text-align: left; }
-  nav button:hover { background: var(--raise); }
-  nav button[aria-pressed="true"] { background: var(--press); }
-  :root[data-theme="light"] nav button[aria-pressed="true"] { background: var(--sheet); }
-  nav button > span:nth-child(2) { min-width: 0; line-height: 1.35; }
-  nav b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  nav small { display: block; font-size: 13px; color: var(--quiet); white-space: nowrap; }
-  nav .whole { padding: 12px 12px 13px; gap: 14px; margin-bottom: 4px; }
-  nav .whole .avg { font-size: 46px; line-height: 1; font-weight: 700; letter-spacing: -.04em; color: var(--ink); }
-  nav .glyph { display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--soft); }
-  nav .glyph svg { width: 20px; height: 20px; }
-  nav h2 { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--quiet); margin: 16px 10px 4px; }
-  .due { margin-left: auto; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 8px; font-size: 13px; line-height: 21px; font-weight: 700; }
-
-  .column { background: var(--sheet); border-radius: 18px 0 0 0; border-right: 1px solid var(--rule); display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
-  .sift { padding: 14px 14px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 10px; }
-  .sift input, .sift select { width: 100%; min-width: 0; border: 0; background: var(--raise); border-radius: 10px; padding: 9px 13px; }
-  .sift input::placeholder { color: var(--quiet); opacity: 1; }
-  .sift select { padding: 7px 30px 7px 13px; font-size: 14px; text-overflow: ellipsis; appearance: none; background: var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
-  .sift select:disabled { opacity: .45; }
-  .narrow { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; }
-  .views { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-  .views button { white-space: nowrap; padding: 6px 11px; border-radius: 999px; color: var(--soft); font-size: 14px; }
-  .views button:hover { background: var(--raise); color: var(--ink); }
-  .views button[aria-pressed="true"] { background: var(--press); color: var(--ink); font-weight: 600; }
-  .views span { margin-left: 6px; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .views .due { padding: 0 7px; color: var(--turned); font-weight: 700; }
-  #list { overflow-y: auto; padding: 0 8px 24px; }
-  #list h3 { position: sticky; top: 0; z-index: 1; background: var(--sheet); font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--quiet); padding: 13px 12px 7px; display: flex; justify-content: space-between; }
-  #list h3 span { font-weight: 400; font-variant-numeric: tabular-nums; }
-  .row { width: 100%; text-align: left; display: block; padding: 11px 12px 12px; border-radius: 12px; }
-  .row > span { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
-  button.row:hover { background: var(--raise); }
-  .row.on, button.row.on:hover { background: var(--press); }
-  .row b { font-weight: 640; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row time { margin-left: auto; color: var(--quiet); font-size: 13.5px; white-space: nowrap; }
-  .row .meta { color: var(--quiet); font-size: 13.5px; white-space: nowrap; overflow: hidden; }
-  .row .meta em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
-  .row .words { margin-top: 4px; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; }
-  .row .words strong { color: var(--ink); font-weight: 600; }
-  .tag { font-size: 12.5px; font-weight: 700; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 9px; line-height: 20px; }
-  .sums { display: none; }
-
-  /* one review, read as a conversation */
-  #talk { background: var(--sheet); overflow-y: auto; min-width: 0; container-type: inline-size; }
-  .talk { max-width: 920px; padding: 30px 44px 56px; }
-  .who { display: flex; gap: 15px; align-items: flex-start; }
-  .who .app { width: 46px; height: 46px; border-radius: 12px; font-size: 20px; margin-top: 3px; }
-  .who b { font-size: 20px; font-weight: 680; display: block; line-height: 1.35; letter-spacing: -.012em; }
-  .who p { margin: 1px 0 0; color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 16px; }
-  .who > .stars { margin-left: auto; font-size: 22px; line-height: 1.3; }
-  .pair { display: grid; gap: 28px 40px; margin-top: 30px; }
-  .talk h2 { font-size: 27px; line-height: 1.25; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
-  .talk h2.long { font-size: 21px; line-height: 1.45; font-weight: 560; text-wrap: pretty; }
-  .said { font-size: 18px; line-height: 1.6; margin: 11px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 66ch; }
-  .said:first-child { margin-top: 0; }
-  .first-said { color: var(--soft); line-height: 1.6; overflow-wrap: anywhere; }
-  .first-said h3 { font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--quiet); margin: 0 0 6px; }
-  .first-said p { margin: 0 0 6px; white-space: pre-wrap; }
-  .first-said p.t { font-weight: 600; color: var(--ink); }
-  @container (min-width: 700px) { .pair.two { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .pair.two .first-said { padding-top: 5px; } }
-  .facts { display: flex; flex-wrap: wrap; gap: 3px 20px; margin: 22px 0 0; color: var(--quiet); font-size: 14px; }
-  .answer { margin: 36px 0 0 auto; width: fit-content; max-width: min(600px, 92%); min-width: 230px; }
-  .answer blockquote { margin: 0; background: var(--ink); color: var(--turned); border-radius: 20px 20px 5px 20px; padding: 14px 20px; font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; width: fit-content; margin-left: auto; }
-  .answer .in { margin: 10px 4px 0; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .answer footer { color: var(--quiet); font-size: 14px; margin: 8px 4px 0; text-align: right; }
-  .event { margin: 28px 0 0; padding: 13px 18px; background: var(--raise); border-radius: 12px; display: flex; gap: 6px 14px; align-items: baseline; flex-wrap: wrap; color: var(--soft); }
-  .event.warn { color: var(--ink); font-weight: 600; }
-  .event a { font-weight: 600; text-underline-offset: 3px; color: var(--ink); }
-  details { margin-top: 18px; color: var(--soft); }
-  details p { white-space: pre-wrap; }
-  form { margin-top: 36px; }
-  form label { font-weight: 600; display: block; margin-bottom: 10px; }
-  textarea { width: 100%; min-height: 132px; resize: vertical; border: 0; background: var(--raise); border-radius: 14px; padding: 15px 18px; font-size: 16.5px; line-height: 1.55; display: block; }
-  .starters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 11px; }
-  .starters button { background: var(--raise); border-radius: 999px; padding: 5px 13px; font-size: 14px; color: var(--soft); }
-  .starters button:hover { background: var(--press); color: var(--ink); }
-  .send { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-  .send .count { margin-right: auto; color: var(--quiet); font-size: 14px; font-variant-numeric: tabular-nums; }
-  .send .count.over { color: var(--ink); font-weight: 700; }
-  .main { background: var(--ink); color: var(--turned); border-radius: 999px; padding: 10px 22px; font-weight: 650; }
+  /* the wall: whole reviews with the answer under each */
+  #feed > section > h2 { font-size: 21px; font-weight: 680; padding: 26px 8px 12px; }
+  #feed h2 span { color: var(--quiet); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .wall { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+  .wall > div { display: grid; gap: 14px; min-width: 0; }
+  .card { border-radius: 26px; background: var(--fill); box-shadow: var(--edge); padding: 19px 22px 20px; scroll-margin: 96px 0 30px; min-width: 0; }
+  .card.on { box-shadow: inset 0 0 0 1.5px var(--soft); outline: 0; }
+  .card header { display: flex; gap: 12px; align-items: center; }
+  .card header > div { min-width: 0; }
+  .card header b { display: block; font-size: 16px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+  .from { display: flex; gap: 6px; align-items: center; color: var(--quiet); font-size: 13.5px; line-height: 1.4; }
+  .card header .right { margin-left: auto; text-align: right; flex: none; }
+  .card time { display: block; color: var(--quiet); font-size: 13.5px; line-height: 1.4; }
+  .card h3 { font-size: 20px; line-height: 1.28; font-weight: 680; margin-top: 15px; overflow-wrap: anywhere; text-wrap: balance; }
+  .said { margin-top: 14px; font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+  h3 + .said { margin-top: 6px; }
+  .said.short { font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.012em; }
+  .facts { margin-top: 11px; color: var(--quiet); font-size: 13.5px; }
+  details { margin-top: 11px; color: var(--soft); font-size: 14.5px; }
+  summary { cursor: pointer; color: var(--quiet); font-size: 13.5px; width: fit-content; }
+  summary:hover { color: var(--ink); }
+  details p { white-space: pre-wrap; margin-top: 8px; overflow-wrap: anywhere; }
+  .note { margin-top: 14px; padding: 10px 15px; border-radius: 15px; background: var(--well); color: var(--soft); font-size: 14.5px; }
+  .note a { font-weight: 620; color: var(--ink); text-underline-offset: 3px; }
+  .answer { margin: 16px 0 0 auto; width: fit-content; max-width: 88%; }
+  .answer blockquote { margin: 0 0 0 auto; width: fit-content; background: var(--answer); border-radius: 20px 20px 6px 20px; padding: 10px 16px; font-size: 15.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .answer p { margin: 6px 6px 0; font-size: 14px; color: var(--soft); white-space: pre-wrap; }
+  .answer footer { margin: 5px 6px 0; text-align: right; font-size: 13px; color: var(--quiet); }
+  .turn { display: flex; gap: 6px; align-items: center; margin-top: 17px; }
+  .turn .facts { margin: 0; }
+  .main { background: var(--ink); color: var(--turned); border-radius: 999px; padding: 9px 20px; font-weight: 650; }
   .main:hover { opacity: .86; }
   .main:disabled { opacity: .35; cursor: default; }
-  .plain { color: var(--soft); border-radius: 999px; padding: 10px 14px; }
-  .plain:hover { background: var(--raise); color: var(--ink); }
-  .wrong { font-weight: 600; margin: 12px 0 0; }
-  .empty { padding: 42px 26px; color: var(--soft); max-width: 48ch; }
-  .empty h2 { color: var(--ink); font-size: 20px; margin-bottom: 6px; }
-  .empty p { margin: 0 0 10px; }
-  .back { display: none; }
-  #trouble { color: var(--ink); background: var(--press); border-radius: 12px; padding: 9px 13px; margin: 10px 4px 4px; font-size: 14px; }
+  .plain { color: var(--soft); border-radius: 999px; padding: 9px 14px; }
+  .plain:hover { background: var(--well); color: var(--ink); }
+  form { margin-top: 18px; }
+  form label { font-weight: 620; display: block; margin-bottom: 9px; }
+  .starters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .starters button { background: var(--well); border-radius: 999px; padding: 5px 13px; font-size: 14px; color: var(--soft); }
+  .starters button:hover { background: var(--press); color: var(--ink); }
+  textarea { width: 100%; min-height: 120px; resize: vertical; border: 0; background: var(--well); border-radius: 18px; padding: 13px 16px; font-size: 16px; line-height: 1.5; display: block; }
+  .send { display: flex; align-items: center; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+  .count { margin-right: auto; color: var(--quiet); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .count.over { color: var(--ink); font-weight: 700; }
+  .wrong { font-weight: 600; margin-top: 11px; }
+  .empty { max-width: 46ch; padding: 90px 10px; margin: 0 auto; text-align: center; color: var(--soft); }
+  .empty h2 { font-size: 24px; margin-bottom: 6px; color: var(--ink); }
 
-  /* all stars, also the ones without words */
-  .lead { font-size: 17px; color: var(--soft); margin: 6px 0 0; max-width: 60ch; }
-  .shops { display: grid; gap: 34px 52px; margin-top: 30px; }
-  @container (min-width: 660px) { .shops.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  .shops h3 { font-size: 17px; font-weight: 650; }
-  .shops p { margin: 2px 0 14px; color: var(--soft); }
-  .shops table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .shops td { padding: 7px 0; border-top: 1px solid var(--rule); }
-  .shops td:nth-child(n+2) { text-align: right; padding-left: 14px; white-space: nowrap; }
-  .shops td:last-child { color: var(--soft); width: 52px; }
-  .shops .bars td:nth-child(2) { width: 100%; }
-  .bar { display: block; height: 10px; border-radius: 5px; min-width: 3px; background: var(--tone); }
-  .shops small { display: block; font-size: 14px; color: var(--quiet); margin-top: 14px; }
+  /* stars without words */
+  .sums { display: grid; gap: 14px; margin-top: 16px; align-items: start; }
+  .sums .card h2 { font-size: 21px; font-weight: 680; }
+  .sums p { color: var(--soft); margin: 2px 0 14px; }
+  .bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px 14px; align-items: center; font-variant-numeric: tabular-nums; }
+  .bars > span:nth-child(3n) { text-align: right; color: var(--soft); }
+  .tube { height: 16px; border-radius: 9px; background: var(--well); overflow: hidden; }
+  .tube i { display: block; height: 100%; min-width: 16px; border-radius: 9px; background: linear-gradient(180deg, color-mix(in oklab, var(--tone), white 38%), var(--tone) 45%, color-mix(in oklab, var(--tone), black 14%)); }
+  .lands { columns: 210px; column-gap: 30px; font-variant-numeric: tabular-nums; }
+  .lands div { display: flex; gap: 10px; padding: 6px 0; break-inside: avoid; border-bottom: 1px solid var(--line); }
+  .sums details { margin-top: 12px; } .sums details .lands { margin-top: 8px; color: var(--ink); font-size: 15px; }
+  .lands div span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lands div span:last-child { min-width: 2.4em; text-align: right; color: var(--quiet); }
+  .taps { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 10px; }
+  .tap { border-radius: 18px; background: var(--fill); box-shadow: var(--edge); padding: 11px 16px 12px; font-size: 13.5px; color: var(--quiet); }
+  .tap div { display: flex; justify-content: space-between; align-items: baseline; }
+  @container (min-width: 860px) { .sums.two { grid-template-columns: minmax(300px, 2fr) 3fr; } }
 
-  @media (max-width: 1080px) {
-    main { grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .views { gap: 0; } .views button { padding: 6px 10px; }
-    nav { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; }
-    nav button, nav .whole { width: auto; flex: none; margin: 0; padding: 7px 12px 7px 9px; gap: 10px; }
-    nav .whole .avg { font-size: 34px; }
-    nav h2 { display: none; }
-    nav .due { margin-left: 2px; }
-    .column { border-radius: 0; }
-    .talk { padding: 24px 28px 40px; }
+  /* the picture to share */
+  #sheet { border: 0; border-radius: 32px; padding: 18px; width: min(780px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); color: var(--ink); background: color-mix(in oklab, var(--page), var(--ink) 9%); box-shadow: var(--drop), var(--edge); }
+  #sheet::backdrop { background: rgba(0,0,0,.6); }
+  #sheet canvas { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 140px); margin: 0 auto; border-radius: 18px; }
+  #sheet div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+  #sheet select { width: 210px; margin-right: auto; }
+
+  @container (max-width: 900px) { #bar { flex-wrap: wrap; } #views { flex: 1 0 100%; } #views button { flex: 1 1 auto; text-align: center; } }
+  @media (max-width: 1100px) {
+    body { grid-template-columns: minmax(0, 1fr); }
+    #board { position: relative; top: 0; max-height: none; }
+    .score { grid-template-columns: minmax(0, 1fr) 20% 20% 18%; }
   }
-  @media (max-width: 720px) {
-    header { gap: 6px; padding: 12px 14px; }
-    .links span, .tool span { display: none; }
-    .links a { padding: 0 8px; }
-    .tool { padding: 0 10px; }
-    .brand { gap: 9px; } .brand h1 { white-space: nowrap; }
-    main { grid-template-columns: minmax(0, 1fr); }
-    .column { border: 0; }
-    .sift input, .sift select, textarea { font-size: 16px; }
-    #talk { display: none; }
-    body.reading #talk { display: block; position: fixed; inset: 0; z-index: 9; }
-    .talk { padding: 14px 18px 40px; }
-    .talk h2 { font-size: 24px; } .talk h2.long { font-size: 20px; }
-    .who { flex-wrap: wrap; } .who > div { flex: 1; min-width: 0; } .who > .stars { margin: 0; flex-basis: 100%; }
-    .back { display: inline-flex; margin: 0 0 12px -14px; }
-    .sums { display: block; width: calc(100% - 8px); margin: 10px 4px 2px; padding: 11px 14px; border-radius: 12px; background: var(--raise); font-weight: 600; text-align: left; }
+  @media (max-width: 560px) {
+    body { padding: 10px; gap: 12px; }
+    main::before { margin: -10px -10px -60px; }
+    #board { border-radius: 28px; }
+    .brand h1 { font-size: 18px; }
+    #share { padding: 0; } #share span, .links span { display: none; }
+    .links { justify-content: center; gap: 14px; }
+    #scores { padding: 0 8px; }
+    .score { grid-template-columns: minmax(0, 1fr) 64px 76px 64px; }
+    .score .app { width: 32px; height: 32px; }
+    .app-name { gap: 9px; padding-left: 6px; font-size: 14.5px; }
+    #bar { top: 8px; }
+    #bar input, #bar select, textarea { font-size: 16px; }
+    #bar input { flex-basis: 100%; } #bar select { flex: 1; }
+    #views button { padding: 0 6px; font-size: 13.5px; } #views button span { margin-left: 4px; }
+    .score.heads > button { font-size: 12px; } .score:not(.whole) .due { left: 26px; }
+    .card { padding: 17px 18px 18px; border-radius: 24px; }
   }
+  @media (prefers-reduced-motion: no-preference) { #views .lens { transition: transform .42s cubic-bezier(.3, 1.35, .45, 1), width .3s ease-out; } }
+  @media (prefers-reduced-transparency: reduce) { #bar { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none !important; } }
 </style>
-<body>
-<header>
-  <div class="brand"><img src="/logo.svg" alt=""><h1>Review desk</h1></div>
+<body class="r5">
+<div id="lamp"></div>
+<aside id="board" class="glass" aria-label="Ratings by app and store">
+  <div class="brand"><img src="/logo.svg" alt=""><h1>Review desk</h1>
+    <button class="round" id="share" title="Make a picture of your ratings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v6.500A2.500 2.500 0 0 0 7.500 21h9a2.500 2.500 0 0 0 2.500-2.500V12"/></svg><span>Share</span></button>
+    <button class="round" id="sync" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.500M4 13a8 8 0 0 0 14.500 3.500L21 14m0 5.500V14h-5.500"/></svg></button>
+    <button class="round" id="theme" aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
+  <div id="scores"></div>
   <div class="links">
     <a href="https://github.com/apoorvdarshan/review-desk" target="_blank" rel="noreferrer" title="Source code on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Source</span></a>
     <a href="https://x.com/apoorvdarshan" target="_blank" rel="noreferrer" title="@apoorvdarshan on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg><span>@apoorvdarshan</span></a>
     <a href="https://www.instagram.com/apoorvxi/" target="_blank" rel="noreferrer" title="@apoorvxi on Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span>@apoorvxi</span></a>
   </div>
-  <button class="tool" id="sync" title="Fetch new reviews from the stores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.500M4 13a8 8 0 0 0 14.500 3.500L21 14m0 5.500V14h-5.500"/></svg><span>Refresh</span></button>
-  <button class="tool" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-</header>
+</aside>
 <main>
-  <nav id="apps" aria-label="Ratings by store and app"></nav>
-  <div class="column">
-    <div class="sift">
-      <input id="find" type="search" placeholder="Search words, people or countries" aria-label="Search reviews">
-      <div class="views" id="views" role="group" aria-label="Which reviews"></div>
-      <div class="narrow"><select id="stars" aria-label="Stars"></select><select id="land" aria-label="Country"></select></div>
-    </div>
-    <div id="list" aria-label="Reviews"></div>
+  <div id="bar" class="glass">
+    <div id="views" role="group" aria-label="Which reviews"><i class="lens glass" aria-hidden="true"></i><button data-view="all" aria-pressed="true">Written<span></span></button><button data-view="stars" aria-pressed="false">Stars only<span></span></button><button data-view="due" aria-pressed="false">To reply<span></span></button><button data-view="issues" aria-pressed="false">Issues<span></span></button></div>
+    <input id="find" type="search" placeholder="Search words, people, countries" aria-label="Search reviews">
+    <select id="stars" aria-label="Stars"></select><select id="land" aria-label="Country"></select>
   </div>
-  <article id="talk" tabindex="-1"></article>
+  <div id="feed"></div>
+  <div id="end"></div>
 </main>
+<dialog id="sheet" aria-label="Share your ratings">
+  <canvas width="0" height="0" role="img" aria-label="Your ratings on the App Store, on Google Play and in total"></canvas>
+  <div><select id="which" aria-label="Which app"></select><button class="plain" id="shut">Close</button><button class="plain" id="save">Save image</button><button class="main" id="copy">Copy image</button></div>
+</dialog>
+<svg id="glass" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -227,11 +250,12 @@ const MARK = { ios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ISO = "ABWAWAFGAFAGOAOAIAAIALAAXALBALANDADAREAEARGARARMAMASMASATAAQATFTFATGAGAUSAUAUTATAZEAZBDIBIBELBEBENBJBESBQBFABFBGDBDBGRBGBHRBHBHSBSBIHBABLMBLBLRBYBLZBZBMUBMBOLBOBRABRBRBBBBRNBNBTNBTBVTBVBWABWCAFCFCANCACCKCCCHECHCHLCLCHNCNCIVCICMRCMCODCDCOGCGCOKCKCOLCOCOMKMCPVCVCRICRCUBCUCUWCWCXRCXCYMKYCYPCYCZECZDEUDEDJIDJDMADMDNKDKDOMDODZADZECUECEGYEGERIERESHEHESPESESTEEETHETFINFIFJIFJFLKFKFRAFRFROFOFSMFMGABGAGBRGBGEOGEGGYGGGHAGHGIBGIGINGNGLPGPGMBGMGNBGWGNQGQGRCGRGRDGDGRLGLGTMGTGUFGFGUMGUGUYGYHKGHKHMDHMHNDHNHRVHRHTIHTHUNHUIDNIDIMNIMINDINIOTIOIRLIEIRNIRIRQIQISLISISRILITAITJAMJMJEYJEJORJOJPNJPKAZKZKENKEKGZKGKHMKHKIRKIKNAKNKORKRKWTKWLAOLALBNLBLBRLRLBYLYLCALCLIELILKALKLSOLSLTULTLUXLULVALVMACMOMAFMFMARMAMCOMCMDAMDMDGMGMDVMVMEXMXMHLMHMKDMKMLIMLMLTMTMMRMMMNEMEMNGMNMNPMPMOZMZMRTMRMSRMSMTQMQMUSMUMWIMWMYSMYMYTYTNAMNANCLNCNERNENFKNFNGANGNICNINIUNUNLDNLNORNONPLNPNRUNRNZLNZOMNOMPAKPKPANPAPCNPNPERPEPHLPHPLWPWPNGPGPOLPLPRIPRPRKKPPRTPTPRYPYPSEPSPYFPFQATQAREUREROURORUSRURWARWSAUSASDNSDSENSNSGPSGSGSGSSHNSHSJMSJSLBSBSLESLSLVSVSMRSMSOMSOSPMPMSRBRSSSDSSSTPSTSURSRSVKSKSVNSISWESESWZSZSXMSXSYCSCSYRSYTCATCTCDTDTGOTGTHATHTJKTJTKLTKTKMTMTLSTLTONTOTTOTTTUNTNTURTRTUVTVTWNTWTZATZUGAUGUKRUAUMIUMURYUYUSAUSUZBUZVATVAVCTVCVENVEVGBVGVIRVIVNMVNVUTVUWLFWFWSMWSYEMYEZAFZAZMBZMZWEZWXKSXK";
 const alpha2 = Object.fromEntries((ISO.match(/.{5}/g) || []).map((x) => [x.slice(0, 3), x.slice(3)]));
 let D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [] }, tag = "", started = false;
-let view = "all", app = "", shop = "", land = "", stars = 0, find = "", open = "", drafts = {}, asking = false, problem = "", shownKey = "";
-let rows = [], drawn = 0, month = "", sums = {};       // the list on screen: only what has been scrolled to is drawn
+let view = "all", app = "", shop = "", land = "", stars = 0, find = "";
+let open = "", writing = "", drafts = {}, asking = false, problem = "";    // the review in focus, and the one being answered
+let rows = [], drawn = 0, sums = {}, month = "", walls = [];               // what fits the filters; only what has been scrolled to is drawn
 
 const appOf = (r) => D.apps.find((a) => a.key === r.app) || { name: r.app, key: r.app };
-const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="" decoding="async">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
+const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="" width="36" height="36" decoding="async">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
 const tone = (n) => "r" + Math.min(5, Math.max(1, Math.round(n)));
 const starRow = (n) => `<span class="stars r${n}" role="img" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
 const needs = (r) => r.status === "waiting" || r.status === "changed";
@@ -268,170 +292,217 @@ function total(key, store) {
   t.avg = t.count ? t.sum / t.count : 0;
   return t;
 }
-const rate = (t) => t.count ? `<span class="avg ${tone(t.avg)}">${t.avg.toFixed(1)} ★</span> ${plural(t.count, "rating", "ratings")}` : "No ratings yet";
+const rate = (t) => `<span class="avg ${tone(t.avg)}">${t.avg.toFixed(1)} ★</span> from ${plural(t.count, "rating", "ratings")}`;
+const onStore = (s) => s === "ios" ? "the App Store" : "Google Play";
 
 const inShop = (r) => (!app || r.app === app) && (!shop || r.store === shop);
 const inScope = (r) => inShop(r) && (!land || (r.country || "?") === land);
 const mode = () => view === "all" && !D.reviews.some(inShop) && total(app, shop).count ? "stars" : view;     // nothing written: show the stars instead
-const match = (r) => mode() !== "stars" && inScope(r) && (!stars || r.stars === stars)
-  && (view === "all" || (view === "due" ? needs(r) : !!r.issue))
+const match = (r) => inScope(r) && (!stars || r.stars === stars) && (view === "all" || (view === "due" ? needs(r) : !!r.issue))
   && (!find || [r.title, r.body, r.author, r.reply?.text, r.translation?.title, r.translation?.body, country(r.country)?.name, appOf(r).name].join(" ").toLowerCase().includes(find));
 const matchLone = (r) => (!app || r.app === app) && shop !== "ios" && (!stars || r.stars === stars)
   && (!find || [appOf(r).name, tongue(r.language), r.version].join(" ").toLowerCase().includes(find));
 
 function render(stay) {
-  if (D.setup) {
-    $("apps").innerHTML = $("talk").innerHTML = "";
-    $("list").innerHTML = `<div class="empty"><h2>Set up your apps</h2><p>${esc(D.setup)}</p><p>The README has a prompt that lets a coding agent do this for you.</p></div>`;
-    return;
-  }
-  drawRail(); drawSift(); drawList(stay); drawTalk();
+  $("bar").hidden = $("board").hidden = !!D.setup;
+  if (D.setup) { $("feed").innerHTML = `<div class="empty"><h2>Set up your apps</h2><p>${esc(D.setup)}</p><p>The README has a prompt that lets a coding agent do this for you.</p></div>`; return; }
+  drawBoard(); drawBar(); drawFeed(stay === true);
   const due = D.reviews.filter(needs).length;
   document.title = due ? `(${due}) Review desk` : "Review desk";
-  $("sync").classList.toggle("busy", D.syncing);
-  $("sync").title = D.synced ? "Last refreshed " + new Date(D.synced).toLocaleString() : "Not refreshed yet";
+  document.body.className = tone(total(app, shop).avg || 5);
+  $("sync").classList.toggle("busy", !!D.syncing);
+  $("sync").title = D.synced ? "Refresh. Last done " + new Date(D.synced).toLocaleString() : "Refresh";
 }
 
-function drawRail() {
-  const due = (list) => { const n = list.filter(needs).length; return n ? `<span class="due" title="Need a reply">${n}</span>` : ""; };
-  const pick = (kind, key, on, glyph, name, t, list) => `<button data-${kind}="${esc(key)}" aria-pressed="${on}">${glyph}<span><b>${esc(name)}</b><small>${rate(t)}</small></span>${due(list)}</button>`;
-  const all = total(), here = D.reviews.filter((r) => !app || r.app === app);
-  const shops = ["ios", "android"].filter((s) => D.apps.some((a) => (!app || a.key === app) && a.stores.includes(s)));
-  const x = $("apps").scrollLeft, y = $("apps").scrollTop;
-  $("apps").innerHTML = `<button class="whole" data-app="" aria-pressed="${!app}"><span class="avg">${all.avg.toFixed(1)}</span><span><b>All apps</b><small>${all.count ? `<span class="stars ${tone(all.avg)}" aria-hidden="true">★</span> ` : ""}${plural(all.count, "rating", "ratings")}</small></span>${due(D.reviews)}</button>`
-    + `<h2>Stores</h2>` + shops.map((s) => pick("shop", s, shop === s, `<span class="glyph" aria-hidden="true">${MARK[s]}</span>`, STORE[s], total(app, s), here.filter((r) => r.store === s))).join("")
-    + `<h2>Apps</h2>` + D.apps.map((a) => pick("app", a.key, app === a.key, icon(a), a.name, total(a.key), D.reviews.filter((r) => r.app === a.key))).join("");
-  $("apps").scrollLeft = x; $("apps").scrollTop = y;
+function drawBoard() {
+  const cell = (a, s) => {
+    const t = total(a.key, s), where = s ? onStore(s) : "both stores", on = app === a.key && shop === s;
+    if (s && !a.stores.includes(s)) return `<button disabled title="Not on ${where}"></button>`;
+    return `<button class="${s ? "" : "sum"} ${on && s ? "on" : ""}" data-app="${esc(a.key)}" data-shop="${s}" aria-pressed="${on}" aria-label="${esc(a.name)} on ${where}: ${t.count ? `${t.avg.toFixed(1)} stars from ${t.count}` : "no ratings yet"}">${t.count ? `<span class="avg ${tone(t.avg)}">${t.avg.toFixed(1)}</span><small>${t.count.toLocaleString()}</small>` : "<small>None</small>"}</button>`;
+  };
+  const line = (a, glyph) => {
+    const n = D.reviews.filter((r) => (!a.key || r.app === a.key) && needs(r)).length;
+    return `<div class="score ${a.key ? "" : "whole"} ${app === a.key && !shop ? "on" : ""}"><button class="app-name" data-app="${esc(a.key)}" data-shop="" tabindex="-1">${glyph}<span>${esc(a.name)}${n ? `<span class="due" title="Need a reply">${n}</span>` : ""}</span></button>${cell(a, "ios")}${cell(a, "android")}${cell(a, "")}</div>`;
+  };
+  const keep = $("scores").scrollTop;
+  $("scores").innerHTML = `<div class="score heads"><span></span><button data-app="" data-shop="ios" tabindex="-1">App Store</button><button data-app="" data-shop="android" tabindex="-1">Google Play</button><button class="sum" data-app="" data-shop="" tabindex="-1">Total</button></div>`
+    + line({ key: "", name: "All apps", stores: ["ios", "android"] }, "") + D.apps.map((a) => line(a, icon(a))).join("");
+  $("scores").scrollTop = keep;
 }
 
-function drawSift() {
-  const now = mode(), scope = D.reviews.filter(inScope), n = (list) => list.length ? `<span>${list.length.toLocaleString()}</span>` : "";
-  const silent = total(app, shop).count - D.reviews.filter((r) => inShop(r) && r.status !== "removed").length, due = scope.filter(needs).length;
-  $("views").innerHTML = [["all", "Written", n(scope)], ["stars", "Stars only", silent > 0 ? `<span>${silent.toLocaleString()}</span>` : ""],
-    ["due", "To reply", due ? `<span class="due">${due}</span>` : ""], ["issues", "Issues", n(scope.filter((r) => r.issue))]]
-    .map(([k, t, c]) => `<button data-view="${k}" aria-pressed="${now === k}">${t}${c}</button>`).join("");
-  const lone = now === "stars", among = lone ? D.quiet.filter((r) => !app || r.app === app) : scope;
+function drawBar() {
+  const now = mode(), scope = D.reviews.filter(inScope), lone = now === "stars", due = scope.filter(needs).length;
+  const silent = total(app, shop).count - D.reviews.filter((r) => inShop(r) && r.status !== "removed").length;
+  const counts = { all: scope.length, stars: Math.max(0, silent), due, issues: scope.filter((r) => r.issue).length };
+  for (const b of $("views").querySelectorAll("button")) {
+    const k = b.dataset.view, n = b.querySelector("span");
+    b.setAttribute("aria-pressed", now === k); n.textContent = counts[k].toLocaleString(); n.className = k === "due" ? "due" : ""; n.hidden = !counts[k];
+  }
+  slide();
+  const among = lone ? D.quiet.filter((r) => !app || r.app === app) : scope, lands = {};
   $("stars").innerHTML = `<option value="0">Any stars</option>` + [5, 4, 3, 2, 1].map((k) => `<option value="${k}" ${stars === k ? "selected" : ""}>${"★".repeat(k)} (${among.filter((r) => r.stars === k).length})</option>`).join("");
-  const lands = {};
   D.reviews.filter(inShop).forEach((r) => lands[r.country || "?"] = (lands[r.country || "?"] || 0) + 1);
   $("land").disabled = lone;
   $("land").innerHTML = `<option value="">All countries</option>` + Object.entries(lands).sort(([a, x], [b, y]) => (a === "?") - (b === "?") || y - x)
     .map(([c, k]) => `<option value="${esc(c)}" ${land === c ? "selected" : ""}>${c === "?" ? "Not shared by Google" : esc(country(c).flag + " " + country(c).name)} (${k})</option>`).join("");
 }
+function slide() {                                      // the lens under the chosen tab
+  const b = $("views").querySelector('[aria-pressed="true"]'), l = $("views").querySelector(".lens");
+  l.style.width = b.offsetWidth + "px"; l.style.transform = `translateX(${b.offsetLeft}px)`;
+}
 
-function drawList(stay) {
-  const box = $("list"), keep = stay ? box.scrollTop : 0, lone = mode() === "stars";
+const columns = () => { const w = $("feed").clientWidth; return w > 1560 ? 3 : w > 760 ? 2 : 1; };
+function drawFeed(stay) {
+  const y = scrollY, lone = mode() === "stars", enough = Math.max(lone ? 40 : 12, stay ? drawn : 0);
   const trouble = Object.entries(D.errors).map(([k, why]) => {
-    const [a, s] = k.split(":"); return s ? `Couldn't refresh ${D.apps.find((x) => x.key === a)?.name || a} on the ${STORE[s]}: ${why}` : why; });
+    const [a, s] = k.split(":"); return s ? `Couldn't refresh ${D.apps.find((x) => x.key === a)?.name || a} on ${onStore(s)}: ${why}` : why; });
   rows = lone ? D.quiet.filter(matchLone) : D.reviews.filter(match);
-  sums = {}; month = "";
+  sums = {}; month = ""; drawn = 0;
   rows.forEach((r) => { const m = monthOf(r.date); sums[m] = (sums[m] || 0) + 1; });
-  const enough = Math.max(40, stay ? drawn : 0, rows.findIndex((r) => r.id && r.id === open) + 10);
-  drawn = 0;
-  box.innerHTML = (trouble.length ? `<p id="trouble">${trouble.map(esc).join("<br>")}</p>` : "") + (lone ? `<button class="sums" data-sums>See totals by store and country</button>` : "") + (rows.length ? "" : nothing());
+  const caret = document.activeElement?.id === "text" && [$("text").selectionStart, $("text").selectionEnd];
+  $("feed").innerHTML = (trouble.length ? `<p class="note">${trouble.map(esc).join("<br>")}</p>` : "") + (lone ? totals() : "") + (rows.length || lone ? "" : nothing());
   more(enough);
-  box.scrollTop = keep;
+  scrollTo(0, stay ? y : 0);
+  count();
+  if (caret && $("text")) { $("text").focus({ preventScroll: true }); $("text").setSelectionRange(...caret); }
 }
-function more(n = 40) {
-  const next = rows.slice(drawn, drawn += n);
-  if (next.length) $("list").insertAdjacentHTML("beforeend", next.map(line).join(""));
+function more(n) {
+  let parts = null;
+  const flush = () => { parts?.forEach((html, i) => html && walls[i].el.insertAdjacentHTML("beforeend", html)); parts = null; };
+  for (const r of rows.slice(drawn, drawn += n)) {
+    const m = monthOf(r.date), lone = !r.id;
+    if (m !== month) {
+      flush(); month = m;
+      $("feed").insertAdjacentHTML("beforeend", `<section><h2>${m} <span>${sums[m]}</span></h2><div class="${lone ? "taps" : "wall"}">${lone ? "" : "<div></div>".repeat(columns())}</div></section>`);
+      const box = $("feed").lastElementChild.lastElementChild;
+      walls = (lone ? [box] : [...box.children]).map((el) => ({ el, tall: 0 }));
+    }
+    parts ||= walls.map(() => "");
+    const at = walls.reduce((best, w, i) => w.tall < walls[best].tall ? i : best, 0);        // the shorter column gets the next one
+    parts[at] += lone ? tap(r) : card(r); walls[at].tall += lone ? 0 : guess(r);
+  }
+  flush();
 }
-function line(r) {
-  const m = monthOf(r.date), head = m === month ? "" : `<h3>${m}<span>${sums[m]}</span></h3>`; month = m;
-  const when = `<time datetime="${esc(r.date)}">${day(r.date)}</time>`, name = app ? "" : esc(appOf(r).name);
-  if (!r.id) return `${head}<div class="row"><span>${starRow(r.stars)}${when}</span><span class="meta"><em>${[name || "Google Play", r.language && `Phone in ${esc(tongue(r.language))}`, r.version && `Version ${esc(r.version)}`].filter(Boolean).join(" · ")}</em></span></div>`;
-  const t = english(r), from = country(r.country);
-  const note = r.issue ? "Issue opened" : r.status === "skipped" ? "Set aside" : r.status === "removed" ? "No longer in the store" : r.translation ? "From " + esc(spoken(r)) : "";
-  return `${head}<button class="row ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}"><span><b>${esc(r.author || "Someone")}</b>${from?.flag ? `<span title="${esc(from.name)}">${from.flag}</span>` : ""}${when}</span>
-    <span class="meta">${starRow(r.stars)}${r.status === "waiting" ? '<span class="tag">Needs a reply</span>' : r.status === "changed" ? '<span class="tag">Edited after your reply</span>' : ""}<em>${[name, note].filter(Boolean).join(" · ")}</em></span>
-    <span class="words">${t.title ? `<strong>${esc(t.title)}</strong> ` : ""}${esc(t.body.slice(0, 220))}</span></button>`;
+const guess = (r) => { const t = english(r); return 150 + (t.title ? 36 : 0) + Math.ceil(t.body.length / 58) * 26 + (r.reply ? 62 + Math.ceil(r.reply.text.length / 50) * 23 : 50) + (r.translation ? 28 : 0); };
+
+function tap(r) {
+  const about = [app ? r.version && `Version ${esc(r.version)}` : esc(appOf(r).name + " " + (r.version || "")).trim(), r.language && `phone in ${esc(tongue(r.language))}`].filter(Boolean).join(", ");
+  return `<div class="tap"><div>${starRow(r.stars)}<time datetime="${esc(r.date)}">${day(r.date)}</time></div>${about.charAt(0).toUpperCase() + about.slice(1)}</div>`;
+}
+
+function card(r) {
+  const a = appOf(r), t = english(r), from = country(r.country), late = r.store === "android" && Date.now() - new Date(r.date) > 7 * 864e5;
+  const facts = [r.version && "Version " + r.version, (r.device || "").replace(/^\S+ \((.+)\)$/, "$1"), r.android_api && android(r.android_api)].filter(Boolean).join(", ");
+  const place = from ? `${from.flag} ${esc(from.name)}` : r.language ? `Phone in ${esc(tongue(r.language))}` : STORE[r.store];
+  const by = { agent: "Your agent", you: "You" }[r.reply?.by] || "You", lang = esc(r.lang || r.language || "");
+  return `<article class="card ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}" tabindex="-1">
+    <header>${app ? "" : icon(a)}<div><b>${esc(r.author || "Someone")}</b><span class="from"><span class="mark" title="${esc(a.name)} on ${onStore(r.store)}">${MARK[r.store]}</span>${place}</span></div><div class="right">${starRow(r.stars)}<time datetime="${esc(r.date)}" title="${dayLong(r.date)}">${day(r.date)}</time></div></header>
+    ${t.title ? `<h3 dir="auto">${esc(t.title)}</h3>` : ""}${t.body ? `<p class="said ${!t.title && t.body.length <= 64 ? "short" : ""}" dir="auto">${esc(t.body)}</p>` : ""}
+    ${r.translation ? `<details><summary>Translated from ${esc(spoken(r))}, see the original</summary><p dir="auto" lang="${lang}">${r.title ? `<b>${esc(r.title)}</b>\n` : ""}${esc(r.body)}</p></details>` : ""}
+    ${(r.before || []).length ? `<details><summary>Edited, see the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${dayLong(b.date)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
+    ${facts ? `<p class="facts">${esc(facts)}</p>` : ""}
+    ${r.issue ? `<p class="note"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a> ${r.issue.public ? "is public, so the reply can link it" : "is in a private repo, so the reply never links it"}</p>` : ""}
+    ${r.reply ? `<div class="answer"><blockquote dir="auto">${esc(r.reply.text.trim())}</blockquote>${r.reply.translation ? `<p>${esc(r.reply.translation.text)}</p>` : ""}<footer>${by}${r.reply.date ? ", " + day(r.reply.date) : ""}${r.reply.state === "publishing" ? ". The App Store is still publishing it" : ""}</footer></div>` : ""}
+    ${r.status === "changed" ? `<p class="note"><b>The rating dropped after this reply.</b> Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
+    ${r.reply ? "" : r.status === "removed" ? `<p class="note">No longer in the store</p>`
+      : late ? `<p class="note">Google only takes replies here in the first 7 days. ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer">Answer it in Play Console</a>` : "Answer it in Play Console."}</p>`
+      : writing === r.id ? form(r) : `<div class="turn">${r.status === "waiting" ? '<button class="main" data-write>Write a reply</button><button class="plain" data-skip>Set aside</button>' : '<span class="facts">Set aside</span><button class="plain" data-write>Write a reply</button>'}</div>`}
+  </article>`;
+}
+function form(r) {
+  return `<form><label for="text">Reply to ${esc(r.author || "this review")}</label>
+    <div class="starters">${D.templates.map((t, i) => `<button type="button" data-template="${i}" title="For ${esc(t.for)}">${esc(t.name)}</button>`).join("")}</div>
+    <textarea id="text" maxlength="6000">${esc(drafts[r.id] || "")}</textarea>
+    <div class="send"><span class="count"></span>${asking ? `<span>Everyone on ${onStore(r.store)} will see this.</span><button type="button" class="plain" data-no>Keep editing</button><button type="button" class="main" data-yes>Post it</button>`
+      : `<button type="button" class="plain" data-close>Close</button><button class="main">Post reply</button>`}</div>
+    ${problem ? `<p class="wrong" role="alert">${esc(problem)}</p>` : ""}</form>`;
+}
+function redo(id) {                                     // draw one card again
+  const r = D.reviews.find((x) => x.id === id), el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+  if (r && el) { el.outerHTML = card(r); count(); }
 }
 
 function nothing() {
   const name = D.apps.find((a) => a.key === app)?.name || "your apps";
   if (find || stars || land) return `<div class="empty"><h2>No matches</h2><p>Clear the search, stars or country to see the rest.</p></div>`;
-  if (mode() === "stars") return total(app, shop).by && shop !== "android" && total(app, "ios").count ? `<div class="empty"><h2>Only totals here</h2><p>Apple shares star ratings as totals for each country, not one by one.</p></div>`
-    : `<div class="empty"><h2>No star ratings yet</h2><p>Nobody has rated ${esc(name)} without writing something.</p></div>`;
   if (view === "due") return `<div class="empty"><h2>Everyone has an answer</h2><p>New reviews that need a reply show up here.</p></div>`;
   if (view === "issues") return `<div class="empty"><h2>No issues opened</h2><p>When a review reports a problem, the GitHub issue opened for it is linked here.</p></div>`;
-  return `<div class="empty"><h2>No ratings yet</h2><p>Nobody has rated or reviewed ${esc(name)} so far.</p></div>`;
+  return `<div class="empty"><h2>No ratings yet</h2><p>Nobody has rated or reviewed ${esc(name)}${shop ? " on " + onStore(shop) : ""} so far.</p></div>`;
+}
+/* all stars, by number of stars on Google Play and by country on the App Store */
+function totals() {
+  const g = total(app, "android"), i = total(app, "ios"), play = shop !== "ios" && g.count, apple = shop !== "android" && i.count, top = Math.max(1, ...g.split);
+  if (!play && !apple) return nothing();
+  const lands = Object.entries(i.by).sort(([, a], [, b]) => b.count - a.count).map(([c, b]) => `<div><span>${flag(c)} ${esc(region(c.toUpperCase()))}</span><span class="avg ${tone(b.sum / b.count)}">${(b.sum / b.count).toFixed(1)} ★</span><span>${b.count.toLocaleString()}</span></div>`);
+  return `<div class="sums ${play && apple ? "two" : ""}">${play ? `<div class="card"><h2>Google Play</h2><p>${rate(g)}</p><div class="bars">${[5, 4, 3, 2, 1].map((n) => `<span class="avg r${n}">${n} ★</span><span class="tube r${n}">${g.split[n - 1] ? `<i style="width:${g.split[n - 1] / top * 100}%"></i>` : ""}</span><span>${g.split[n - 1].toLocaleString()}</span>`).join("")}</div></div>` : ""}
+    ${apple ? `<div class="card"><h2>App Store</h2><p>${rate(i)}. Apple only shares totals for each country.</p><div class="lands">${lands.slice(0, 10).join("")}</div>${lands.length > 10 ? `<details><summary>${plural(lands.length - 10, "more country", "more countries")}</summary><div class="lands">${lands.slice(10).join("")}</div></details>` : ""}</div>` : ""}</div>`;
 }
 
-/* the right side while looking at stars: totals by country and by number of stars */
-function drawTotals() {
-  const written = (s) => D.reviews.filter((r) => (!app || r.app === app) && r.store === s && r.status !== "removed").length;
-  const all = total(app, shop), used = ["ios", "android"].filter((s) => (!shop || shop === s) && total(app, s).count);
-  const words = used.reduce((n, s) => n + written(s), 0), most = (list) => Math.max(1, ...list);
-  const part = (s) => {
-    const t = total(app, s), w = written(s);
-    return `<section><h3>${STORE[s]}</h3><p>${rate(t)}, ${w ? `${w.toLocaleString()} with a review` : "none with a review"}</p>`
-      + (s === "ios" ? `<table>${Object.entries(t.by).sort(([, a], [, b]) => b.count - a.count).map(([c, b]) => `<tr><td>${flag(c)} ${esc(region(c.toUpperCase()))}</td><td><span class="avg ${tone(b.sum / b.count)}">${(b.sum / b.count).toFixed(1)} ★</span></td><td>${b.count.toLocaleString()}</td></tr>`).join("")}</table><small>Apple only shares star ratings as totals for each country.</small>`
-        : `<table class="bars">${[5, 4, 3, 2, 1].map((n) => `<tr><td><span class="avg r${n}">${n} ★</span></td><td>${t.split[n - 1] ? `<span class="bar r${n}" style="width:${t.split[n - 1] / most(t.split) * 100}%"></span>` : ""}</td><td>${t.split[n - 1].toLocaleString()}</td></tr>`).join("")}</table><small>Google never shares a name or country for ratings without words.</small>`) + `</section>`;
+/* the scoreboard as a picture, always dark */
+const SHADE = ["", "#ff4d43", "#ff6248", "#ff7f3a", "#ff9f2a", "#ffc42e"];
+async function paint(key) {
+  const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const list = (key ? D.apps.filter((a) => a.key === key) : D.apps.filter((a) => total(a.key).count)).map((a) => ({ ...a, all: total(a.key) }));
+  if (!key) list.sort((a, b) => b.all.count - a.all.count);
+  const icons = await Promise.all(list.map((a) => a.icon && picture(a.icon))), logo = await picture("/logo.svg"), sum = total(key);
+  const c = $("sheet").querySelector("canvas"), g = c.getContext("2d"), W = 1200, row = 96, table = key ? 0 : 74 + list.length * row, H = 372 + table + 96;
+  const face = (px, w = 600) => g.font = `${w} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const put = (text, x, y, px, w, fill, align = "left") => { face(px, w); g.fillStyle = fill; g.textAlign = align; g.fillText(text, x, y); };
+  const shade = (t) => SHADE[Math.min(5, Math.max(1, Math.round(t.avg)))];
+  c.width = W * 2; c.height = H * 2; g.scale(2, 2); g.textBaseline = "alphabetic";
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  for (const [x, y, r, a] of [[-60, -80, 860, "55"], [W + 80, H + 80, 700, "2c"]]) { const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, shade(sum) + a); l.addColorStop(1, shade(sum) + "00"); g.fillStyle = l; g.fillRect(0, 0, W, H); }
+  const pane = (x, y, w, h, r) => {
+    g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = "rgba(255,255,255,.075)"; g.fill();
+    const e = g.createLinearGradient(x, y, x + w, y + h); e.addColorStop(0, "rgba(255,255,255,.55)"); e.addColorStop(.35, "rgba(255,255,255,.1)"); e.addColorStop(.7, "rgba(255,255,255,.06)"); e.addColorStop(1, "rgba(255,255,255,.34)");
+    g.strokeStyle = e; g.lineWidth = 1.5; g.stroke();
   };
-  return `<div class="talk"><button class="plain back" data-back>Back to the list</button><h2>${esc(D.apps.find((a) => a.key === app)?.name || "All apps")}</h2>
-    <p class="lead">${rate(all)} ${used.length > 1 ? "on both stores together" : used.length ? "on " + (used[0] === "ios" ? "the App Store" : "Google Play") : ""}. ${words ? `${plural(words, "person", "people")} also wrote a review.` : "Nobody has written a review yet."}</p>
-    <div class="shops ${used.length > 1 ? "two" : ""}">${used.map(part).join("")}</div></div>`;
+  const badge = (a, i, x, y, s) => { g.save(); g.beginPath(); g.roundRect(x, y, s, s, s * .24); g.clip(); if (icons[i]) g.drawImage(icons[i], x, y, s, s); else { g.fillStyle = "#fff"; g.fillRect(x, y, s, s); put(a.name[0], x + s / 2, y + s * .7, s * .56, 700, "#000", "center"); } g.restore(); };
+  const fit = (text, wide, px, w) => { face(px, w); while (g.measureText(text).width > wide && text.length > 4) text = text.replace(/.…?$/, "") + "…"; return text; };
+  // the head: one total, then each store
+  if (key) badge(list[0], 0, 56, 56, 92);
+  put(fit(key ? list[0].name : "All my apps", key ? 940 : 1080, 56, 700), key ? 172 : 56, 122, 56, 700, "#fff");
+  const boxes = [["Total", sum], ["App Store", total(key, "ios")], ["Google Play", total(key, "android")]].filter(([, t], i) => !i || t.count), bw = (W - 112 - 18 * (boxes.length - 1)) / boxes.length;
+  boxes.forEach(([name, t], i) => {
+    const x = 56 + i * (bw + 18); pane(x, 184, bw, 168, 34);
+    put(name, x + 28, 226, 24, 600, i ? "#d2d0cb" : "#fff");
+    put(t.count ? t.avg.toFixed(1) : "0", x + 26, 314, 82, 700, t.count ? shade(t) : "#a5a29c"); const w = g.measureText(t.count ? t.avg.toFixed(1) : "0").width;
+    if (t.count) put("★", x + 36 + w, 308, 44, 400, shade(t));
+    put(plural(t.count, "rating", "ratings"), x + bw - 28, 226, 23, 500, "#a5a29c", "right");
+  });
+  // the table: every app, each store, total on the right
+  if (!key) {
+    const at = [724, 916, 1108]; ["App Store", "Google Play", "Total"].forEach((n, i) => put(n, at[i], 414, 21, 600, i > 1 ? "#fff" : "#a5a29c", "right"));
+    pane(56, 434, W - 112, list.length * row + 4, 34);
+    list.forEach((a, i) => {
+      const y = 436 + i * row; if (i) { g.fillStyle = "rgba(255,255,255,.09)"; g.fillRect(84, y, W - 168, 1); }
+      badge(a, i, 84, y + 18, 60); put(fit(a.name, 380, 29, 600), 164, y + 58, 29, 600, "#fff");
+      [total(a.key, "ios"), total(a.key, "android"), a.all].forEach((t, k) => { if (!t.count) return; put(t.avg.toFixed(1) + (k > 1 ? " ★" : ""), at[k], y + 47, k > 1 ? 34 : 28, 700, shade(t), "right"); put(t.count.toLocaleString(), at[k], y + 74, 19, 500, "#a5a29c", "right"); });
+    });
+  }
+  if (logo) g.drawImage(logo, 54, H - 66, 42, 42);
+  put("Review desk", 106, H - 37, 22, 600, "#d2d0cb"); put(dayLong(new Date()), W - 56, H - 37, 22, 500, "#a5a29c", "right");
 }
-
-function drawTalk() {
-  const lone = mode() === "stars", r = lone ? null : D.reviews.find((x) => x.id === open), box = $("talk");
-  const key = lone ? JSON.stringify(["stars", app, shop, D.synced]) : JSON.stringify([open, r, asking, problem]);
-  if (key === shownKey) return;                       // leave a half-written reply alone
-  shownKey = key;
-  if (lone) { box.innerHTML = drawTotals(); return; }
-  if (!r) { box.innerHTML = rows.length ? `<div class="empty"><h2>Pick a review</h2><p>Choose one from the list. The J and K keys move between them.</p></div>` : ""; return; }
-  const a = appOf(r), late = r.store === "android" && Date.now() - new Date(r.date) > 7 * 864e5;
-  const t = english(r), from = country(r.country), size = t.body.length;
-  const quote = (x) => x.title ? `<h2 dir="auto">${esc(x.title)}</h2>${x.body ? `<p class="said" dir="auto">${esc(x.body)}</p>` : ""}`
-    : size <= 90 ? `<h2 dir="auto">${esc(x.body)}</h2>` : size <= 260 ? `<h2 class="long" dir="auto">${esc(x.body)}</h2>` : `<p class="said" dir="auto">${esc(x.body)}</p>`;
-  const facts = [from ? "" : "Google doesn't share the country", r.store === "android" && r.language && `Phone set to ${speech(r.language.replace("_", "-"))}`, r.version && "App version " + r.version,
-    (r.device || "").replace(/^\S+ \((.+)\)$/, "$1"), r.android_api && android(r.android_api)].filter(Boolean);
-  const console = r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer">Open it in Play Console</a>` : "";
-  const by = { agent: "Answered by your agent", you: "Answered by you" }[r.reply?.by] || "Your reply";
-  box.innerHTML = `<div class="talk">
-    <button class="plain back" data-back>Back to the list</button>
-    <div class="who">${icon(a)}<div><b>${esc(r.author || "Someone")}</b>
-      <p>${from ? `<span>${from.flag} ${esc(from.name)}</span>` : ""}<span>${esc(a.name)} on ${r.store === "ios" ? "the App Store" : "Google Play"}</span><time datetime="${esc(r.date)}">${dayLong(r.date)}</time></p></div>${starRow(r.stars)}</div>
-    <div class="pair ${r.translation ? "two" : ""}"><div>${quote(t)}</div>${r.translation ? `<div class="first-said"><h3>Original, in ${esc(spoken(r))}</h3>${r.title ? `<p class="t" dir="auto" lang="${esc(r.lang || r.language)}">${esc(r.title)}</p>` : ""}<p dir="auto" lang="${esc(r.lang || r.language)}">${esc(r.body)}</p></div>` : ""}</div>
-    ${facts.length ? `<p class="facts">${facts.map((f) => `<span>${esc(f)}</span>`).join("")}</p>` : ""}
-    ${(r.before || []).length ? `<details><summary>This review was edited. See the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${dayLong(b.date)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
-    ${r.status === "changed" ? `<p class="event warn">The rating dropped after this reply. Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
-    ${r.issue ? `<p class="event"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a><span>${r.issue.public ? "Public, so the reply can link it" : "In a private repo, so the reply never links it"}</span></p>` : ""}
-    ${r.reply ? `<div class="answer"><blockquote dir="auto">${esc(r.reply.text.trim())}</blockquote>${r.reply.translation ? `<p class="in">${esc(r.reply.translation.text)}</p>` : ""}<footer>${by}${r.reply.date ? " on " + dayLong(r.reply.date) : ""}${r.reply.state === "publishing" ? ". The App Store is still publishing it." : ""}</footer></div>`
-      : r.status === "removed" ? `<p class="event"><span>This review is no longer in the store.</span></p>`
-      : late ? `<p class="event"><span>Google only takes replies here in the first 7 days. Answer this one in Play Console.</span>${console}</p>` : `<form>
-        <label for="text">Reply to ${esc(r.author || "this review")}</label>
-        <div class="starters">${D.templates.map((t, i) => `<button type="button" data-template="${i}" title="For ${esc(t.for)}">${esc(t.name)}</button>`).join("")}</div>
-        <textarea id="text" maxlength="6000">${esc(drafts[r.id] || "")}</textarea>
-        <div class="send"><span class="count"></span>${asking ? `<span>Everyone on the ${STORE[r.store]} will see this.</span><button type="button" class="plain" data-no>Keep editing</button><button type="button" class="main" data-yes>Post it</button>`
-          : `${r.status === "waiting" ? '<button type="button" class="plain" data-skip>Set aside</button>' : ""}<button class="main">Post reply</button>`}</div>
-        ${problem ? `<p class="wrong" role="alert">${esc(problem)}</p>` : ""}</form>`}
-  </div>`;
-  count();
+async function share() {
+  $("which").innerHTML = `<option value="">All apps</option>` + D.apps.filter((a) => total(a.key).count).map((a) => `<option value="${esc(a.key)}" ${a.key === app ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+  await paint($("which").value); $("copy").textContent = "Copy image"; $("sheet").showModal(); $("copy").focus();
 }
+const png = () => new Promise((ok) => $("sheet").querySelector("canvas").toBlob(ok, "image/png"));
 
 function count() {
-  const t = $("text"), r = D.reviews.find((x) => x.id === open); if (!t || !r) return;
+  const t = $("text"), r = D.reviews.find((x) => x.id === writing); if (!t || !r) return;
   const n = t.value.trim().length, max = D.limits[r.store], c = document.querySelector(".count");
   c.textContent = `${n.toLocaleString()} of ${max.toLocaleString()} characters`; c.classList.toggle("over", n > max);
   const holes = /\{[^}]+\}/.test(t.value); if (holes && n) c.textContent += ". Fill in the {parts} first";
   document.querySelectorAll(".send .main").forEach((b) => b.disabled = !n || n > max || holes);
 }
 
-function pick(id, quiet) {
-  if (!id) return;
-  open = id; asking = false; problem = ""; history.replaceState(null, "", "#" + encodeURIComponent(id));
-  document.body.classList.toggle("reading", !quiet);
-  const at = rows.findIndex((r) => r.id === id); if (at >= drawn) more(at - drawn + 10);
-  document.querySelector(".row.on")?.classList.remove("on");
-  const row = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`); row?.classList.add("on");
-  if (!quiet) row?.scrollIntoView({ block: "nearest" });
-  $("talk").scrollTop = 0; drawTalk();
-}
-function sift() {                                       // a filter changed: keep the open review if it still fits
-  render();
-  if (mode() === "stars") { $("talk").scrollTop = 0; return; }
-  if (!rows.some((r) => r.id === open)) { if (rows.length) pick(rows[0].id, true); else { open = ""; drawTalk(); } }
+function go(id) {                                       // bring a review into view
+  const at = rows.findIndex((r) => r.id && r.id === id); if (at < 0) return;
+  if (at >= drawn) more(at - drawn + 12);
+  open = id; history.replaceState(null, "", "#" + encodeURIComponent(id));
+  document.querySelector(".card.on")?.classList.remove("on");
+  const el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`); el.classList.add("on"); el.focus({ preventScroll: true }); el.scrollIntoView({ block: "nearest" });
 }
 async function ask(path, body) {
   const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -443,58 +514,78 @@ async function load() {
     if (res.status === 304) return;                     // nothing new, so nothing is drawn again
     D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [], ...await res.json() }; tag = res.headers.get("ETag");
   } catch { D.errors = { page: "Review desk isn't running. Start it with: python3 server.py" }; tag = ""; }
-  if (started || !D.reviews.length) return render(true);
+  render(started);
+  if (!started) go(decodeURIComponent(location.hash.slice(1)));
   started = true;
-  const wanted = decodeURIComponent(location.hash.slice(1)), start = D.reviews.find((r) => r.id === wanted) || D.reviews.find(needs) || D.reviews[0];
-  open = start.id; render();
-  if (wanted === start.id) pick(open);
 }
 
 let typing;
 document.addEventListener("click", async (e) => {
+  if (e.target.id === "sheet") return $("sheet").close();
   const b = e.target.closest("button"); if (!b) return;
-  const d = b.dataset;
-  if (d.view) { view = d.view; if (view === "stars") land = ""; sift(); }
-  else if ("app" in d) { app = d.app; shop = land = ""; stars = 0; sift(); }
-  else if (d.shop) { shop = shop === d.shop ? "" : d.shop; land = ""; sift(); }
-  else if (d.id) pick(d.id);
-  else if ("sums" in d) { document.body.classList.add("reading"); $("talk").scrollTop = 0; }
-  else if ("back" in d) { document.body.classList.remove("reading"); }
+  const d = b.dataset, id = b.closest(".card")?.dataset.id;
+  if (d.view) { view = d.view; if (view === "stars") land = ""; render(); }
+  else if ("app" in d) { const same = app === d.app && shop === d.shop; app = same && !d.shop ? "" : d.app; shop = same ? "" : d.shop; land = ""; stars = 0; render(); }
+  else if ("write" in d) { const was = writing; writing = open = id; asking = false; problem = ""; if (was) redo(was); redo(id); $("text").focus(); }
+  else if ("close" in d) { writing = ""; redo(id); }
   else if (d.template) {
-    const r = D.reviews.find((x) => x.id === open), t = $("text");
+    const r = D.reviews.find((x) => x.id === id), t = $("text");
     const fill = { community: appOf(r).community, issue: r.issue?.public && r.issue.url.replace("https://", ""), "store support": r.store === "ios" ? "support.apple.com" : "support.google.com/googleplay" };
-    t.value = drafts[open] = D.templates[d.template].text.replace(/\{([^}]+)\}/g, (all, k) => fill[k] || (k === "community" || k === "issue" ? "" : all)).replace(/[:,] *$/gm, ".").trim();
+    t.value = drafts[id] = D.templates[d.template].text.replace(/\{([^}]+)\}/g, (all, k) => fill[k] || (k === "community" || k === "issue" ? "" : all)).replace(/[:,] *$/gm, ".").trim();
     count(); t.focus();
   }
-  else if ("no" in d) { asking = false; drawTalk(); $("text").focus(); }
-  else if ("skip" in d) { try { D = await ask("/api/skip", { id: open }); } catch (x) { problem = x.message; } render(true); }
+  else if ("no" in d) { asking = false; redo(id); $("text").focus(); }
+  else if ("skip" in d) { try { D = await ask("/api/skip", { id }); } catch (x) { D.errors = { page: x.message }; } render(true); }
   else if ("yes" in d) {
-    b.disabled = true; b.textContent = "Posting";
-    try { D = await ask("/api/reply", { id: open, text: drafts[open] }); delete drafts[open]; problem = ""; } catch (x) { problem = x.message; }
-    asking = false; render(true);
+    b.disabled = true; b.textContent = "Posting"; asking = false;
+    try { D = await ask("/api/reply", { id, text: drafts[id] }); delete drafts[id]; problem = writing = ""; render(true); } catch (x) { problem = x.message; redo(id); }
   }
+  else if (b.id === "share") share();
+  else if (b.id === "copy") { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png() })]); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy, save it instead"; } }
+  else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(await png()); a.download = `${$("which").value || "all-apps"}-ratings.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  else if (b.id === "shut") $("sheet").close();
   else if (b.id === "sync") { try { D = await ask("/api/sync", {}); } catch {} render(true); const t = setInterval(async () => { await load(); if (!D.syncing) clearInterval(t); }, 2000); }
   else if (b.id === "theme") { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); }
 });
-document.addEventListener("submit", (e) => { e.preventDefault(); drafts[open] = $("text").value.trim(); asking = true; problem = ""; drawTalk(); document.querySelector("[data-yes]").focus(); });
+$("sheet").addEventListener("close", () => { const c = $("sheet").querySelector("canvas"); c.width = c.height = 0; });      // give the memory back
+document.addEventListener("submit", (e) => { e.preventDefault(); drafts[writing] = $("text").value.trim(); asking = true; problem = ""; redo(writing); document.querySelector("[data-yes]").focus(); });
 document.addEventListener("input", (e) => {
-  if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(sift, 120); }
-  if (e.target.id === "text") { drafts[open] = e.target.value; if (asking) { asking = false; const at = e.target.selectionStart; drawTalk(); $("text").focus(); $("text").setSelectionRange(at, at); } count(); }
+  if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(render, 120); }
+  if (e.target.id === "text") { drafts[writing] = e.target.value; if (asking) { asking = false; const at = e.target.selectionStart; redo(writing); $("text").focus(); $("text").setSelectionRange(at, at); } count(); }
+});
+document.addEventListener("change", (e) => {
+  if (e.target.id === "stars") { stars = +e.target.value; render(); }
+  if (e.target.id === "land") { land = e.target.value; render(); }
+  if (e.target.id === "which") { $("copy").textContent = "Copy image"; paint(e.target.value); }
 });
 document.addEventListener("keydown", (e) => {
   if (e.target.matches("input, textarea, select")) { if (e.key === "Escape") e.target.blur(); return; }
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || $("sheet").open) return;
   if (e.key === "/") { e.preventDefault(); $("find").focus(); }
-  if (e.key === "Escape") document.body.classList.remove("reading");
-  const at = rows.findIndex((r) => r.id === open);
-  if (e.key === "j") pick(rows[Math.min(at + 1, rows.length - 1)]?.id);
-  if (e.key === "k") pick(rows[Math.max(at - 1, 0)]?.id);
+  const at = rows.findIndex((r) => r.id && r.id === open);
+  if (e.key === "j" && rows[0]?.id) go(rows[Math.min(at + 1, rows.length - 1)].id);
+  if (e.key === "k" && rows[0]?.id) go(rows[Math.max(at - 1, 0)].id);
 });
-document.addEventListener("change", (e) => {
-  if (e.target.id === "stars") { stars = +e.target.value; sift(); }
-  if (e.target.id === "land") { land = e.target.value; sift(); }
-});
-$("list").addEventListener("scroll", (e) => { const b = e.target; if (drawn < rows.length && b.scrollTop + b.clientHeight > b.scrollHeight - 700) more(); }, { passive: true });
+const end = new IntersectionObserver((seen) => { if (seen.at(-1).isIntersecting && drawn && drawn < rows.length) { more(12); end.unobserve($("end")); end.observe($("end")); } }, { rootMargin: "700px" });
+end.observe($("end"));
+
+/* Real liquid glass: the rim of the bar bends what scrolls under it. Only Chromium can do this; other browsers keep the blur. */
+const bends = navigator.userAgentData?.brands.some((b) => b.brand === "Chromium");
+function lens() {
+  const w = $("bar").offsetWidth, h = $("bar").offsetHeight; if (!bends || !w) return;
+  const c = document.createElement("canvas"), k = 2, W = c.width = Math.ceil(w / k), H = c.height = Math.ceil(h / k), g = c.getContext("2d"), px = g.createImageData(W, H), rad = 29 / k, deep = 20 / k;
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+    const dx = x + .5 - Math.min(Math.max(x + .5, rad), W - rad), dy = y + .5 - Math.min(Math.max(y + .5, rad), H - rad), d = Math.hypot(dx, dy);
+    const on = d ? Math.max(0, 1 - Math.max(0, rad - d) / deep) ** 2 / d : 0;
+    px.data[i] = 128 - dx * on * 127; px.data[i + 1] = 128 - dy * on * 127; px.data[i + 2] = 128; px.data[i + 3] = 255;
+  }
+  g.putImageData(px, 0, 0);
+  $("glass").innerHTML = `<filter id="bend" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="b" in2="m" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+  $("bar").style.backdropFilter = "url(#bend) saturate(1.7)";
+}
+let cols = 0;
+new ResizeObserver(() => { if ($("bar").hidden) return; slide(); lens(); const n = columns(); if (cols && n !== cols) drawFeed(true); cols = n; }).observe($("bar"));
+
 load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });

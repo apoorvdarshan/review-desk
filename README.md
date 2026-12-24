@@ -6,11 +6,13 @@ Every App Store and Google Play review of all your apps on one local page: who w
 language, and the reply you gave. Star ratings without words are there too, with one total for both stores. A coding agent
 can answer the new reviews for you.
 
-![The desk in the dark theme: one rating for all apps, then each store and app with its own, the list of reviews, and one review with its reply](docs/desk-dark.png)
+![The desk in the dark theme: a glass panel with each app's rating on the App Store, on Google Play and in total, next to the reviews with the reply under each](docs/desk-dark.png)
 
 - **The whole history**, including Google Play reviews older than the 7 days its API lists.
 - **In your language.** Foreign reviews and replies are translated, with the original beside them.
-- **All your stars added up**, per app, per store and together, including people who rated without writing anything.
+- **Every rating side by side**: App Store, Google Play and total for each app, including people who rated without writing
+  anything. Click any number to see just those reviews.
+- **A picture to share** of your ratings, for all apps or one.
 - **Filters** for app, store, country and stars, and a search that also covers names and translations.
 - **Light.** One plain HTML file. It only draws what you scroll to, and does nothing while nothing has changed.
 
@@ -87,13 +89,13 @@ Change [`prompts/daily.md`](prompts/daily.md) to fit how you work. It's written 
 
 ## Answer one yourself
 
-Open a review that needs a reply, start from a template or write your own, and confirm. The page shows how many characters
+Press Write a reply on a review, start from a template or write your own, and confirm. The page shows how many characters
 each store allows. The templates are in [`templates/replies.json`](templates/replies.json); parts in `{braces}` are filled
 in when the page knows them, and it won't post while any are left.
 
 | Light theme, a translated review | Phone |
 |---|---|
-| ![A Japanese review in the light theme: the translation, the original beside it, and the reply with its own translation](docs/translated-light.png) | <img src="docs/phone.png" width="240" alt="The page at phone width"> |
+| ![Japanese reviews in the light theme: the translation, the original under it, and the reply with its own translation](docs/translated-light.png) | <img src="docs/phone.png" width="240" alt="The page at phone width"> |
 
 `J` and `K` move between reviews and `/` searches.
 
@@ -101,10 +103,17 @@ in when the page knows them, and it won't post while any are left.
 
 The Stars only tab shows them, and an app that nobody has written about yet opens there by itself.
 
-![The Stars only tab: single Google Play ratings on the left, App Store totals by country and Google Play totals by stars on the right](docs/stars-dark.png)
+![The Stars only tab: Google Play ratings by number of stars, App Store ratings by country, and single Google Play ratings below](docs/stars-dark.png)
 
 Google lists each rating with its date, phone language and app version, so this needs `reports_bucket`. Apple only shares
-totals per country, which the page reads from the public App Store once a day.
+totals per country, which come from the public App Store pages of 175 countries. They refresh when you press Refresh, when
+the agent runs, and every six hours in between.
+
+## Share your ratings
+
+Share makes a picture of all apps or one app, ready to copy or save.
+
+<img src="docs/share.png" width="560" alt="The shared picture: the total, App Store and Google Play ratings on top and one row per app below, with made-up apps">
 
 ## Config
 

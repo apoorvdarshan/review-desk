@@ -51,11 +51,11 @@ def payload():
             "synced": max(data["synced"].values(), default=None), "syncing": syncing.locked()}
 
 
-def run_sync():
+def run_sync(age=600):
     if not syncing.acquire(blocking=False):
         return
     try:
-        desk.sync(desk.config())
+        desk.sync(desk.config(), age)
     except desk.DeskError as e:
         with desk.archive() as data:
             data["errors"] = {"config": str(e)}
@@ -70,7 +70,7 @@ def keep_synced():
         except desk.DeskError:
             minutes = 0
         if minutes:
-            run_sync()
+            run_sync(6 * 3600 - 300)                  # new reviews every time, App Store stars (175 countries) every six hours
         time.sleep(max(minutes, 5) * 60)
 
 
