@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "review-desk"
+version = "1.0.0"
+description = "Every App Store and Google Play review of your apps on one page on your computer: translated, with replies, and an agent that answers new ones."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Apoorv Darshan" }]
+keywords = ["app-store", "google-play", "app-reviews", "app-store-connect", "ai-agents", "local-first"]
+classifiers = [
+  "Environment :: Web Environment",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business",
+  "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://github.com/apoorvdarshan/review-desk"
+Source = "https://github.com/apoorvdarshan/review-desk"
+Issues = "https://github.com/apoorvdarshan/review-desk/issues"
+
+[project.scripts]
+review-desk = "review_desk.cli:main"
+
+# Only these files are ever packaged. tests/check_dist.py stops a release that contains anything else.
+[tool.hatch.build.targets.wheel]
+only-include = ["cli.py", "server.py", "desk.py", "page.html", "config.example.json", "icons", "templates", "prompts", "launchd"]
+sources = { "" = "review_desk" }
+
+[tool.hatch.build.targets.sdist]
+only-include = ["cli.py", "server.py", "desk.py", "page.html", "config.example.json", "icons", "templates", "prompts", "launchd", "README.md", "LICENSE"]

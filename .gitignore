@@ -10,3 +10,4 @@ examples/.demo/
 *.pem
 *service-account*.json
 .env*
+dist/

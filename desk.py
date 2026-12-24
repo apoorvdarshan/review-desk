@@ -84,7 +84,7 @@ def config():
     try:
         cfg = json.loads(CONFIG.read_text())
     except FileNotFoundError:
-        raise DeskError("No config yet. Copy config.example.json to %s and fill it in." % CONFIG)
+        raise DeskError("No config yet. Run review-desk init (or copy config.example.json to %s) and fill it in." % CONFIG)
     except ValueError as e:
         raise DeskError("%s is not valid JSON: %s" % (CONFIG, e))
     for app in cfg.get("apps", []):
@@ -783,7 +783,7 @@ def doctor(cfg):
     return ok
 
 
-def main():
+def main(args=None):
     p = argparse.ArgumentParser(description="Read, answer and archive App Store and Google Play reviews.")
     s = p.add_subparsers(dest="cmd", required=True)
     for name in ("doctor", "sync", "check", "pending", "untranslated"):
@@ -803,7 +803,7 @@ def main():
     c.add_argument("--why", required=True)
     c = s.add_parser("translate")
     c.add_argument("--file", required=True)
-    a = p.parse_args()
+    a = p.parse_args(args)
     cfg = config()
 
     if a.cmd == "doctor":

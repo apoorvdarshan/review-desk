@@ -15,7 +15,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-import desk
+try:
+    from . import desk        # installed with pip, uv or Homebrew
+except ImportError:
+    import desk               # run from a checkout
 
 PORT = int(os.environ.get("REVIEW_DESK_PORT", "6767"))
 HERE = Path(__file__).resolve().parent
@@ -140,7 +143,14 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-if __name__ == "__main__":
-    print("Review desk at http://localhost:%d (data: %s)" % (PORT, desk.DATA))
+def main():
+    print("Review desk at http://localhost:%d (data: %s)" % (PORT, desk.DATA), flush=True)
     threading.Thread(target=keep_synced, daemon=True).start()
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    try:
+        ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()
