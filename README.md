@@ -6,14 +6,15 @@ Every App Store and Google Play review of all your apps on one local page: who w
 language, and the reply you gave. Star ratings without words are there too, with one total for both stores. A coding agent
 can answer the new reviews for you.
 
-![The desk in the dark theme: a glass panel with each app's rating on the App Store, on Google Play and in total, next to the reviews with the reply under each](docs/desk-dark.webp)
+![The desk in the dark theme: each app's rating on the App Store, on Google Play and in total, a coloured rating card for each app, and the reviews in columns with the reply under each](docs/desk-dark.webp)
 
 - **The whole history**, including Google Play reviews older than the 7 days its API lists.
 - **In your language.** Foreign reviews and replies are translated, with the original beside them.
 - **Every rating side by side**: App Store, Google Play and total for each app, including people who rated without writing
   anything. Click any number to see just those reviews.
-- **A picture to share** of your ratings, for all apps or one.
-- **Filters** for app, store, country and stars, and a search that also covers names and translations.
+- **A card to share** for each app: its rating in the colour of its icon, on black or on white.
+- **One-click sorting** by newest, oldest, worst, best or longest.
+- **Filters** for app, store, time, stars and country, and a search that also covers names and translations.
 - **Light.** One plain HTML file. It only draws what you scroll to, and does nothing while nothing has changed.
 
 It runs at http://localhost:6767, needs only Python 3.9 or newer on macOS or Linux, and keeps your keys and reviews on
@@ -111,9 +112,9 @@ the agent runs, and every six hours in between.
 
 ## Share your ratings
 
-Share makes a picture of all apps or one app, ready to copy or save.
+Press an app's card to copy or save its rating as a picture.
 
-<img src="docs/share.webp" width="560" alt="The shared picture: the total, App Store and Google Play ratings on top and one row per app below, with made-up apps">
+<img src="docs/share.webp" width="560" alt="The shared card of a made-up app called Loaf: icon, name, a very large 4.8, stars, 94 ratings, and the App Store and Google Play ratings">
 
 ## Config
 

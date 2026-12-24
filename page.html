@@ -13,250 +13,256 @@
   })();
 </script>
 <style>
-  /* Colour only ever means a star rating, and so does the light behind the glass. White means it's your turn. */
+  /* Flat page, no boxes. Colour belongs to the app icons and the stars. Glass is only for the two controls that float over the reviews. */
   :root {
-    --page: #efeeeb; --ink: #0c0c0c; --soft: #3d3c39; --quiet: #63615c; --turned: #ffffff;
-    --fill: rgba(255,255,255,.62); --lift: rgba(255,255,255,.92); --well: rgba(0,0,0,.055); --press: rgba(0,0,0,.09); --line: rgba(0,0,0,.09);
-    --rim: linear-gradient(140deg, #fff, rgba(255,255,255,.35) 35%, rgba(0,0,0,.05) 65%, rgba(255,255,255,.9));
-    --edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.55); --drop: 0 18px 44px rgba(60,50,30,.13); --bar: rgba(250,249,247,.72); --glow: 30%; --answer: rgba(0,0,0,.07);
-    --s5: #9c6500; --s4: #ab5500; --s3: #b8450f; --s2: #b82e17; --s1: #a31210;
+    --page: #fff; --ink: #000; --soft: #333; --quiet: #696969; --turned: #fff;
+    --fill: #f2f2f2; --press: #e6e6e6; --line: #e2e2e2; --star: #c97a00; --bad: #cf2a16;
+    --pane: rgba(246,246,246,.72); --shine: inset 0 0 0 .5px rgba(0,0,0,.16), inset 0 1px 0 #fff, 0 6px 22px rgba(0,0,0,.1);
     color-scheme: light;
   }
   :root[data-theme="dark"] {
-    --page: #000000; --ink: #ffffff; --soft: #d2d0cb; --quiet: #a5a29c; --turned: #0a0a0a;
-    --fill: rgba(255,255,255,.065); --lift: rgba(255,255,255,.17); --well: rgba(255,255,255,.08); --press: rgba(255,255,255,.15); --line: rgba(255,255,255,.1);
-    --rim: linear-gradient(140deg, rgba(255,255,255,.62), rgba(255,255,255,.1) 30%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.36));
-    --edge: inset 0 1px 0 rgba(255,255,255,.15), inset 0 0 0 1px rgba(255,255,255,.055); --drop: 0 22px 60px rgba(0,0,0,.55); --bar: rgba(22,21,19,.62); --glow: 34%; --answer: rgba(255,255,255,.13);
-    --s5: #ffc42e; --s4: #ff9f2a; --s3: #ff7f3a; --s2: #ff6248; --s1: #ff4d43;
+    --page: #000; --ink: #fff; --soft: #c9c9c9; --quiet: #959595; --turned: #000;
+    --fill: #191919; --press: #2b2b2b; --line: #232323; --star: #ffb300; --bad: #ff5a45;
+    --pane: rgba(38,38,38,.62); --shine: inset 0 0 0 .5px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.2), 0 8px 26px rgba(0,0,0,.6);
     color-scheme: dark;
   }
   * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--press) transparent; }
   [hidden] { display: none !important; }
   html { background: var(--page); }
-  body { margin: 0; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; grid-template-columns: 412px minmax(0, 1fr); gap: 18px; padding: 16px; align-items: start; }
-  button, input, textarea, select { font: inherit; color: inherit; }
+  body { margin: 0; color: var(--ink); font: 14.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; grid-template-columns: 346px minmax(0, 1fr); gap: 40px; padding: 0 28px 0 18px; align-items: start; -webkit-font-smoothing: antialiased; }
+  button, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
   a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
   h1, h2, h3, p { margin: 0; }
-  h1, h2, h3 { letter-spacing: -.015em; }
-  .r5 { --tone: var(--s5); } .r4 { --tone: var(--s4); } .r3 { --tone: var(--s3); } .r2 { --tone: var(--s2); } .r1 { --tone: var(--s1); }
-  .stars { color: var(--tone); letter-spacing: .06em; white-space: nowrap; font-size: 15px; }
-  .stars i { font-style: normal; opacity: .26; }
-  .avg { color: var(--tone); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .app { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--turned); font-weight: 700; }
-  .mark svg { width: 15px; height: 15px; display: block; }
-
-  /* one lamp behind everything, in the colour of the rating you're looking at */
-  #lamp { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(75vw 80vh at -6% -10%, color-mix(in oklab, var(--tone) var(--glow), transparent), transparent 72%),
-                radial-gradient(60vw 70vh at 108% 112%, color-mix(in oklab, var(--tone) calc(var(--glow) * .55), transparent), transparent 70%); }
-  .glass { position: relative; background: var(--fill); box-shadow: var(--drop); }
-  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; background: var(--rim); pointer-events: none;
-    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .stars { color: var(--star); white-space: nowrap; font-size: 13px; letter-spacing: .02em; }
+  .stars.r1, .stars.r2 { color: var(--bad); }
+  .stars i { font-style: normal; color: var(--press); }
+  .app { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--ink); color: var(--turned); font-weight: 700; outline: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); outline-offset: -1px; }
+  svg { display: block; }
 
   /* the scoreboard: every app, each store, total on the right */
-  #board { position: sticky; top: 16px; max-height: calc(100dvh - 32px); border-radius: 32px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .brand { display: flex; align-items: center; gap: 8px; padding: 18px 18px 8px 18px; }
-  .brand img { width: 40px; height: 40px; display: block; }
-  .brand h1 { font-size: 20px; margin-right: auto; white-space: nowrap; }
-  .round { min-width: 38px; height: 38px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: var(--well); box-shadow: var(--edge); }
-  .round:hover { background: var(--press); }
-  .round svg { width: 17px; height: 17px; }
-  #share { padding: 0 14px 0 12px; font-weight: 600; font-size: 14.5px; }
-  .round.busy svg { animation: turn 1s linear infinite; }
+  #board { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 14px 0 10px; }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 0 4px 14px 8px; }
+  .brand img { width: 30px; height: 30px; }
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; margin-right: auto; }
+  .tool { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--quiet); flex: none; }
+  .tool:hover { background: var(--fill); color: var(--ink); }
+  .tool svg { width: 17px; height: 17px; }
+  .tool.busy svg { animation: turn 1s linear infinite; }
   @keyframes turn { to { transform: rotate(360deg); } }
-  #scores { overflow-y: auto; padding: 0 12px; }
-  .score { display: grid; grid-template-columns: minmax(0, 1fr) 70px 80px 74px; align-items: stretch; border-radius: 19px; }
-  .score > button { border-radius: 15px; min-height: 58px; }
-  .score > button:not(.app-name) { text-align: center; line-height: 1.25; }
-  .score > button:enabled:hover { background: var(--well); }
+  #side { overflow-y: auto; flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; }
+  .score { display: grid; grid-template-columns: minmax(0, 1fr) 66px 78px 54px; align-items: stretch; border-radius: 9px; }
+  .score > button { min-height: 44px; border-radius: 7px; }
+  .score > .num { text-align: right; padding-right: 8px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .num b { display: block; font-size: 15px; font-weight: 500; }
+  .num small { font-size: 12px; color: var(--quiet); }
+  .num.sum b { font-weight: 750; font-size: 16px; }
+  .score > button:enabled:hover { background: var(--fill); }
   .score > button:disabled { cursor: default; }
-  .score.on { background: var(--well); box-shadow: var(--edge); }
-  .score > button.on, .score > button.on:hover { background: var(--lift); box-shadow: var(--edge); }
-  .app-name { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 9px; font-weight: 600; line-height: 1.25; }
-  .score .avg { display: block; font-size: 17px; }
-  .score small { font-size: 12.5px; color: var(--quiet); font-variant-numeric: tabular-nums; }
-  .score .sum .avg { font-size: 21px; font-weight: 720; letter-spacing: -.02em; }
-  .score.heads > button { min-height: 32px; font-size: 13px; color: var(--quiet); }
-  .score.heads > button.sum { font-weight: 600; color: var(--ink); }
-  .score.whole { margin-bottom: 8px; }
-  .score.whole > button { min-height: 78px; }
-  .score.whole .app-name { font-size: 19px; font-weight: 680; padding-left: 12px; letter-spacing: -.015em; }
-  .score.whole .avg { font-size: 20px; }
-  .score.whole .sum .avg { font-size: 36px; line-height: 1; letter-spacing: -.045em; }
-  .due { display: inline-block; margin-left: 7px; background: var(--ink); color: var(--turned); border-radius: 999px; padding: 0 7px; font-size: 12.5px; line-height: 20px; font-weight: 700; letter-spacing: 0; }
-  .score:not(.whole) .due { position: absolute; left: 33px; top: 3px; margin: 0; }
-  .links { display: flex; justify-content: space-between; padding: 10px 14px 14px; }
-  .links a { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 9px; border-radius: 999px; color: var(--quiet); text-decoration: none; font-size: 13.5px; white-space: nowrap; }
-  .links a:hover { background: var(--well); color: var(--ink); }
-  .links svg { width: 15px; height: 15px; flex: none; }
+  .score.on { background: var(--fill); }
+  .score.on > button:enabled:hover, .score > button.on, .score > button.on:hover { background: var(--press); }
+  .app-name { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 8px; font-weight: 600; line-height: 1.2; }
+  .folder { width: 30px; height: 30px; border-radius: 7px; background: var(--press); display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; flex: none; }
+  .folder .app { width: 10px; height: 10px; border-radius: 2.5px; font-size: 0; }
+  .score.heads > button { min-height: 24px; font-size: 12px; color: var(--quiet); padding-right: 8px; text-align: right; white-space: nowrap; }
+  .score.heads > button.sum { color: var(--ink); font-weight: 600; }
+  .due { display: inline-block; margin-left: 6px; background: var(--ink); color: var(--turned); border-radius: 5px; padding: 0 5px; font-size: 12px; line-height: 17px; font-weight: 700; }
 
-  /* the bar floats over the reviews, so it's the only place with real (costly) glass */
-  main { min-width: 0; container-type: inline-size; }
-  main::before { content: ""; display: block; position: sticky; top: 0; z-index: 4; height: 70px; margin: -16px -16px -54px -8px; pointer-events: none; background: linear-gradient(90deg, color-mix(in oklab, var(--tone) calc(var(--glow) * .38), var(--page)), var(--page) 370px); -webkit-mask: linear-gradient(#000 30%, transparent); mask: linear-gradient(#000 30%, transparent); }   /* reviews fade out as they pass under the bar */
-  @supports (animation-timeline: scroll()) { main::before { animation: show linear both; animation-timeline: scroll(); animation-range: 0 70px; } @keyframes show { from { opacity: 0; } } }
-  #bar { position: sticky; top: 16px; z-index: 5; border-radius: 30px; padding: 7px; display: flex; gap: 7px; background: var(--bar); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); }
-  #views { position: relative; display: flex; flex: none; }
-  #views button { position: relative; height: 44px; padding: 0 16px; border-radius: 999px; white-space: nowrap; color: var(--soft); }
-  #views button:hover { color: var(--ink); }
-  #views [aria-pressed="true"] { color: var(--ink); font-weight: 620; }
-  #views button span { margin-left: 6px; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+  /* filters */
+  #filters { margin-top: 18px; }
+  #filters > summary { display: none; }
+  #filters h2 { font-size: 12px; font-weight: 500; color: var(--quiet); display: flex; justify-content: space-between; padding: 0 8px 3px; }
+  #filters h2 button { color: var(--ink); }
+  #filters h2 button:hover, .more:hover { text-decoration: underline; }
+  #filters section + section { margin-top: 14px; }
+  .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px; gap: 10px; align-items: center; width: 100%; height: 25px; padding: 0 8px; border-radius: 6px; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .pick:hover { background: var(--fill); }
+  .pick[aria-pressed="true"] { background: var(--press); font-weight: 600; }
+  .pick span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick span:last-child { color: var(--quiet); text-align: right; }
+  .pick em { font-style: normal; white-space: nowrap; } .pick em i { font-style: normal; color: var(--star); font-size: 12px; margin-left: 2px; }
+  .rail { height: 6px; border-radius: 3px; background: var(--fill); } .pick:hover .rail, .pick[aria-pressed="true"] .rail { background: var(--line); }
+  .rail i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--ink); }
+  .when { display: flex; gap: 2px; padding: 0 2px; } .when button { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 13.5px; color: var(--soft); } .when button:hover { background: var(--fill); } .when [aria-pressed="true"] { background: var(--press); color: var(--ink); font-weight: 600; }
+  .more { font-size: 13px; color: var(--quiet); padding: 4px 8px; }
+  .links { display: flex; gap: 16px; padding: 10px 8px 0; }
+  .links a { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); text-decoration: none; font-size: 12.5px; }
+  .links a:hover { color: var(--ink); }
+  .links svg { width: 13px; height: 13px; flex: none; }
+
+  /* two pieces of glass float over the reviews */
+  main { min-width: 0; padding-top: 12px; }
+  main::before { content: ""; display: block; position: sticky; top: 0; z-index: 4; height: 66px; margin: -12px 0 -54px; pointer-events: none; background: linear-gradient(var(--page) 25%, transparent); }
+  #bar { position: sticky; top: 12px; z-index: 5; display: flex; gap: 10px; justify-content: space-between; margin-left: -4px; pointer-events: none; }
+  .glass { pointer-events: auto; border-radius: 20px; background: var(--pane); box-shadow: var(--shine); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  .tabs { position: relative; display: flex; flex: none; padding: 3px; }
+  .tabs button { position: relative; height: 34px; padding: 0 12px; border-radius: 17px; white-space: nowrap; color: var(--soft); }
+  .tabs button:hover { color: var(--ink); }
+  .tabs [aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+  #views button span { margin-left: 5px; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
   #views button .due { color: var(--turned); font-weight: 700; }
-  #views .lens { position: absolute; left: 0; top: 0; height: 44px; border-radius: 999px; background: var(--lift); box-shadow: none; }
-  #bar input, #bar select, #sheet select { min-width: 0; height: 44px; border: 0; border-radius: 999px; background-color: var(--well); padding: 0 18px; }
-  #bar input { flex: 1 1 150px; }
-  #bar input::placeholder { color: var(--quiet); opacity: 1; }
-  #bar input:focus, #bar select:focus { background-color: var(--press); outline-offset: -2px; }
-  #bar select, #sheet select { appearance: none; padding-right: 36px; text-overflow: ellipsis; background: var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 15px center; }
-  #stars { width: 128px; } #land { width: 170px; }
-  #bar select:disabled { opacity: .45; }
-  option { color: CanvasText; background: Canvas; }
+  .tabs .lens { position: absolute; left: 0; top: 3px; height: 34px; border-radius: 17px; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+  #find { flex: 0 1 270px; min-width: 0; height: 40px; border: 0; padding: 0 17px; }
+  #find::placeholder { color: var(--quiet); opacity: 1; }
 
-  /* the wall: whole reviews with the answer under each */
-  #feed > section > h2 { font-size: 21px; font-weight: 680; padding: 26px 8px 12px; }
-  #feed h2 span { color: var(--quiet); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
-  .wall { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
-  .wall > div { display: grid; gap: 14px; min-width: 0; }
-  .card { border-radius: 26px; background: var(--fill); box-shadow: var(--edge); padding: 19px 22px 20px; scroll-margin: 96px 0 30px; min-width: 0; }
-  .card.on { box-shadow: inset 0 0 0 1.5px var(--soft); outline: 0; }
-  .card header { display: flex; gap: 12px; align-items: center; }
-  .card header > div { min-width: 0; }
-  .card header b { display: block; font-size: 16px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
-  .from { display: flex; gap: 6px; align-items: center; color: var(--quiet); font-size: 13.5px; line-height: 1.4; }
-  .card header .right { margin-left: auto; text-align: right; flex: none; }
-  .card time { display: block; color: var(--quiet); font-size: 13.5px; line-height: 1.4; }
-  .card h3 { font-size: 20px; line-height: 1.28; font-weight: 680; margin-top: 15px; overflow-wrap: anywhere; text-wrap: balance; }
-  .said { margin-top: 14px; font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
-  h3 + .said { margin-top: 6px; }
-  .said.short { font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.012em; }
-  .facts { margin-top: 11px; color: var(--quiet); font-size: 13.5px; }
-  details { margin-top: 11px; color: var(--soft); font-size: 14.5px; }
-  summary { cursor: pointer; color: var(--quiet); font-size: 13.5px; width: fit-content; }
+  /* one card for each app, in the colour of its icon. Press it to share it */
+  #deck { display: flex; gap: 8px; margin-top: 14px; }
+  .deal-in { flex: 1 1 0; min-width: 0; height: 78px; border-radius: 13px; padding: 0 16px; display: flex; align-items: center; gap: 14px; color: #000; background: rgb(var(--c)); position: relative; text-align: left; }
+  .deal-in.dark { color: #fff; }
+  .deal-in > b { font-size: 50px; line-height: 1; font-weight: 780; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+  .deal-in > span { min-width: 0; line-height: 1.3; font-size: 13.5px; font-weight: 500; }
+  .deal-in strong { display: block; font-size: 16px; font-weight: 720; letter-spacing: -.012em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 18px; }
+  .deal-in > svg { width: 16px; height: 16px; position: absolute; right: 14px; top: 13px; opacity: .6; }
+  .deal-in:hover > svg { opacity: 1; }
+  .deal-in.solo { gap: 18px; } .deal-in.solo > span + span { margin-left: 26px; } .deal-in.solo > em { margin-left: auto; font-style: normal; font-weight: 680; display: flex; align-items: center; gap: 8px; } .solo em svg { width: 16px; height: 16px; }
+  .solo > .app { width: 50px; height: 50px; border-radius: 12px; }
+  @media (prefers-reduced-motion: no-preference) { .deal-in { transition: transform .16s ease-out; } .deal-in:hover { transform: translateY(-2px); } }
+
+  /* the reviews: plain columns, like a newspaper */
+  #feed { padding-top: 6px; }
+  .wall { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 44px; align-items: start; }
+  .card { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 15px 0 16px; border-bottom: 1px solid var(--line); scroll-margin: 70px 0 20px; }
+  .card.lone { grid-template-columns: minmax(0, 1fr); }
+  .card.on { outline: 0; box-shadow: -12px 0 0 var(--page), -14px 0 0 var(--ink); }
+  .card .app { margin-top: 2px; }
+  .card header { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; line-height: 1.3; }
+  .card header b { font-weight: 650; overflow-wrap: anywhere; }
+  .card time { color: var(--quiet); font-size: 13px; white-space: nowrap; }
+  .from { display: flex; gap: 6px; align-items: center; color: var(--quiet); font-size: 13px; line-height: 1.4; }
+  .from .stars { margin-right: 3px; }
+  .mark svg { width: 12px; height: 12px; }
+  .card h3 { font-size: 15.5px; line-height: 1.32; font-weight: 700; letter-spacing: -.008em; margin-top: 8px; overflow-wrap: anywhere; }
+  .said { margin-top: 7px; font-size: 15px; line-height: 1.47; white-space: pre-wrap; overflow-wrap: anywhere; }
+  h3 + .said { margin-top: 2px; }
+  .facts { margin-top: 5px; color: var(--quiet); font-size: 13px; }
+  details { margin-top: 5px; color: var(--soft); font-size: 14px; }
+  summary { cursor: pointer; color: var(--quiet); font-size: 13px; width: fit-content; }
   summary:hover { color: var(--ink); }
-  details p { white-space: pre-wrap; margin-top: 8px; overflow-wrap: anywhere; }
-  .note { margin-top: 14px; padding: 10px 15px; border-radius: 15px; background: var(--well); color: var(--soft); font-size: 14.5px; }
+  details p { white-space: pre-wrap; margin-top: 5px; overflow-wrap: anywhere; }
+  .note { margin-top: 8px; color: var(--soft); font-size: 14px; }
   .note a { font-weight: 620; color: var(--ink); text-underline-offset: 3px; }
-  .answer { margin: 16px 0 0 auto; width: fit-content; max-width: 88%; }
-  .answer blockquote { margin: 0 0 0 auto; width: fit-content; background: var(--answer); border-radius: 20px 20px 6px 20px; padding: 10px 16px; font-size: 15.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .answer p { margin: 6px 6px 0; font-size: 14px; color: var(--soft); white-space: pre-wrap; }
-  .answer footer { margin: 5px 6px 0; text-align: right; font-size: 13px; color: var(--quiet); }
-  .turn { display: flex; gap: 6px; align-items: center; margin-top: 17px; }
+  .answer { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; margin-top: 9px; font-size: 14.5px; line-height: 1.42; color: var(--soft); }
+  .answer > svg { width: 14px; height: 14px; margin-top: 3px; color: var(--quiet); }
+  .answer p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .answer p + p { margin-top: 5px; color: var(--quiet); }
+  .answer span { color: var(--quiet); font-size: 13px; margin-left: 5px; white-space: normal; }
+  .turn { display: flex; gap: 4px; align-items: center; margin-top: 11px; }
   .turn .facts { margin: 0; }
-  .main { background: var(--ink); color: var(--turned); border-radius: 999px; padding: 9px 20px; font-weight: 650; }
-  .main:hover { opacity: .86; }
+  .main { background: var(--ink); color: var(--turned); border-radius: 8px; padding: 6px 13px; font-weight: 620; }
+  .main:hover { opacity: .85; }
   .main:disabled { opacity: .35; cursor: default; }
-  .plain { color: var(--soft); border-radius: 999px; padding: 9px 14px; }
-  .plain:hover { background: var(--well); color: var(--ink); }
-  form { margin-top: 18px; }
-  form label { font-weight: 620; display: block; margin-bottom: 9px; }
-  .starters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .starters button { background: var(--well); border-radius: 999px; padding: 5px 13px; font-size: 14px; color: var(--soft); }
-  .starters button:hover { background: var(--press); color: var(--ink); }
-  textarea { width: 100%; min-height: 120px; resize: vertical; border: 0; background: var(--well); border-radius: 18px; padding: 13px 16px; font-size: 16px; line-height: 1.5; display: block; }
-  .send { display: flex; align-items: center; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
-  .count { margin-right: auto; color: var(--quiet); font-size: 13.5px; font-variant-numeric: tabular-nums; }
-  .count.over { color: var(--ink); font-weight: 700; }
-  .wrong { font-weight: 600; margin-top: 11px; }
-  .empty { max-width: 46ch; padding: 90px 10px; margin: 0 auto; text-align: center; color: var(--soft); }
-  .empty h2 { font-size: 24px; margin-bottom: 6px; color: var(--ink); }
+  .plain { color: var(--soft); border-radius: 8px; padding: 6px 11px; }
+  .plain:hover { background: var(--fill); color: var(--ink); }
+  form { margin-top: 12px; }
+  form label { font-weight: 620; display: block; margin-bottom: 6px; }
+  .starters { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 8px; }
+  .starters button { font-size: 13.5px; color: var(--quiet); text-decoration: underline; text-decoration-color: var(--press); text-underline-offset: 4px; }
+  .starters button:hover { color: var(--ink); }
+  textarea { width: 100%; min-height: 104px; resize: vertical; border: 0; background: var(--fill); border-radius: 9px; padding: 10px 12px; font-size: 15px; line-height: 1.47; display: block; }
+  .send { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .count { margin-right: auto; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .count.over { color: var(--bad); font-weight: 700; }
+  .wrong { font-weight: 600; margin-top: 8px; }
+  .empty { max-width: 44ch; padding: 70px 0; color: var(--soft); }
+  .empty h2 { font-size: 22px; letter-spacing: -.02em; margin-bottom: 4px; color: var(--ink); }
 
   /* stars without words */
-  .sums { display: grid; gap: 14px; margin-top: 16px; align-items: start; }
-  .sums .card h2 { font-size: 21px; font-weight: 680; }
-  .sums p { color: var(--soft); margin: 2px 0 14px; }
-  .bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px 14px; align-items: center; font-variant-numeric: tabular-nums; }
-  .bars > span:nth-child(3n) { text-align: right; color: var(--soft); }
-  .tube { height: 16px; border-radius: 9px; background: var(--well); overflow: hidden; }
-  .tube i { display: block; height: 100%; min-width: 16px; border-radius: 9px; background: linear-gradient(180deg, color-mix(in oklab, var(--tone), white 38%), var(--tone) 45%, color-mix(in oklab, var(--tone), black 14%)); }
-  .lands { columns: 210px; column-gap: 30px; font-variant-numeric: tabular-nums; }
-  .lands div { display: flex; gap: 10px; padding: 6px 0; break-inside: avoid; border-bottom: 1px solid var(--line); }
-  .sums details { margin-top: 12px; } .sums details .lands { margin-top: 8px; color: var(--ink); font-size: 15px; }
-  .lands div span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lands div span:last-child { min-width: 2.4em; text-align: right; color: var(--quiet); }
-  .taps { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 10px; }
-  .tap { border-radius: 18px; background: var(--fill); box-shadow: var(--edge); padding: 11px 16px 12px; font-size: 13.5px; color: var(--quiet); }
-  .tap div { display: flex; justify-content: space-between; align-items: baseline; }
-  @container (min-width: 860px) { .sums.two { grid-template-columns: minmax(300px, 2fr) 3fr; } }
+  .group { padding-top: 14px; }
+  .group + .group { padding-top: 30px; }
+  .group h2 { font-size: 17px; letter-spacing: -.015em; }
+  .group > p { color: var(--quiet); margin-bottom: 8px; }
+  .lands, .taps { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); column-gap: 44px; font-variant-numeric: tabular-nums; }
+  .taps { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+  .lands div, .tap { display: flex; gap: 10px; align-items: center; height: 34px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .lands div span:first-child, .tap > span:nth-last-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .lands div span:last-child { min-width: 2.2em; text-align: right; color: var(--quiet); }
+  .tap .app { width: 20px; height: 20px; border-radius: 5px; }
+  .tap time, .tap > span:nth-last-child(2) { color: var(--quiet); font-size: 13px; }
 
-  /* the picture to share */
-  #sheet { border: 0; border-radius: 32px; padding: 18px; width: min(780px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); color: var(--ink); background: color-mix(in oklab, var(--page), var(--ink) 9%); box-shadow: var(--drop), var(--edge); }
-  #sheet::backdrop { background: rgba(0,0,0,.6); }
-  #sheet canvas { display: block; width: auto; max-width: 100%; max-height: calc(100dvh - 140px); margin: 0 auto; border-radius: 18px; }
-  #sheet div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
-  #sheet select { width: 210px; margin-right: auto; }
+  /* the card to share: one app, its rating */
+  #sheet { border: 0; border-radius: 18px; padding: 16px; width: min(820px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--ink); background: var(--fill); }
+  #sheet::backdrop { background: rgba(0,0,0,.72); }
+  #sheet canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+  #sheet > div { display: flex; gap: 6px; align-items: center; }
+  #which { margin-bottom: 14px; overflow-x: auto; }
+  #which button { padding: 3px; border-radius: 12px; flex: none; }
+  #which .app { width: 40px; height: 40px; border-radius: 9px; opacity: .45; }
+  #which button:hover .app { opacity: .8; }
+  #which [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); } #which [aria-pressed="true"] .app { opacity: 1; }
+  #shut { margin-left: auto; }
+  .deal { margin-top: 14px; } #grounds { display: flex; gap: 8px; margin-right: auto; }
+  #grounds button { width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
+  #grounds [aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  @container (max-width: 900px) { #bar { flex-wrap: wrap; } #views { flex: 1 0 100%; } #views button { flex: 1 1 auto; text-align: center; } }
-  @media (max-width: 1100px) {
-    body { grid-template-columns: minmax(0, 1fr); }
-    #board { position: relative; top: 0; max-height: none; }
-    .score { grid-template-columns: minmax(0, 1fr) 20% 20% 18%; }
+  @media (max-width: 1080px) {
+    body { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 0 20px; }
+    #board { position: static; height: auto; }
+    #side { overflow: visible; margin: 0; padding: 0; }
+    .score { grid-template-columns: minmax(0, 1fr) 20% 20% 16%; }
+    #filters { margin-top: 10px; }
+    #filters > summary { display: list-item; padding: 6px 8px; font-size: 14px; }
+    #filters > div { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 6px; } #filters section + section { margin: 0; }
+    .links { order: 9; }
   }
-  @media (max-width: 560px) {
-    body { padding: 10px; gap: 12px; }
-    main::before { margin: -10px -10px -60px; }
-    #board { border-radius: 28px; }
-    .brand h1 { font-size: 18px; }
-    #share { padding: 0; } #share span, .links span { display: none; }
-    .links { justify-content: center; gap: 14px; }
-    #scores { padding: 0 8px; }
-    .score { grid-template-columns: minmax(0, 1fr) 64px 76px 64px; }
-    .score .app { width: 32px; height: 32px; }
-    .app-name { gap: 9px; padding-left: 6px; font-size: 14.5px; }
-    #bar { top: 8px; }
-    #bar input, #bar select, textarea { font-size: 16px; }
-    #bar input { flex-basis: 100%; } #bar select { flex: 1; }
-    #views button { padding: 0 6px; font-size: 13.5px; } #views button span { margin-left: 4px; }
-    .score.heads > button { font-size: 12px; } .score:not(.whole) .due { left: 26px; }
-    .card { padding: 17px 18px 18px; border-radius: 24px; }
+  @media (max-width: 620px) {
+    body { padding: 0 14px; }
+    .score { grid-template-columns: minmax(0, 1fr) 60px 74px 50px; margin: 0 -6px; }
+    .app-name { gap: 8px; padding-left: 6px; }
+    #bar { position: static; flex-wrap: wrap; margin: 0 -4px; gap: 8px; } main::before { display: none; }
+    .tabs { flex: 1 0 100%; } .tabs button { flex: 1 1 auto; padding: 0 6px; text-align: center; font-size: 13.5px; }
+    #deck { overflow-x: auto; margin: 12px -14px 0; padding: 2px 14px 4px; scrollbar-width: none; } .deal-in { flex: 1 0 210px; } .deal-in.solo > span + span, .deal-in.solo > em { display: none; } .deal-in.solo::after { content: "Share"; margin-left: auto; font-weight: 680; }
+    #find { flex: 1 0 100%; font-size: 16px; } textarea { font-size: 16px; }
+    .deal { flex-wrap: wrap; }
   }
-  @media (prefers-reduced-motion: no-preference) { #views .lens { transition: transform .42s cubic-bezier(.3, 1.35, .45, 1), width .3s ease-out; } }
-  @media (prefers-reduced-transparency: reduce) { #bar { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none !important; } }
+  @media (prefers-reduced-motion: no-preference) { .tabs .lens { transition: transform .32s cubic-bezier(.3, 1.2, .45, 1), width .25s ease-out; } }
+  @media (prefers-reduced-transparency: reduce) { .glass { background: var(--fill); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 </style>
-<body class="r5">
-<div id="lamp"></div>
-<aside id="board" class="glass" aria-label="Ratings by app and store">
+<body>
+<aside id="board" aria-label="Ratings by app and store">
   <div class="brand"><img src="/logo.svg" alt=""><h1>Review desk</h1>
-    <button class="round" id="share" title="Make a picture of your ratings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v6.500A2.500 2.500 0 0 0 7.500 21h9a2.500 2.500 0 0 0 2.500-2.500V12"/></svg><span>Share</span></button>
-    <button class="round" id="sync" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.500M4 13a8 8 0 0 0 14.500 3.500L21 14m0 5.500V14h-5.500"/></svg></button>
-    <button class="round" id="theme" aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
-  <div id="scores"></div>
+    <button class="tool" id="sync" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4.5V10h5.500M4 13a8 8 0 0 0 14.500 3.500L21 14m0 5.500V14h-5.500"/></svg></button>
+    <button class="tool" id="theme" aria-label="Switch between light and dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
+  <div id="side"><div id="scores"></div><details id="filters"><summary>Filter by stars or country</summary><div></div></details></div>
   <div class="links">
-    <a href="https://github.com/apoorvdarshan/review-desk" target="_blank" rel="noreferrer" title="Source code on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Source</span></a>
-    <a href="https://x.com/apoorvdarshan" target="_blank" rel="noreferrer" title="@apoorvdarshan on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg><span>@apoorvdarshan</span></a>
-    <a href="https://www.instagram.com/apoorvxi/" target="_blank" rel="noreferrer" title="@apoorvxi on Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span>@apoorvxi</span></a>
+    <a href="https://github.com/apoorvdarshan/review-desk" target="_blank" rel="noreferrer" title="Source code on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source</a>
+    <a href="https://x.com/apoorvdarshan" target="_blank" rel="noreferrer" title="@apoorvdarshan on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>@apoorvdarshan</a>
+    <a href="https://www.instagram.com/apoorvxi/" target="_blank" rel="noreferrer" title="@apoorvxi on Instagram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>@apoorvxi</a>
   </div>
 </aside>
 <main>
-  <div id="bar" class="glass">
-    <div id="views" role="group" aria-label="Which reviews"><i class="lens glass" aria-hidden="true"></i><button data-view="all" aria-pressed="true">Written<span></span></button><button data-view="stars" aria-pressed="false">Stars only<span></span></button><button data-view="due" aria-pressed="false">To reply<span></span></button><button data-view="issues" aria-pressed="false">Issues<span></span></button></div>
-    <input id="find" type="search" placeholder="Search words, people, countries" aria-label="Search reviews">
-    <select id="stars" aria-label="Stars"></select><select id="land" aria-label="Country"></select>
+  <div id="bar">
+    <div id="views" class="glass tabs" role="group" aria-label="Which reviews"><i class="lens" aria-hidden="true"></i><button data-view="all" aria-pressed="true">Written<span></span></button><button data-view="stars" aria-pressed="false">Stars only<span></span></button><button data-view="due" aria-pressed="false">To reply<span></span></button><button data-view="issues" aria-pressed="false">Issues<span></span></button></div>
+    <div id="order" class="glass tabs" role="group" aria-label="Sort"><i class="lens" aria-hidden="true"></i><button data-order="new" aria-pressed="true">Newest</button><button data-order="old" aria-pressed="false">Oldest</button><button data-order="low" aria-pressed="false">Worst</button><button data-order="high" aria-pressed="false">Best</button><button data-order="long" aria-pressed="false">Longest</button></div>
+    <input id="find" class="glass" type="search" placeholder="Search reviews" aria-label="Search words, people and countries">
   </div>
+  <div id="deck" role="group" aria-label="Share a rating"></div>
   <div id="feed"></div>
   <div id="end"></div>
 </main>
-<dialog id="sheet" aria-label="Share your ratings">
-  <canvas width="0" height="0" role="img" aria-label="Your ratings on the App Store, on Google Play and in total"></canvas>
-  <div><select id="which" aria-label="Which app"></select><button class="plain" id="shut">Close</button><button class="plain" id="save">Save image</button><button class="main" id="copy">Copy image</button></div>
+<dialog id="sheet" aria-label="Share a rating">
+  <div><div id="which" role="group" aria-label="Which app" style="display:flex"></div><button class="plain" id="shut">Close</button></div>
+  <canvas width="0" height="0" role="img"></canvas>
+  <div class="deal"><div id="grounds" role="group" aria-label="Background"></div><button class="plain" id="save">Save image</button><button class="main" id="copy">Copy image</button></div>
 </dialog>
-<svg id="glass" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const GIVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v6.500A2.500 2.500 0 0 0 7.500 21h9a2.500 2.500 0 0 0 2.500-2.500V12"/></svg>';
+const BACK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v4.500A3.500 3.500 0 0 0 6.500 10H13M10 6.500 13.500 10 10 13.500"/></svg>';
 const STORE = { ios: "App Store", android: "Google Play" };
 const MARK = { ios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M13.5 4 6 18M10.5 4l7.5 14M3 14.5h11M18 14.5h3"/></svg>',
   android: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 4.5v15l13-7.5z"/></svg>' };
 const ISO = "ABWAWAFGAFAGOAOAIAAIALAAXALBALANDADAREAEARGARARMAMASMASATAAQATFTFATGAGAUSAUAUTATAZEAZBDIBIBELBEBENBJBESBQBFABFBGDBDBGRBGBHRBHBHSBSBIHBABLMBLBLRBYBLZBZBMUBMBOLBOBRABRBRBBBBRNBNBTNBTBVTBVBWABWCAFCFCANCACCKCCCHECHCHLCLCHNCNCIVCICMRCMCODCDCOGCGCOKCKCOLCOCOMKMCPVCVCRICRCUBCUCUWCWCXRCXCYMKYCYPCYCZECZDEUDEDJIDJDMADMDNKDKDOMDODZADZECUECEGYEGERIERESHEHESPESESTEEETHETFINFIFJIFJFLKFKFRAFRFROFOFSMFMGABGAGBRGBGEOGEGGYGGGHAGHGIBGIGINGNGLPGPGMBGMGNBGWGNQGQGRCGRGRDGDGRLGLGTMGTGUFGFGUMGUGUYGYHKGHKHMDHMHNDHNHRVHRHTIHTHUNHUIDNIDIMNIMINDINIOTIOIRLIEIRNIRIRQIQISLISISRILITAITJAMJMJEYJEJORJOJPNJPKAZKZKENKEKGZKGKHMKHKIRKIKNAKNKORKRKWTKWLAOLALBNLBLBRLRLBYLYLCALCLIELILKALKLSOLSLTULTLUXLULVALVMACMOMAFMFMARMAMCOMCMDAMDMDGMGMDVMVMEXMXMHLMHMKDMKMLIMLMLTMTMMRMMMNEMEMNGMNMNPMPMOZMZMRTMRMSRMSMTQMQMUSMUMWIMWMYSMYMYTYTNAMNANCLNCNERNENFKNFNGANGNICNINIUNUNLDNLNORNONPLNPNRUNRNZLNZOMNOMPAKPKPANPAPCNPNPERPEPHLPHPLWPWPNGPGPOLPLPRIPRPRKKPPRTPTPRYPYPSEPSPYFPFQATQAREUREROURORUSRURWARWSAUSASDNSDSENSNSGPSGSGSGSSHNSHSJMSJSLBSBSLESLSLVSVSMRSMSOMSOSPMPMSRBRSSSDSSSTPSTSURSRSVKSKSVNSISWESESWZSZSXMSXSYCSCSYRSYTCATCTCDTDTGOTGTHATHTJKTJTKLTKTKMTMTLSTLTONTOTTOTTTUNTNTURTRTUVTVTWNTWTZATZUGAUGUKRUAUMIUMURYUYUSAUSUZBUZVATVAVCTVCVENVEVGBVGVIRVIVNMVNVUTVUWLFWFWSMWSYEMYEZAFZAZMBZMZWEZWXKSXK";
 const alpha2 = Object.fromEntries((ISO.match(/.{5}/g) || []).map((x) => [x.slice(0, 3), x.slice(3)]));
 let D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [] }, tag = "", started = false;
-let view = "all", app = "", shop = "", land = "", stars = 0, find = "";
+let view = "all", app = "", shop = "", land = "", stars = 0, find = "", order = "new", since = 0;
 let open = "", writing = "", drafts = {}, asking = false, problem = "";    // the review in focus, and the one being answered
-let rows = [], drawn = 0, sums = {}, month = "", walls = [];               // what fits the filters; only what has been scrolled to is drawn
+let rows = [], drawn = 0, walls = [], everywhere = false;                    // what fits the filters; only what has been scrolled to is drawn
 
 const appOf = (r) => D.apps.find((a) => a.key === r.app) || { name: r.app, key: r.app };
-const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="" width="36" height="36" decoding="async">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
-const tone = (n) => "r" + Math.min(5, Math.max(1, Math.round(n)));
+const icon = (a) => a.icon ? `<img class="app" src="${esc(a.icon)}" alt="" width="30" height="30" decoding="async">` : `<span class="app" aria-hidden="true">${esc(a.name[0])}</span>`;
+
 const starRow = (n) => `<span class="stars r${n}" role="img" aria-label="${n} of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
 const needs = (r) => r.status === "waiting" || r.status === "changed";
 const plural = (n, one, many) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
@@ -292,24 +298,25 @@ function total(key, store) {
   t.avg = t.count ? t.sum / t.count : 0;
   return t;
 }
-const rate = (t) => `<span class="avg ${tone(t.avg)}">${t.avg.toFixed(1)} ★</span> from ${plural(t.count, "rating", "ratings")}`;
+const rate = (t) => `${t.avg.toFixed(1)} from ${plural(t.count, "rating", "ratings")}`;
 const onStore = (s) => s === "ios" ? "the App Store" : "Google Play";
 
-const inShop = (r) => (!app || r.app === app) && (!shop || r.store === shop);
+const ORDER = { new: () => 0, old: (a, b) => a.date < b.date ? -1 : 1, low: (a, b) => a.stars - b.stars, high: (a, b) => b.stars - a.stars, long: (a, b) => (b.body || "").length - (a.body || "").length };      // reviews arrive newest first, and equal ones stay so
+const recent = (r) => !since || Date.now() - new Date(r.date) < since * 864e5;
+const inShop = (r) => (!app || r.app === app) && (!shop || r.store === shop) && recent(r);
 const inScope = (r) => inShop(r) && (!land || (r.country || "?") === land);
-const mode = () => view === "all" && !D.reviews.some(inShop) && total(app, shop).count ? "stars" : view;     // nothing written: show the stars instead
+const mode = () => view === "all" && !D.reviews.some((r) => (!app || r.app === app) && (!shop || r.store === shop)) && total(app, shop).count ? "stars" : view;     // nothing written: show the stars instead
 const match = (r) => inScope(r) && (!stars || r.stars === stars) && (view === "all" || (view === "due" ? needs(r) : !!r.issue))
   && (!find || [r.title, r.body, r.author, r.reply?.text, r.translation?.title, r.translation?.body, country(r.country)?.name, appOf(r).name].join(" ").toLowerCase().includes(find));
-const matchLone = (r) => (!app || r.app === app) && shop !== "ios" && (!stars || r.stars === stars)
+const matchLone = (r) => (!app || r.app === app) && recent(r) && shop !== "ios" && (!stars || r.stars === stars)
   && (!find || [appOf(r).name, tongue(r.language), r.version].join(" ").toLowerCase().includes(find));
 
 function render(stay) {
   $("bar").hidden = $("board").hidden = !!D.setup;
   if (D.setup) { $("feed").innerHTML = `<div class="empty"><h2>Set up your apps</h2><p>${esc(D.setup)}</p><p>The README has a prompt that lets a coding agent do this for you.</p></div>`; return; }
-  drawBoard(); drawBar(); drawFeed(stay === true);
+  drawBoard(); drawBar(); drawFilters(); drawDeck(); drawFeed(stay === true);
   const due = D.reviews.filter(needs).length;
   document.title = due ? `(${due}) Review desk` : "Review desk";
-  document.body.className = tone(total(app, shop).avg || 5);
   $("sync").classList.toggle("busy", !!D.syncing);
   $("sync").title = D.synced ? "Refresh. Last done " + new Date(D.synced).toLocaleString() : "Refresh";
 }
@@ -318,47 +325,51 @@ function drawBoard() {
   const cell = (a, s) => {
     const t = total(a.key, s), where = s ? onStore(s) : "both stores", on = app === a.key && shop === s;
     if (s && !a.stores.includes(s)) return `<button disabled title="Not on ${where}"></button>`;
-    return `<button class="${s ? "" : "sum"} ${on && s ? "on" : ""}" data-app="${esc(a.key)}" data-shop="${s}" aria-pressed="${on}" aria-label="${esc(a.name)} on ${where}: ${t.count ? `${t.avg.toFixed(1)} stars from ${t.count}` : "no ratings yet"}">${t.count ? `<span class="avg ${tone(t.avg)}">${t.avg.toFixed(1)}</span><small>${t.count.toLocaleString()}</small>` : "<small>None</small>"}</button>`;
+    return `<button class="num ${s ? "" : "sum"} ${on && s ? "on" : ""}" data-app="${esc(a.key)}" data-shop="${s}" aria-pressed="${on}" aria-label="${esc(a.name)} on ${where}: ${t.count ? `${t.avg.toFixed(1)} stars from ${t.count}` : "no ratings yet"}">${t.count ? `<b>${t.avg.toFixed(1)}</b><small>${t.count.toLocaleString()}</small>` : "<small>None</small>"}</button>`;
   };
   const line = (a, glyph) => {
     const n = D.reviews.filter((r) => (!a.key || r.app === a.key) && needs(r)).length;
-    return `<div class="score ${a.key ? "" : "whole"} ${app === a.key && !shop ? "on" : ""}"><button class="app-name" data-app="${esc(a.key)}" data-shop="" tabindex="-1">${glyph}<span>${esc(a.name)}${n ? `<span class="due" title="Need a reply">${n}</span>` : ""}</span></button>${cell(a, "ios")}${cell(a, "android")}${cell(a, "")}</div>`;
+    return `<div class="score ${app === a.key && !shop ? "on" : ""}"><button class="app-name" data-app="${esc(a.key)}" data-shop="" tabindex="-1">${glyph}<span>${esc(a.name)}${n ? `<span class="due" title="Need a reply">${n}</span>` : ""}</span></button>${cell(a, "ios")}${cell(a, "android")}${cell(a, "")}</div>`;
   };
-  const keep = $("scores").scrollTop;
   $("scores").innerHTML = `<div class="score heads"><span></span><button data-app="" data-shop="ios" tabindex="-1">App Store</button><button data-app="" data-shop="android" tabindex="-1">Google Play</button><button class="sum" data-app="" data-shop="" tabindex="-1">Total</button></div>`
-    + line({ key: "", name: "All apps", stores: ["ios", "android"] }, "") + D.apps.map((a) => line(a, icon(a))).join("");
-  $("scores").scrollTop = keep;
+    + line({ key: "", name: "All apps", stores: ["ios", "android"] }, `<span class="folder" aria-hidden="true">${D.apps.slice(0, 4).map(icon).join("")}</span>`) + D.apps.map((a) => line(a, icon(a))).join("");
 }
 
 function drawBar() {
-  const now = mode(), scope = D.reviews.filter(inScope), lone = now === "stars", due = scope.filter(needs).length;
-  const silent = total(app, shop).count - D.reviews.filter((r) => inShop(r) && r.status !== "removed").length;
+  const now = mode(), scope = D.reviews.filter(inScope), due = scope.filter(needs).length;
+  const silent = since ? D.quiet.filter((r) => (!app || r.app === app) && shop !== "ios" && recent(r)).length : total(app, shop).count - D.reviews.filter((r) => inShop(r) && r.status !== "removed").length;
   const counts = { all: scope.length, stars: Math.max(0, silent), due, issues: scope.filter((r) => r.issue).length };
   for (const b of $("views").querySelectorAll("button")) {
     const k = b.dataset.view, n = b.querySelector("span");
     b.setAttribute("aria-pressed", now === k); n.textContent = counts[k].toLocaleString(); n.className = k === "due" ? "due" : ""; n.hidden = !counts[k];
   }
+  if (now === "stars" && order === "long") order = "new";
+  $("order").querySelector('[data-order="long"]').hidden = now === "stars";      // nothing written, so no length
+  for (const b of $("order").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.order === order);
   slide();
-  const among = lone ? D.quiet.filter((r) => !app || r.app === app) : scope, lands = {};
-  $("stars").innerHTML = `<option value="0">Any stars</option>` + [5, 4, 3, 2, 1].map((k) => `<option value="${k}" ${stars === k ? "selected" : ""}>${"★".repeat(k)} (${among.filter((r) => r.stars === k).length})</option>`).join("");
-  D.reviews.filter(inShop).forEach((r) => lands[r.country || "?"] = (lands[r.country || "?"] || 0) + 1);
-  $("land").disabled = lone;
-  $("land").innerHTML = `<option value="">All countries</option>` + Object.entries(lands).sort(([a, x], [b, y]) => (a === "?") - (b === "?") || y - x)
-    .map(([c, k]) => `<option value="${esc(c)}" ${land === c ? "selected" : ""}>${c === "?" ? "Not shared by Google" : esc(country(c).flag + " " + country(c).name)} (${k})</option>`).join("");
 }
-function slide() {                                      // the lens under the chosen tab
-  const b = $("views").querySelector('[aria-pressed="true"]'), l = $("views").querySelector(".lens");
-  l.style.width = b.offsetWidth + "px"; l.style.transform = `translateX(${b.offsetLeft}px)`;
+/* how many of each star, and the countries: press one to see just those */
+function drawFilters() {
+  const lone = mode() === "stars", shown = lone ? D.quiet.filter((r) => (!app || r.app === app) && shop !== "ios" && recent(r)) : D.reviews.filter(inScope), lands = {};
+  const split = [5, 4, 3, 2, 1].map((n) => [n, shown.filter((r) => r.stars === n).length]), top = Math.max(1, ...split.map((x) => x[1]));
+  D.reviews.filter(inShop).forEach((r) => { if (r.country) lands[r.country] = (lands[r.country] || 0) + 1; });
+  const all = Object.entries(lands).sort(([, x], [, y]) => y - x), few = everywhere || all.length < 8 || all.findIndex(([c]) => c === land) > 5 ? all : all.slice(0, 6);
+  const head = (name, on, clear) => `<h2>${name}${on ? `<button data-${clear}>Clear</button>` : ""}</h2>`;
+  $("filters").lastElementChild.innerHTML = `<section>${head("When")}<div class="when">${[[0, "Any time"], [7, "Week"], [30, "Month"], [365, "Year"]].map(([n, name]) => `<button data-since="${n}" aria-pressed="${since === n}">${name}</button>`).join("")}</div></section>`
+    + (shown.length ? `<section>${head("Stars", stars, 'stars="0"')}${split.map(([n, k]) => `<button class="pick" data-stars="${n}" aria-pressed="${stars === n}" aria-label="${n} stars, ${k}"><em>${n}<i>★</i></em><span class="rail">${k ? `<i style="width:${k / top * 100}%"></i>` : ""}</span><span>${k}</span></button>`).join("")}</section>` : "")
+    + (!lone && all.length ? `<section>${head("Countries, App Store only", land, 'land=""')}${few.map(([c, k]) => `<button class="pick" data-land="${esc(c)}" aria-pressed="${land === c}"><span>${country(c).flag}</span><span>${esc(country(c).name)}</span><span>${k}</span></button>`).join("")}${few.length < all.length ? `<button class="more" data-everywhere>${plural(all.length - few.length, "more country", "more countries")}</button>` : ""}</section>` : "");
+}
+function slide() {                                      // the lens under the chosen button
+  for (const id of ["views", "order"]) { const b = $(id).querySelector('[aria-pressed="true"]'), l = $(id).querySelector(".lens"); l.style.width = b.offsetWidth + "px"; l.style.transform = `translateX(${b.offsetLeft}px)`; }
 }
 
-const columns = () => { const w = $("feed").clientWidth; return w > 1560 ? 3 : w > 760 ? 2 : 1; };
+const columns = () => Math.max(1, Math.min(4, Math.floor(($("feed").clientWidth + 44) / 410)));
 function drawFeed(stay) {
-  const y = scrollY, lone = mode() === "stars", enough = Math.max(lone ? 40 : 12, stay ? drawn : 0);
+  const y = scrollY, lone = mode() === "stars", enough = Math.max(lone ? 60 : 24, stay ? drawn : 0);
   const trouble = Object.entries(D.errors).map(([k, why]) => {
     const [a, s] = k.split(":"); return s ? `Couldn't refresh ${D.apps.find((x) => x.key === a)?.name || a} on ${onStore(s)}: ${why}` : why; });
-  rows = lone ? D.quiet.filter(matchLone) : D.reviews.filter(match);
-  sums = {}; month = ""; drawn = 0;
-  rows.forEach((r) => { const m = monthOf(r.date); sums[m] = (sums[m] || 0) + 1; });
+  rows = (lone ? D.quiet.filter(matchLone) : D.reviews.filter(match)).sort(ORDER[order]);
+  drawn = 0; walls = [];
   const caret = document.activeElement?.id === "text" && [$("text").selectionStart, $("text").selectionEnd];
   $("feed").innerHTML = (trouble.length ? `<p class="note">${trouble.map(esc).join("<br>")}</p>` : "") + (lone ? totals() : "") + (rows.length || lone ? "" : nothing());
   more(enough);
@@ -367,27 +378,23 @@ function drawFeed(stay) {
   if (caret && $("text")) { $("text").focus({ preventScroll: true }); $("text").setSelectionRange(...caret); }
 }
 function more(n) {
-  let parts = null;
-  const flush = () => { parts?.forEach((html, i) => html && walls[i].el.insertAdjacentHTML("beforeend", html)); parts = null; };
-  for (const r of rows.slice(drawn, drawn += n)) {
-    const m = monthOf(r.date), lone = !r.id;
-    if (m !== month) {
-      flush(); month = m;
-      $("feed").insertAdjacentHTML("beforeend", `<section><h2>${m} <span>${sums[m]}</span></h2><div class="${lone ? "taps" : "wall"}">${lone ? "" : "<div></div>".repeat(columns())}</div></section>`);
-      const box = $("feed").lastElementChild.lastElementChild;
-      walls = (lone ? [box] : [...box.children]).map((el) => ({ el, tall: 0 }));
-    }
-    parts ||= walls.map(() => "");
-    const at = walls.reduce((best, w, i) => w.tall < walls[best].tall ? i : best, 0);        // the shorter column gets the next one
-    parts[at] += lone ? tap(r) : card(r); walls[at].tall += lone ? 0 : guess(r);
+  const lone = mode() === "stars";
+  if (!walls.length && rows.length) {
+    $("feed").insertAdjacentHTML("beforeend", lone ? `<section class="group"><h2>Google Play, one by one</h2><p>${plural(rows.length, "person", "people")} tapped stars without writing anything</p><div class="taps"></div></section>` : `<div class="wall">${"<div></div>".repeat(columns())}</div>`);
+    const box = $("feed").querySelector(".taps, .wall"); walls = (lone ? [box] : [...box.children]).map((el) => ({ el, tall: 0 }));
   }
-  flush();
+  const parts = walls.map(() => ""), wide = walls[0]?.el.clientWidth || 400;
+  for (const r of rows.slice(drawn, drawn += n)) {
+    const at = walls.reduce((best, w, i) => w.tall < walls[best].tall ? i : best, 0);        // the shorter column gets the next one
+    parts[at] += lone ? tap(r) : card(r); walls[at].tall += lone ? 0 : guess(r, wide);
+  }
+  parts.forEach((html, i) => html && walls[i].el.insertAdjacentHTML("beforeend", html));
 }
-const guess = (r) => { const t = english(r); return 150 + (t.title ? 36 : 0) + Math.ceil(t.body.length / 58) * 26 + (r.reply ? 62 + Math.ceil(r.reply.text.length / 50) * 23 : 50) + (r.translation ? 28 : 0); };
+const guess = (r, wide) => { const t = english(r), line = (text, px) => Math.ceil(text.length * px / (wide - (app ? 0 : 42))); return 74 + (t.title ? 29 : 7) + line(t.body, 7.2) * 22 + (r.version || r.device ? 24 : 0) + (r.reply ? 9 + line(r.reply.text + " ".repeat(14), 7) * 21 : 44) + (r.translation ? 24 : 0); };
 
 function tap(r) {
   const about = [app ? r.version && `Version ${esc(r.version)}` : esc(appOf(r).name + " " + (r.version || "")).trim(), r.language && `phone in ${esc(tongue(r.language))}`].filter(Boolean).join(", ");
-  return `<div class="tap"><div>${starRow(r.stars)}<time datetime="${esc(r.date)}">${day(r.date)}</time></div>${about.charAt(0).toUpperCase() + about.slice(1)}</div>`;
+  return `<div class="tap">${app ? "" : icon(appOf(r))}${starRow(r.stars)}<span>${about.charAt(0).toUpperCase() + about.slice(1)}</span><time datetime="${esc(r.date)}">${day(r.date)}</time></div>`;
 }
 
 function card(r) {
@@ -395,19 +402,20 @@ function card(r) {
   const facts = [r.version && "Version " + r.version, (r.device || "").replace(/^\S+ \((.+)\)$/, "$1"), r.android_api && android(r.android_api)].filter(Boolean).join(", ");
   const place = from ? `${from.flag} ${esc(from.name)}` : r.language ? `Phone in ${esc(tongue(r.language))}` : STORE[r.store];
   const by = { agent: "Your agent", you: "You" }[r.reply?.by] || "You", lang = esc(r.lang || r.language || "");
-  return `<article class="card ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}" tabindex="-1">
-    <header>${app ? "" : icon(a)}<div><b>${esc(r.author || "Someone")}</b><span class="from"><span class="mark" title="${esc(a.name)} on ${onStore(r.store)}">${MARK[r.store]}</span>${place}</span></div><div class="right">${starRow(r.stars)}<time datetime="${esc(r.date)}" title="${dayLong(r.date)}">${day(r.date)}</time></div></header>
-    ${t.title ? `<h3 dir="auto">${esc(t.title)}</h3>` : ""}${t.body ? `<p class="said ${!t.title && t.body.length <= 64 ? "short" : ""}" dir="auto">${esc(t.body)}</p>` : ""}
-    ${r.translation ? `<details><summary>Translated from ${esc(spoken(r))}, see the original</summary><p dir="auto" lang="${lang}">${r.title ? `<b>${esc(r.title)}</b>\n` : ""}${esc(r.body)}</p></details>` : ""}
+  return `<article class="card ${app ? "lone" : ""} ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}" tabindex="-1">${app ? "" : icon(a)}<div>
+    <header><b>${esc(r.author || "Someone")}</b><time datetime="${esc(r.date)}" title="${dayLong(r.date)}">${day(r.date)}</time></header>
+    <p class="from">${starRow(r.stars)}<span class="mark" title="${esc(a.name)} on ${onStore(r.store)}">${MARK[r.store]}</span>${place}</p>
+    ${t.title ? `<h3 dir="auto">${esc(t.title)}</h3>` : ""}${t.body ? `<p class="said" dir="auto">${esc(t.body)}</p>` : ""}
+    ${r.translation ? `<details><summary>Translated from ${esc(spoken(r))}</summary><p dir="auto" lang="${lang}">${r.title ? `<b>${esc(r.title)}</b>\n` : ""}${esc(r.body)}</p></details>` : ""}
     ${(r.before || []).length ? `<details><summary>Edited, see the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${dayLong(b.date)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
     ${facts ? `<p class="facts">${esc(facts)}</p>` : ""}
     ${r.issue ? `<p class="note"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a> ${r.issue.public ? "is public, so the reply can link it" : "is in a private repo, so the reply never links it"}</p>` : ""}
-    ${r.reply ? `<div class="answer"><blockquote dir="auto">${esc(r.reply.text.trim())}</blockquote>${r.reply.translation ? `<p>${esc(r.reply.translation.text)}</p>` : ""}<footer>${by}${r.reply.date ? ", " + day(r.reply.date) : ""}${r.reply.state === "publishing" ? ". The App Store is still publishing it" : ""}</footer></div>` : ""}
+    ${r.reply ? `<div class="answer">${BACK}<div><p dir="auto">${esc(r.reply.text.trim())}<span>${by}${r.reply.date ? ", " + day(r.reply.date) : ""}${r.reply.state === "publishing" ? ", still being published" : ""}</span></p>${r.reply.translation ? `<p>${esc(r.reply.translation.text)}</p>` : ""}</div></div>` : ""}
     ${r.status === "changed" ? `<p class="note"><b>The rating dropped after this reply.</b> Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
     ${r.reply ? "" : r.status === "removed" ? `<p class="note">No longer in the store</p>`
       : late ? `<p class="note">Google only takes replies here in the first 7 days. ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer">Answer it in Play Console</a>` : "Answer it in Play Console."}</p>`
       : writing === r.id ? form(r) : `<div class="turn">${r.status === "waiting" ? '<button class="main" data-write>Write a reply</button><button class="plain" data-skip>Set aside</button>' : '<span class="facts">Set aside</span><button class="plain" data-write>Write a reply</button>'}</div>`}
-  </article>`;
+  </div></article>`;
 }
 function form(r) {
   return `<form><label for="text">Reply to ${esc(r.author || "this review")}</label>
@@ -424,69 +432,83 @@ function redo(id) {                                     // draw one card again
 
 function nothing() {
   const name = D.apps.find((a) => a.key === app)?.name || "your apps";
-  if (find || stars || land) return `<div class="empty"><h2>No matches</h2><p>Clear the search, stars or country to see the rest.</p></div>`;
+  if (find || stars || land || since) return `<div class="empty"><h2>No matches</h2><p>Clear the search or a filter to see the rest.</p></div>`;
   if (view === "due") return `<div class="empty"><h2>Everyone has an answer</h2><p>New reviews that need a reply show up here.</p></div>`;
   if (view === "issues") return `<div class="empty"><h2>No issues opened</h2><p>When a review reports a problem, the GitHub issue opened for it is linked here.</p></div>`;
   return `<div class="empty"><h2>No ratings yet</h2><p>Nobody has rated or reviewed ${esc(name)}${shop ? " on " + onStore(shop) : ""} so far.</p></div>`;
 }
-/* all stars, by number of stars on Google Play and by country on the App Store */
+/* App Store stars come as totals for each country, Google Play stars one by one */
 function totals() {
-  const g = total(app, "android"), i = total(app, "ios"), play = shop !== "ios" && g.count, apple = shop !== "android" && i.count, top = Math.max(1, ...g.split);
-  if (!play && !apple) return nothing();
-  const lands = Object.entries(i.by).sort(([, a], [, b]) => b.count - a.count).map(([c, b]) => `<div><span>${flag(c)} ${esc(region(c.toUpperCase()))}</span><span class="avg ${tone(b.sum / b.count)}">${(b.sum / b.count).toFixed(1)} ★</span><span>${b.count.toLocaleString()}</span></div>`);
-  return `<div class="sums ${play && apple ? "two" : ""}">${play ? `<div class="card"><h2>Google Play</h2><p>${rate(g)}</p><div class="bars">${[5, 4, 3, 2, 1].map((n) => `<span class="avg r${n}">${n} ★</span><span class="tube r${n}">${g.split[n - 1] ? `<i style="width:${g.split[n - 1] / top * 100}%"></i>` : ""}</span><span>${g.split[n - 1].toLocaleString()}</span>`).join("")}</div></div>` : ""}
-    ${apple ? `<div class="card"><h2>App Store</h2><p>${rate(i)}. Apple only shares totals for each country.</p><div class="lands">${lands.slice(0, 10).join("")}</div>${lands.length > 10 ? `<details><summary>${plural(lands.length - 10, "more country", "more countries")}</summary><div class="lands">${lands.slice(10).join("")}</div></details>` : ""}</div>` : ""}</div>`;
+  const i = total(app, "ios"); if (shop === "android" || !i.count) return rows.length || stars || find ? "" : nothing();
+  const lands = Object.entries(i.by).sort(([, a], [, b]) => (order === "low" ? a.sum / a.count - b.sum / b.count : order === "high" ? b.sum / b.count - a.sum / a.count : 0) || b.count - a.count);
+  return `<section class="group"><h2>App Store, by country</h2><p>${rate(i)}. Apple only shares totals, without names or dates.</p><div class="lands">${lands.map(([c, b]) => `<div><span>${flag(c)}&ensp;${esc(region(c.toUpperCase()))}</span><span>${(b.sum / b.count).toFixed(1)}</span><span>${b.count.toLocaleString()}</span></div>`).join("")}</div></section>`;
 }
 
-/* the scoreboard as a picture, always dark */
-const SHADE = ["", "#ff4d43", "#ff6248", "#ff7f3a", "#ff9f2a", "#ffc42e"];
-async function paint(key) {
-  const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-  const list = (key ? D.apps.filter((a) => a.key === key) : D.apps.filter((a) => total(a.key).count)).map((a) => ({ ...a, all: total(a.key) }));
-  if (!key) list.sort((a, b) => b.all.count - a.all.count);
-  const icons = await Promise.all(list.map((a) => a.icon && picture(a.icon))), logo = await picture("/logo.svg"), sum = total(key);
-  const c = $("sheet").querySelector("canvas"), g = c.getContext("2d"), W = 1200, row = 96, table = key ? 0 : 74 + list.length * row, H = 372 + table + 96;
-  const face = (px, w = 600) => g.font = `${w} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-  const put = (text, x, y, px, w, fill, align = "left") => { face(px, w); g.fillStyle = fill; g.textAlign = align; g.fillText(text, x, y); };
-  const shade = (t) => SHADE[Math.min(5, Math.max(1, Math.round(t.avg)))];
-  c.width = W * 2; c.height = H * 2; g.scale(2, 2); g.textBaseline = "alphabetic";
-  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
-  for (const [x, y, r, a] of [[-60, -80, 860, "55"], [W + 80, H + 80, 700, "2c"]]) { const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, shade(sum) + a); l.addColorStop(1, shade(sum) + "00"); g.fillStyle = l; g.fillRect(0, 0, W, H); }
-  const pane = (x, y, w, h, r) => {
-    g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = "rgba(255,255,255,.075)"; g.fill();
-    const e = g.createLinearGradient(x, y, x + w, y + h); e.addColorStop(0, "rgba(255,255,255,.55)"); e.addColorStop(.35, "rgba(255,255,255,.1)"); e.addColorStop(.7, "rgba(255,255,255,.06)"); e.addColorStop(1, "rgba(255,255,255,.34)");
-    g.strokeStyle = e; g.lineWidth = 1.5; g.stroke();
-  };
-  const badge = (a, i, x, y, s) => { g.save(); g.beginPath(); g.roundRect(x, y, s, s, s * .24); g.clip(); if (icons[i]) g.drawImage(icons[i], x, y, s, s); else { g.fillStyle = "#fff"; g.fillRect(x, y, s, s); put(a.name[0], x + s / 2, y + s * .7, s * .56, 700, "#000", "center"); } g.restore(); };
-  const fit = (text, wide, px, w) => { face(px, w); while (g.measureText(text).width > wide && text.length > 4) text = text.replace(/.…?$/, "") + "…"; return text; };
-  // the head: one total, then each store
-  if (key) badge(list[0], 0, 56, 56, 92);
-  put(fit(key ? list[0].name : "All my apps", key ? 940 : 1080, 56, 700), key ? 172 : 56, 122, 56, 700, "#fff");
-  const boxes = [["Total", sum], ["App Store", total(key, "ios")], ["Google Play", total(key, "android")]].filter(([, t], i) => !i || t.count), bw = (W - 112 - 18 * (boxes.length - 1)) / boxes.length;
-  boxes.forEach(([name, t], i) => {
-    const x = 56 + i * (bw + 18); pane(x, 184, bw, 168, 34);
-    put(name, x + 28, 226, 24, 600, i ? "#d2d0cb" : "#fff");
-    put(t.count ? t.avg.toFixed(1) : "0", x + 26, 314, 82, 700, t.count ? shade(t) : "#a5a29c"); const w = g.measureText(t.count ? t.avg.toFixed(1) : "0").width;
-    if (t.count) put("★", x + 36 + w, 308, 44, 400, shade(t));
-    put(plural(t.count, "rating", "ratings"), x + bw - 28, 226, 23, 500, "#a5a29c", "right");
-  });
-  // the table: every app, each store, total on the right
-  if (!key) {
-    const at = [724, 916, 1108]; ["App Store", "Google Play", "Total"].forEach((n, i) => put(n, at[i], 414, 21, 600, i > 1 ? "#fff" : "#a5a29c", "right"));
-    pane(56, 434, W - 112, list.length * row + 4, 34);
-    list.forEach((a, i) => {
-      const y = 436 + i * row; if (i) { g.fillStyle = "rgba(255,255,255,.09)"; g.fillRect(84, y, W - 168, 1); }
-      badge(a, i, 84, y + 18, 60); put(fit(a.name, 380, 29, 600), 164, y + 58, 29, 600, "#fff");
-      [total(a.key, "ios"), total(a.key, "android"), a.all].forEach((t, k) => { if (!t.count) return; put(t.avg.toFixed(1) + (k > 1 ? " ★" : ""), at[k], y + 47, k > 1 ? 34 : 28, 700, shade(t), "right"); put(t.count.toLocaleString(), at[k], y + 74, 19, 500, "#a5a29c", "right"); });
-    });
+/* a card to share: one app's rating on the colour of its own icon */
+let chosen = "", ground = "icon", tints = {}, ready = null;
+const isDark = (c) => c.reduce((s, v, i) => s + (v / 255) ** 2.2 * [.2126, .7152, .0722][i], 0) < .18;
+/* every card in a colour from its own icon, and no two alike if the icons allow it */
+async function mix() {
+  const found = await Promise.all(D.apps.map(async (a) => { const img = a.icon && await picture(a.icon); return [a.key, img ? hues(img) : []]; })), taken = [];
+  const apart = (x, y) => Math.min(Math.abs(x - y), 24 - Math.abs(x - y)), spread = (l) => l.filter((h, i) => l.slice(0, i).every((k) => apart(h[4], k[4]) > 2)).length;
+  const rated = (k) => total(k).count ? 0 : 1;
+  for (const [key, list] of found.sort((a, b) => rated(a[0]) - rated(b[0]) || spread(a[1]) - spread(b[1]))) {
+    const pick = list.find((h) => taken.every((k) => apart(h[4], k) > 2)) || list[0]; if (pick) taken.push(pick[4]);
+    tints[key] = pick ? pick.slice(1, 4) : [255, 179, 0];
   }
-  if (logo) g.drawImage(logo, 54, H - 66, 42, 42);
-  put("Review desk", 106, H - 37, 22, 600, "#d2d0cb"); put(dayLong(new Date()), W - 56, H - 37, 22, 500, "#a5a29c", "right");
 }
-async function share() {
-  $("which").innerHTML = `<option value="">All apps</option>` + D.apps.filter((a) => total(a.key).count).map((a) => `<option value="${esc(a.key)}" ${a.key === app ? "selected" : ""}>${esc(a.name)}</option>`).join("");
-  await paint($("which").value); $("copy").textContent = "Copy image"; $("sheet").showModal(); $("copy").focus();
+function drawDeck() {
+  if (D.apps.some((a) => !tints[a.key])) { D.apps.length && mix().then(drawDeck); return; }
+  const list = D.apps.filter((a) => (!app || a.key === app) && total(a.key).count).sort((a, b) => total(b.key).count - total(a.key).count);
+  $("deck").hidden = !list.length;
+  $("deck").innerHTML = list.map((a) => {
+    const t = total(a.key), c = tints[a.key], open = `data-share="${esc(a.key)}" class="deal-in ${isDark(c) ? "dark" : ""} ${app ? "solo" : ""}" style="--c:${c}" title="Share this rating"`;
+    const stores = ["ios", "android"].map((s) => [STORE[s], total(a.key, s)]).filter(([, v]) => v.count);
+    return app ? `<button ${open}>${icon(a)}<b>${t.avg.toFixed(1)}</b><span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}</span>${stores.map(([n, v]) => `<span><strong>${v.avg.toFixed(1)}</strong>${n}, ${v.count.toLocaleString()}</span>`).join("")}<em>Share ${GIVE}</em></button>`
+      : `<button ${open}><b>${t.avg.toFixed(1)}</b><span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}</span>${GIVE}</button>`;
+  }).join("");
 }
+const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+function hues(img) {                                    // the strong colours in an icon, strongest first: [weight, r, g, b, where on the wheel]
+  const c = document.createElement("canvas"), n = c.width = c.height = 48, g = c.getContext("2d"); g.drawImage(img, 0, 0, n, n);
+  const px = g.getImageData(0, 0, n, n).data, bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+  for (let i = 0; i < px.length; i += 4) {
+    const [r, y, b] = [px[i], px[i + 1], px[i + 2]], hi = Math.max(r, y, b), d = hi - Math.min(r, y, b); if (d < 50) continue;
+    const h = hi === r ? ((y - b) / d + 6) % 6 : hi === y ? (b - r) / d + 2 : (r - y) / d + 4, w = (d / 255) ** 2, bin = bins[Math.floor(h * 4) % 24];
+    bin[0] += w; bin[1] += r * w; bin[2] += y * w; bin[3] += b * w;
+  }
+  const list = bins.map(([w, r, y, b], at) => [w, Math.round(r / w), Math.round(y / w), Math.round(b / w), at]).filter(([w]) => w > 4).sort((a, b) => b[0] - a[0]);
+  return list.filter(([w]) => w > list[0][0] * .1);
+}
+async function paint() {
+  const a = D.apps.find((x) => x.key === chosen), t = total(chosen), img = a.icon && await picture(a.icon), own = tints[chosen];
+  const field = { icon: own, black: [0, 0, 0], white: [255, 255, 255] }[ground], dark = isDark(field);
+  const ink = (o = 1) => dark ? `rgba(255,255,255,${o})` : `rgba(0,0,0,${o})`, W = 1200, H = 675, c = $("sheet").querySelector("canvas"), g = c.getContext("2d");
+  const put = (text, x, y, px, w, o = 1, align = "left", tight = 0) => { g.font = `${w} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`; g.letterSpacing = tight * px + "px"; g.fillStyle = ink(o); g.textAlign = align; g.fillText(text, x, y); };
+  c.width = W * 2; c.height = H * 2; g.scale(2, 2);
+  g.fillStyle = `rgb(${field})`; g.fillRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.roundRect(64, 60, 124, 124, 28); g.clip();
+  if (img) g.drawImage(img, 64, 60, 124, 124); else { g.fillStyle = ink(); g.fillRect(64, 60, 124, 124); }
+  g.restore();
+  g.beginPath(); g.roundRect(64.5, 60.5, 123, 123, 27.500); g.strokeStyle = ink(.16); g.lineWidth = 1; g.stroke();
+  let size = 62; do put("", 0, 0, size -= 2, 720, 1, "left", -.025); while (g.measureText(a.name).width > 900);
+  put(a.name, 216, 122 + size * .36, size, 720, 1, "left", -.025);
+  put(t.avg.toFixed(1), 46, 611, 470, 780, 1, "left", -.065);
+  // five stars, the last one filled only as far as the rating goes
+  const x = 786, wide = W - 64 - x, step = wide / 5, star = (cx, cy, r) => { g.beginPath(); for (let k = 0; k < 10; k++) { const p = k % 2 ? r * .44 : r, q = Math.PI * (k / 5 - .5); g.lineTo(cx + p * Math.cos(q), cy + p * Math.sin(q)); } g.closePath(); };
+  for (const [part, o] of [[5, .2], [t.avg, 1]]) { g.save(); g.beginPath(); for (let k = 0; k < Math.ceil(part); k++) g.rect(x + k * step - 1, 270, 62 * Math.min(1, part - k), 80); g.clip(); g.fillStyle = ink(o); for (let k = 0; k < 5; k++) { star(x + k * step + 30, 313, 32); g.fill(); } g.restore(); }
+  put(plural(t.count, "rating", "ratings"), x, 414, 46, 720, 1, "left", -.02);
+  const each = ["ios", "android"].map((s) => [STORE[s], total(chosen, s)]).filter(([, v]) => v.count);
+  each.forEach(([name, v], k) => {
+    const y = 611 - (each.length - 1 - k) * 58; g.fillStyle = ink(.28); g.fillRect(x, y - 41, wide, 1.5);
+    put(name, x, y, 27, 520); put(v.avg.toFixed(1), W - 64, y, 27, 720, 1, "right"); put(v.count.toLocaleString(), W - 130, y, 27, 450, .72, "right");
+  });
+  c.setAttribute("aria-label", `${a.name}: ${rate(t)}`); $("copy").textContent = "Copy image";
+  ready = await png();                                  // made before you press Copy, so the browser allows it
+  $("which").innerHTML = D.apps.filter((x) => total(x.key).count).map((x) => `<button data-share="${esc(x.key)}" aria-pressed="${x.key === chosen}" aria-label="${esc(x.name)}" title="${esc(x.name)}">${icon(x)}</button>`).join("");
+  $("grounds").innerHTML = [["icon", `rgb(${own})`, "Colour of the icon"], ["black", "#000", "Black"], ["white", "#fff", "White"]].map(([k, v, name]) => `<button data-ground="${k}" style="--c:${v}" aria-pressed="${k === ground}" aria-label="${name}" title="${name}"></button>`).join("");
+}
+async function share(key) { chosen = key; await paint(); if (!$("sheet").open) { $("sheet").showModal(); $("copy").focus(); } }
 const png = () => new Promise((ok) => $("sheet").querySelector("canvas").toBlob(ok, "image/png"));
 
 function count() {
@@ -540,23 +562,24 @@ document.addEventListener("click", async (e) => {
     b.disabled = true; b.textContent = "Posting"; asking = false;
     try { D = await ask("/api/reply", { id, text: drafts[id] }); delete drafts[id]; problem = writing = ""; render(true); } catch (x) { problem = x.message; redo(id); }
   }
-  else if (b.id === "share") share();
-  else if (b.id === "copy") { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png() })]); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy, save it instead"; } }
-  else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(await png()); a.download = `${$("which").value || "all-apps"}-ratings.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  else if (d.share) share(d.share);
+  else if (d.order) { order = d.order; render(); }
+  else if (d.since) { since = +d.since; render(); }
+  else if (d.ground) { ground = d.ground; paint(); }
+  else if (d.stars) { stars = stars === +d.stars ? 0 : +d.stars; render(); }
+  else if ("land" in d) { land = land === d.land ? "" : d.land; render(); }
+  else if ("everywhere" in d) { everywhere = true; drawFilters(); }
+  else if (b.id === "copy") { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": ready })]); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy, save it instead"; } }
+  else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(ready); a.download = `${chosen}-rating.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   else if (b.id === "shut") $("sheet").close();
   else if (b.id === "sync") { try { D = await ask("/api/sync", {}); } catch {} render(true); const t = setInterval(async () => { await load(); if (!D.syncing) clearInterval(t); }, 2000); }
   else if (b.id === "theme") { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); }
 });
-$("sheet").addEventListener("close", () => { const c = $("sheet").querySelector("canvas"); c.width = c.height = 0; });      // give the memory back
+$("sheet").addEventListener("close", () => { const c = $("sheet").querySelector("canvas"); c.width = c.height = 0; ready = null; });      // give the memory back
 document.addEventListener("submit", (e) => { e.preventDefault(); drafts[writing] = $("text").value.trim(); asking = true; problem = ""; redo(writing); document.querySelector("[data-yes]").focus(); });
 document.addEventListener("input", (e) => {
   if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(render, 120); }
   if (e.target.id === "text") { drafts[writing] = e.target.value; if (asking) { asking = false; const at = e.target.selectionStart; redo(writing); $("text").focus(); $("text").setSelectionRange(at, at); } count(); }
-});
-document.addEventListener("change", (e) => {
-  if (e.target.id === "stars") { stars = +e.target.value; render(); }
-  if (e.target.id === "land") { land = e.target.value; render(); }
-  if (e.target.id === "which") { $("copy").textContent = "Copy image"; paint(e.target.value); }
 });
 document.addEventListener("keydown", (e) => {
   if (e.target.matches("input, textarea, select")) { if (e.key === "Escape") e.target.blur(); return; }
@@ -569,22 +592,10 @@ document.addEventListener("keydown", (e) => {
 const end = new IntersectionObserver((seen) => { if (seen.at(-1).isIntersecting && drawn && drawn < rows.length) { more(12); end.unobserve($("end")); end.observe($("end")); } }, { rootMargin: "700px" });
 end.observe($("end"));
 
-/* Real liquid glass: the rim of the bar bends what scrolls under it. Only Chromium can do this; other browsers keep the blur. */
-const bends = navigator.userAgentData?.brands.some((b) => b.brand === "Chromium");
-function lens() {
-  const w = $("bar").offsetWidth, h = $("bar").offsetHeight; if (!bends || !w) return;
-  const c = document.createElement("canvas"), k = 2, W = c.width = Math.ceil(w / k), H = c.height = Math.ceil(h / k), g = c.getContext("2d"), px = g.createImageData(W, H), rad = 29 / k, deep = 20 / k;
-  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
-    const dx = x + .5 - Math.min(Math.max(x + .5, rad), W - rad), dy = y + .5 - Math.min(Math.max(y + .5, rad), H - rad), d = Math.hypot(dx, dy);
-    const on = d ? Math.max(0, 1 - Math.max(0, rad - d) / deep) ** 2 / d : 0;
-    px.data[i] = 128 - dx * on * 127; px.data[i + 1] = 128 - dy * on * 127; px.data[i + 2] = 128; px.data[i + 3] = 255;
-  }
-  g.putImageData(px, 0, 0);
-  $("glass").innerHTML = `<filter id="bend" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="b" in2="m" scale="60" xChannelSelector="R" yChannelSelector="G"/></filter>`;
-  $("bar").style.backdropFilter = "url(#bend) saturate(1.7)";
-}
 let cols = 0;
-new ResizeObserver(() => { if ($("bar").hidden) return; slide(); lens(); const n = columns(); if (cols && n !== cols) drawFeed(true); cols = n; }).observe($("bar"));
+const fits = new ResizeObserver(() => { if ($("bar").hidden) return; slide(); const n = columns(); if (cols && n !== cols) drawFeed(true); cols = n; });
+for (const id of ["bar", "views", "order", "find"]) fits.observe($(id));
+const roomy = matchMedia("(min-width: 1081px)"), unfold = () => $("filters").open = roomy.matches; unfold(); roomy.addEventListener("change", unfold);
 
 load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
