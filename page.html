@@ -58,31 +58,36 @@
   .num b { display: block; font-size: 15px; font-weight: 500; }
   .num small { font-size: 12px; color: var(--quiet); }
   .num.sum b { font-weight: 750; font-size: 16px; }
-  .score > button:enabled:hover { background: var(--fill); }
   .score > button:disabled { cursor: default; }
-  .score.on { background: var(--fill); }
-  .score.on > button:enabled:hover, .score > button.on, .score > button.on:hover { background: var(--press); }
+  .score:not(.heads):hover { background: var(--fill); }
+  .score.on, .score.on:hover { background: var(--press); }
+  .score.part .num:not(.on) { opacity: .4; }          /* one store chosen: the others step back */
+  .score > .num:enabled:hover { opacity: 1; } .num:enabled:hover small { color: var(--ink); }
+  .none { color: var(--quiet); }
   .app-name { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 8px; font-weight: 600; line-height: 1.2; }
   .folder { width: 30px; height: 30px; border-radius: 7px; background: var(--press); display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 4px; flex: none; }
   .folder .app { width: 10px; height: 10px; border-radius: 2.5px; font-size: 0; }
   .score.heads > button { min-height: 24px; font-size: 12px; color: var(--quiet); padding-right: 8px; text-align: right; white-space: nowrap; }
-  .score.heads > button.sum { color: var(--ink); font-weight: 600; }
+  .score.heads > button.sum, .score.heads > button.on, .score.heads > button:hover { color: var(--ink); } .score.heads > button.sum, .score.heads > button.on { font-weight: 600; }
   .due { display: inline-block; margin-left: 6px; background: var(--ink); color: var(--turned); border-radius: 5px; padding: 0 5px; font-size: 12px; line-height: 17px; font-weight: 700; }
 
   /* filters */
   #filters { margin-top: 18px; }
   #filters > summary { display: none; }
-  #filters h2 { font-size: 12px; font-weight: 500; color: var(--quiet); display: flex; justify-content: space-between; padding: 0 8px 3px; }
-  #filters h2 button { color: var(--ink); }
+  #filters h2 { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--quiet); display: grid; grid-template-columns: minmax(0, 1fr) 40px 52px; padding: 0 8px 3px; }
+  #filters h2 span + span { text-align: right; }
+  #filters h2 button { color: var(--ink); margin-left: 9px; }
   #filters h2 button:hover, .more:hover { text-decoration: underline; }
   #filters section + section { margin-top: 14px; }
-  .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px; gap: 10px; align-items: center; width: 100%; height: 25px; padding: 0 8px; border-radius: 6px; font-variant-numeric: tabular-nums; font-size: 14px; }
-  .pick:hover { background: var(--fill); }
+  .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr) 30px 42px; gap: 10px; align-items: center; width: 100%; height: 25px; padding: 0 8px; border-radius: 6px; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .one .pick { grid-template-columns: 24px minmax(0, 1fr) 42px; } #filters.one h2 { grid-template-columns: minmax(0, 1fr) 52px; }
+  .pick:disabled { cursor: default; }
+  .pick:enabled:hover { background: var(--fill); }
   .pick[aria-pressed="true"] { background: var(--press); font-weight: 600; }
-  .pick span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pick span:last-child { color: var(--quiet); text-align: right; }
+  .pick .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick .n { text-align: right; } .pick .few { color: var(--quiet); }
   .pick em { font-style: normal; white-space: nowrap; } .pick em i { font-style: normal; color: var(--star); font-size: 12px; margin-left: 2px; }
-  .rail { height: 6px; border-radius: 3px; background: var(--fill); } .pick:hover .rail, .pick[aria-pressed="true"] .rail { background: var(--line); }
+  .rail { height: 6px; border-radius: 3px; background: var(--fill); } .pick:enabled:hover .rail, .pick[aria-pressed="true"] .rail { background: var(--line); }
   .rail i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--ink); }
   .when { display: flex; gap: 2px; padding: 0 2px; } .when button { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 13.5px; color: var(--soft); } .when button:hover { background: var(--fill); } .when [aria-pressed="true"] { background: var(--press); color: var(--ink); font-weight: 600; }
   .more { font-size: 13px; color: var(--quiet); padding: 4px 8px; }
@@ -92,7 +97,7 @@
   .links svg { width: 13px; height: 13px; flex: none; }
 
   /* two pieces of glass float over the reviews */
-  main { min-width: 0; padding-top: 12px; }
+  main { min-width: 0; padding-top: 12px; container-type: inline-size; }
   main::before { content: ""; display: block; position: sticky; top: 0; z-index: 4; height: 66px; margin: -12px 0 -54px; pointer-events: none; background: linear-gradient(var(--page) 25%, transparent); }
   #bar { position: sticky; top: 12px; z-index: 5; display: flex; gap: 10px; justify-content: space-between; margin-left: -4px; pointer-events: none; }
   .glass { pointer-events: auto; border-radius: 20px; background: var(--pane); box-shadow: var(--shine); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
@@ -106,18 +111,22 @@
   #find { flex: 0 1 270px; min-width: 0; height: 40px; border: 0; padding: 0 17px; }
   #find::placeholder { color: var(--quiet); opacity: 1; }
 
-  /* one card for each app, in the colour of its icon. Press it to share it */
-  #deck { display: flex; gap: 8px; margin-top: 14px; }
-  .deal-in { flex: 1 1 0; min-width: 0; height: 78px; border-radius: 13px; padding: 0 16px; display: flex; align-items: center; gap: 14px; color: #000; background: rgb(var(--c)); position: relative; text-align: left; }
-  .deal-in.dark { color: #fff; }
-  .deal-in > b { font-size: 50px; line-height: 1; font-weight: 780; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-  .deal-in > span { min-width: 0; line-height: 1.3; font-size: 13.5px; font-weight: 500; }
-  .deal-in strong { display: block; font-size: 16px; font-weight: 720; letter-spacing: -.012em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 18px; }
-  .deal-in > svg { width: 16px; height: 16px; position: absolute; right: 14px; top: 13px; opacity: .6; }
-  .deal-in:hover > svg { opacity: 1; }
-  .deal-in.solo { gap: 18px; } .deal-in.solo > span + span { margin-left: 26px; } .deal-in.solo > em { margin-left: auto; font-style: normal; font-weight: 680; display: flex; align-items: center; gap: 8px; } .solo em svg { width: 16px; height: 16px; }
-  .solo > .app { width: 50px; height: 50px; border-radius: 12px; }
-  @media (prefers-reduced-motion: no-preference) { .deal-in { transition: transform .16s ease-out; } .deal-in:hover { transform: translateY(-2px); } }
+  /* one card for each app: a slice of its own artwork behind dark glass. Press it to share it */
+  #deck { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; border-radius: 22px; scrollbar-width: none; }
+  .deal-in { flex: 1 0 auto; width: 204px; height: 80px; border-radius: 22px; padding: 0 16px 0 15px; display: flex; align-items: center; gap: 12px; color: #fff; background: #000; position: relative; overflow: hidden; isolation: isolate; text-align: left; }
+  .deal-in > i { position: absolute; inset: -14px; z-index: -2; background-size: 118%; background-position: 50%; background-repeat: no-repeat; filter: blur(9px) saturate(1.5); }
+  .deal-in::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.52)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.17), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(255,255,255,.2), inset 0 0 18px rgba(255,255,255,.13); }
+  .deal-in:hover::before { background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.4)); }
+  .deal-in > .app, .deal-in > .folder { width: 46px; height: 46px; border-radius: 11px; }
+  .deal-in > .folder { background: rgba(255,255,255,.2); padding: 6px; gap: 3px; } .deal-in .folder .app { width: 15.5px; height: 15.5px; border-radius: 4px; }
+  .deal-in > span:not(.folder, .app) { min-width: 0; line-height: 1.35; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.86); white-space: nowrap; }
+  .deal-in strong { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: #fff; overflow: hidden; text-overflow: ellipsis; }
+  .deal-in > span svg { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-left: 6px; opacity: .8; }
+  .deal-in > b { margin-left: auto; font-size: 40px; line-height: 1; font-weight: 760; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+  .deal-in.solo { gap: 14px; } .deal-in.solo > b { margin-left: 26px; font-size: 48px; } .deal-in.solo > b ~ span { margin-left: 22px; }
+  .deal-in.solo > em { margin-left: auto; font-style: normal; font-weight: 650; display: flex; align-items: center; gap: 8px; } .solo em svg { width: 16px; height: 16px; }
+
+  @container (max-width: 1190px) { .deal-in:not(.solo) { width: 186px; height: 68px; gap: 9px; padding: 0 12px 0 11px; border-radius: 19px; } .deal-in:not(.solo) > .app, .deal-in:not(.solo) > .folder { width: 36px; height: 36px; border-radius: 9px; } .deal-in:not(.solo) > .folder { padding: 4px; gap: 2px; } .deal-in:not(.solo) .folder .app { width: 13px; height: 13px; } .deal-in:not(.solo) > b { font-size: 30px; } .deal-in:not(.solo) > span svg { display: none; } .deal-in:not(.solo) strong { font-size: 14px; } }
 
   /* the reviews: plain columns, like a newspaper */
   #feed { padding-top: 6px; }
@@ -125,6 +134,7 @@
   .card { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 15px 0 16px; border-bottom: 1px solid var(--line); scroll-margin: 70px 0 20px; }
   .card.lone { grid-template-columns: minmax(0, 1fr); }
   .card.on { outline: 0; box-shadow: -12px 0 0 var(--page), -14px 0 0 var(--ink); }
+  .past header, .past .from, .past h3, .past .said, .past .answer { opacity: .5; }
   .card .app { margin-top: 2px; }
   .card header { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; line-height: 1.3; }
   .card header b { font-weight: 650; overflow-wrap: anywhere; }
@@ -181,9 +191,10 @@
   .tap time, .tap > span:nth-last-child(2) { color: var(--quiet); font-size: 13px; }
 
   /* the card to share: one app, its rating */
-  #sheet { border: 0; border-radius: 18px; padding: 16px; width: min(820px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--ink); background: var(--fill); }
+  #sheet { border: 0; border-radius: 22px; padding: 16px; width: min(920px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); color: var(--ink); background: var(--fill); }
   #sheet::backdrop { background: rgba(0,0,0,.72); }
-  #sheet canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+  #sheet canvas { display: block; width: 100%; height: auto; border-radius: 10px; }
+  #which .folder { width: 40px; height: 40px; border-radius: 9px; padding: 5px; opacity: .45; } #which .folder .app { width: 13.5px; height: 13.5px; border-radius: 3.5px; opacity: 1; } #which [aria-pressed="true"] .folder { opacity: 1; }
   #sheet > div { display: flex; gap: 6px; align-items: center; }
   #which { margin-bottom: 14px; overflow-x: auto; }
   #which button { padding: 3px; border-radius: 12px; flex: none; }
@@ -191,8 +202,11 @@
   #which button:hover .app { opacity: .8; }
   #which [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); } #which [aria-pressed="true"] .app { opacity: 1; }
   #shut { margin-left: auto; }
-  .deal { margin-top: 14px; } #grounds { display: flex; gap: 8px; margin-right: auto; }
-  #grounds button { width: 28px; height: 28px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
+  #post { display: flex; align-items: center; gap: 8px; } #post svg { width: 14px; height: 14px; }
+  #said { color: var(--soft); text-align: right; } #said:not(:empty) { margin-top: 10px; }
+  .deal { margin-top: 14px; } #grounds { display: flex; gap: 8px; }
+  .deal label { display: flex; align-items: center; gap: 7px; margin: 0 auto 0 16px; color: var(--soft); cursor: pointer; } .deal label:hover { color: var(--ink); } #linked { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+  #grounds button { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
   #grounds [aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   @media (max-width: 1080px) {
@@ -211,7 +225,7 @@
     .app-name { gap: 8px; padding-left: 6px; }
     #bar { position: static; flex-wrap: wrap; margin: 0 -4px; gap: 8px; } main::before { display: none; }
     .tabs { flex: 1 0 100%; } .tabs button { flex: 1 1 auto; padding: 0 6px; text-align: center; font-size: 13.5px; }
-    #deck { overflow-x: auto; margin: 12px -14px 0; padding: 2px 14px 4px; scrollbar-width: none; } .deal-in { flex: 1 0 210px; } .deal-in.solo > span + span, .deal-in.solo > em { display: none; } .deal-in.solo::after { content: "Share"; margin-left: auto; font-weight: 680; }
+    #deck .deal-in { width: 214px; } #deck { margin: 12px -14px 0; padding: 0 14px; border-radius: 0; } .deal-in { width: 214px; } .deal-in.solo > b ~ span { display: none; } .deal-in.solo > b { margin-left: 8px; font-size: 40px; }
     #find { flex: 1 0 100%; font-size: 16px; } textarea { font-size: 16px; }
     .deal { flex-wrap: wrap; }
   }
@@ -243,7 +257,8 @@
 <dialog id="sheet" aria-label="Share a rating">
   <div><div id="which" role="group" aria-label="Which app" style="display:flex"></div><button class="plain" id="shut">Close</button></div>
   <canvas width="0" height="0" role="img"></canvas>
-  <div class="deal"><div id="grounds" role="group" aria-label="Background"></div><button class="plain" id="save">Save image</button><button class="main" id="copy">Copy image</button></div>
+  <div class="deal"><div id="grounds" role="group" aria-label="Style"></div><label><input type="checkbox" id="linked" checked>GitHub link</label><button class="plain" id="more" hidden>More</button><button class="plain" id="save">Save</button><button class="plain" id="copy">Copy</button><button class="main" id="post"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>Share on X</button></div>
+  <p id="said" role="status"></p>
 </dialog>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -255,6 +270,7 @@ const MARK = { ios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   android: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 4.5v15l13-7.5z"/></svg>' };
 const ISO = "ABWAWAFGAFAGOAOAIAAIALAAXALBALANDADAREAEARGARARMAMASMASATAAQATFTFATGAGAUSAUAUTATAZEAZBDIBIBELBEBENBJBESBQBFABFBGDBDBGRBGBHRBHBHSBSBIHBABLMBLBLRBYBLZBZBMUBMBOLBOBRABRBRBBBBRNBNBTNBTBVTBVBWABWCAFCFCANCACCKCCCHECHCHLCLCHNCNCIVCICMRCMCODCDCOGCGCOKCKCOLCOCOMKMCPVCVCRICRCUBCUCUWCWCXRCXCYMKYCYPCYCZECZDEUDEDJIDJDMADMDNKDKDOMDODZADZECUECEGYEGERIERESHEHESPESESTEEETHETFINFIFJIFJFLKFKFRAFRFROFOFSMFMGABGAGBRGBGEOGEGGYGGGHAGHGIBGIGINGNGLPGPGMBGMGNBGWGNQGQGRCGRGRDGDGRLGLGTMGTGUFGFGUMGUGUYGYHKGHKHMDHMHNDHNHRVHRHTIHTHUNHUIDNIDIMNIMINDINIOTIOIRLIEIRNIRIRQIQISLISISRILITAITJAMJMJEYJEJORJOJPNJPKAZKZKENKEKGZKGKHMKHKIRKIKNAKNKORKRKWTKWLAOLALBNLBLBRLRLBYLYLCALCLIELILKALKLSOLSLTULTLUXLULVALVMACMOMAFMFMARMAMCOMCMDAMDMDGMGMDVMVMEXMXMHLMHMKDMKMLIMLMLTMTMMRMMMNEMEMNGMNMNPMPMOZMZMRTMRMSRMSMTQMQMUSMUMWIMWMYSMYMYTYTNAMNANCLNCNERNENFKNFNGANGNICNINIUNUNLDNLNORNONPLNPNRUNRNZLNZOMNOMPAKPKPANPAPCNPNPERPEPHLPHPLWPWPNGPGPOLPLPRIPRPRKKPPRTPTPRYPYPSEPSPYFPFQATQAREUREROURORUSRURWARWSAUSASDNSDSENSNSGPSGSGSGSSHNSHSJMSJSLBSBSLESLSLVSVSMRSMSOMSOSPMPMSRBRSSSDSSSTPSTSURSRSVKSKSVNSISWESESWZSZSXMSXSYCSCSYRSYTCATCTCDTDTGOTGTHATHTJKTJTKLTKTKMTMTLSTLTONTOTTOTTTUNTNTURTRTUVTVTWNTWTZATZUGAUGUKRUAUMIUMURYUYUSAUSUZBUZVATVAVCTVCVENVEVGBVGVIRVIVNMVNVUTVUWLFWFWSMWSYEMYEZAFZAZMBZMZWEZWXKSXK";
 const alpha2 = Object.fromEntries((ISO.match(/.{5}/g) || []).map((x) => [x.slice(0, 3), x.slice(3)]));
+const alpha3 = Object.fromEntries(Object.entries(alpha2).map(([three, two]) => [two.toLowerCase(), three]));
 let D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [] }, tag = "", started = false;
 let view = "all", app = "", shop = "", land = "", stars = 0, find = "", order = "new", since = 0;
 let open = "", writing = "", drafts = {}, asking = false, problem = "";    // the review in focus, and the one being answered
@@ -272,7 +288,7 @@ const dayYear = dates({ day: "numeric", month: "short", year: "numeric" }), mont
 const thisYear = String(new Date().getFullYear());
 const day = (d) => d.startsWith(thisYear) ? dayShort(d) : dayYear(d);
 const names = (type) => { const d = new Intl.DisplayNames(undefined, { type }), known = {}; return (code) => { try { return known[code] ||= d.of(code); } catch { return code; } }; };
-const region = names("region"), speech = names("language");
+const region = names("region"), tight = new Intl.DisplayNames(undefined, { type: "region", style: "short" }), speech = names("language");
 const flag = (two) => String.fromCodePoint(...[...two.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)));
 function country(code) {
   const two = alpha2[code];
@@ -293,7 +309,7 @@ function total(key, store) {
     for (const [s, v] of Object.entries(stores)) if (!store || s === store) {
       t.count += v.count; t.sum += v.sum;
       v.split?.forEach((n, i) => t.split[i] += n);
-      for (const [c, [n, avg]] of Object.entries(v.by || {})) { const b = t.by[c] ||= { count: 0, sum: 0 }; b.count += n; b.sum += n * avg; }
+      for (const [c, [n, avg, split]] of Object.entries(v.by || {})) { const b = t.by[c] ||= { count: 0, sum: 0, split: [0, 0, 0, 0, 0] }; b.count += n; b.sum += n * avg; split?.forEach((k, i) => b.split[i] += k); }
     }
   t.avg = t.count ? t.sum / t.count : 0;
   return t;
@@ -325,13 +341,13 @@ function drawBoard() {
   const cell = (a, s) => {
     const t = total(a.key, s), where = s ? onStore(s) : "both stores", on = app === a.key && shop === s;
     if (s && !a.stores.includes(s)) return `<button disabled title="Not on ${where}"></button>`;
-    return `<button class="num ${s ? "" : "sum"} ${on && s ? "on" : ""}" data-app="${esc(a.key)}" data-shop="${s}" aria-pressed="${on}" aria-label="${esc(a.name)} on ${where}: ${t.count ? `${t.avg.toFixed(1)} stars from ${t.count}` : "no ratings yet"}">${t.count ? `<b>${t.avg.toFixed(1)}</b><small>${t.count.toLocaleString()}</small>` : "<small>None</small>"}</button>`;
+    return `<button class="num ${s ? "" : "sum"} ${on && s ? "on" : ""}" data-app="${esc(a.key)}" data-shop="${s}" aria-pressed="${on}" aria-label="${esc(a.name)} on ${where}: ${t.count ? `${t.avg.toFixed(1)} stars from ${t.count}` : "no ratings yet"}">${t.count ? `<b>${t.avg.toFixed(1)}</b><small>${t.count.toLocaleString()}</small>` : '<span class="none">–</span>'}</button>`;
   };
   const line = (a, glyph) => {
     const n = D.reviews.filter((r) => (!a.key || r.app === a.key) && needs(r)).length;
-    return `<div class="score ${app === a.key && !shop ? "on" : ""}"><button class="app-name" data-app="${esc(a.key)}" data-shop="" tabindex="-1">${glyph}<span>${esc(a.name)}${n ? `<span class="due" title="Need a reply">${n}</span>` : ""}</span></button>${cell(a, "ios")}${cell(a, "android")}${cell(a, "")}</div>`;
+    return `<div class="score ${app === a.key ? "on" : ""} ${app === a.key && shop ? "part" : ""}"><button class="app-name" data-app="${esc(a.key)}" data-shop="" tabindex="-1">${glyph}<span>${esc(a.name)}${n ? `<span class="due" title="Need a reply">${n}</span>` : ""}</span></button>${cell(a, "ios")}${cell(a, "android")}${cell(a, "")}</div>`;
   };
-  $("scores").innerHTML = `<div class="score heads"><span></span><button data-app="" data-shop="ios" tabindex="-1">App Store</button><button data-app="" data-shop="android" tabindex="-1">Google Play</button><button class="sum" data-app="" data-shop="" tabindex="-1">Total</button></div>`
+  $("scores").innerHTML = `<div class="score heads"><span></span><button class="${shop === "ios" ? "on" : ""}" data-app="" data-shop="ios" tabindex="-1">App Store</button><button class="${shop === "android" ? "on" : ""}" data-app="" data-shop="android" tabindex="-1">Google Play</button><button class="sum" data-app="" data-shop="" tabindex="-1">Total</button></div>`
     + line({ key: "", name: "All apps", stores: ["ios", "android"] }, `<span class="folder" aria-hidden="true">${D.apps.slice(0, 4).map(icon).join("")}</span>`) + D.apps.map((a) => line(a, icon(a))).join("");
 }
 
@@ -348,16 +364,23 @@ function drawBar() {
   for (const b of $("order").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.order === order);
   slide();
 }
-/* how many of each star, and the countries: press one to see just those */
+/* How many of each star and each country, next to how many of them you can read. Press a row to see just those. Stars have no dates in the App Store, so a time filter leaves only what can be read. */
 function drawFilters() {
-  const lone = mode() === "stars", shown = lone ? D.quiet.filter((r) => (!app || r.app === app) && shop !== "ios" && recent(r)) : D.reviews.filter(inScope), lands = {};
-  const split = [5, 4, 3, 2, 1].map((n) => [n, shown.filter((r) => r.stars === n).length]), top = Math.max(1, ...split.map((x) => x[1]));
-  D.reviews.filter(inShop).forEach((r) => { if (r.country) lands[r.country] = (lands[r.country] || 0) + 1; });
-  const all = Object.entries(lands).sort(([, x], [, y]) => y - x), few = everywhere || all.length < 8 || all.findIndex(([c]) => c === land) > 5 ? all : all.slice(0, 6);
-  const head = (name, on, clear) => `<h2>${name}${on ? `<button data-${clear}>Clear</button>` : ""}</h2>`;
-  $("filters").lastElementChild.innerHTML = `<section>${head("When")}<div class="when">${[[0, "Any time"], [7, "Week"], [30, "Month"], [365, "Year"]].map(([n, name]) => `<button data-since="${n}" aria-pressed="${since === n}">${name}</button>`).join("")}</div></section>`
-    + (shown.length ? `<section>${head("Stars", stars, 'stars="0"')}${split.map(([n, k]) => `<button class="pick" data-stars="${n}" aria-pressed="${stars === n}" aria-label="${n} stars, ${k}"><em>${n}<i>★</i></em><span class="rail">${k ? `<i style="width:${k / top * 100}%"></i>` : ""}</span><span>${k}</span></button>`).join("")}</section>` : "")
-    + (!lone && all.length ? `<section>${head("Countries, App Store only", land, 'land=""')}${few.map(([c, k]) => `<button class="pick" data-land="${esc(c)}" aria-pressed="${land === c}"><span>${country(c).flag}</span><span>${esc(country(c).name)}</span><span>${k}</span></button>`).join("")}${few.length < all.length ? `<button class="more" data-everywhere>${plural(all.length - few.length, "more country", "more countries")}</button>` : ""}</section>` : "");
+  const lone = mode() === "stars", t = total(app, shop), live = (r) => inShop(r) && r.status !== "removed", lands = {};
+  const all = since ? null : land ? t.by[alpha2[land]?.toLowerCase()]?.split || [0, 0, 0, 0, 0] : t.split;
+  const read = [1, 2, 3, 4, 5].map((n) => D.reviews.filter((r) => live(r) && inScope(r) && r.stars === n).length);
+  const some = !lone ? read : all ? all.map((n, i) => Math.max(0, n - read[i])) : [1, 2, 3, 4, 5].map((n) => D.quiet.filter((r) => (!app || r.app === app) && shop !== "ios" && recent(r) && r.stars === n).length);
+  const long = all || some, top = Math.max(1, ...long), two = (a, b) => `${all ? `<span class="n">${a.toLocaleString()}</span>` : ""}<span class="n few">${b.toLocaleString()}</span>`;
+  const head = (name, on, clear) => `<h2><span>${name}${on ? `<button data-${clear}>Clear</button>` : ""}</span>${all ? "<span>All</span>" : ""}<span>${lone ? "No text" : "Written"}</span></h2>`;
+  const place = (c) => lands[c] ||= { all: 0, read: 0 };
+  if (all) for (const [c, b] of Object.entries(t.by)) { const n = stars ? b.split[stars - 1] : b.count; if (n) place(alpha3[c] || c).all = n; }
+  for (const r of D.reviews) if (r.country && live(r) && (!stars || r.stars === stars)) place(r.country).read++;
+  if (land) place(land);
+  const list = Object.entries(lands).sort(([, a], [, b]) => b.all - a.all || b.read - a.read), few = everywhere || list.length < 8 || list.findIndex(([c]) => c === land) > 5 ? list : list.slice(0, 6);
+  $("filters").classList.toggle("one", !all);
+  $("filters").lastElementChild.innerHTML = `<section><h2><span>When</span></h2><div class="when">${[[0, "Any time"], [7, "Week"], [30, "Month"], [365, "Year"]].map(([n, name]) => `<button data-since="${n}" aria-pressed="${since === n}">${name}</button>`).join("")}</div></section>`
+    + (long.some(Boolean) || stars ? `<section>${head("Stars", stars, 'stars="0"')}${[5, 4, 3, 2, 1].map((n) => `<button class="pick" data-stars="${n}" aria-pressed="${stars === n}" aria-label="${n} stars: ${long[n - 1]}"><em>${n}<i>★</i></em><span class="rail">${long[n - 1] ? `<i style="width:${long[n - 1] / top * 100}%"></i>` : ""}</span>${two(long[n - 1], some[n - 1])}</button>`).join("")}</section>` : "")
+    + (!lone && list.length ? `<section>${head("App Store countries", land, 'land=""')}${few.map(([c, k]) => `<button class="pick" data-land="${esc(c)}" aria-pressed="${land === c}" ${k.read || land === c ? "" : 'disabled title="Nobody here wrote a review"'}><span>${country(c).flag}</span><span class="name">${esc(country(c).name)}</span>${two(k.all, k.read)}</button>`).join("")}${few.length < list.length ? `<button class="more" data-everywhere>${plural(list.length - few.length, "more country", "more countries")}</button>` : ""}</section>` : "");
 }
 function slide() {                                      // the lens under the chosen button
   for (const id of ["views", "order"]) { const b = $(id).querySelector('[aria-pressed="true"]'), l = $(id).querySelector(".lens"); l.style.width = b.offsetWidth + "px"; l.style.transform = `translateX(${b.offsetLeft}px)`; }
@@ -402,7 +425,7 @@ function card(r) {
   const facts = [r.version && "Version " + r.version, (r.device || "").replace(/^\S+ \((.+)\)$/, "$1"), r.android_api && android(r.android_api)].filter(Boolean).join(", ");
   const place = from ? `${from.flag} ${esc(from.name)}` : r.language ? `Phone in ${esc(tongue(r.language))}` : STORE[r.store];
   const by = { agent: "Your agent", you: "You" }[r.reply?.by] || "You", lang = esc(r.lang || r.language || "");
-  return `<article class="card ${app ? "lone" : ""} ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}" tabindex="-1">${app ? "" : icon(a)}<div>
+  return `<article class="card ${app ? "lone" : ""} ${r.status === "removed" ? "past" : ""} ${r.id === open ? "on" : ""}" data-id="${esc(r.id)}" tabindex="-1">${app ? "" : icon(a)}<div>
     <header><b>${esc(r.author || "Someone")}</b><time datetime="${esc(r.date)}" title="${dayLong(r.date)}">${day(r.date)}</time></header>
     <p class="from">${starRow(r.stars)}<span class="mark" title="${esc(a.name)} on ${onStore(r.store)}">${MARK[r.store]}</span>${place}</p>
     ${t.title ? `<h3 dir="auto">${esc(t.title)}</h3>` : ""}${t.body ? `<p class="said" dir="auto">${esc(t.body)}</p>` : ""}
@@ -412,7 +435,7 @@ function card(r) {
     ${r.issue ? `<p class="note"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a> ${r.issue.public ? "is public, so the reply can link it" : "is in a private repo, so the reply never links it"}</p>` : ""}
     ${r.reply ? `<div class="answer">${BACK}<div><p dir="auto">${esc(r.reply.text.trim())}<span>${by}${r.reply.date ? ", " + day(r.reply.date) : ""}${r.reply.state === "publishing" ? ", still being published" : ""}</span></p>${r.reply.translation ? `<p>${esc(r.reply.translation.text)}</p>` : ""}</div></div>` : ""}
     ${r.status === "changed" ? `<p class="note"><b>The rating dropped after this reply.</b> Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
-    ${r.reply ? "" : r.status === "removed" ? `<p class="note">No longer in the store</p>`
+    ${r.status === "removed" ? `<p class="note">Deleted from ${onStore(r.store)}, so it doesn't count in the ratings</p>` : r.reply ? ""
       : late ? `<p class="note">Google only takes replies here in the first 7 days. ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer">Answer it in Play Console</a>` : "Answer it in Play Console."}</p>`
       : writing === r.id ? form(r) : `<div class="turn">${r.status === "waiting" ? '<button class="main" data-write>Write a reply</button><button class="plain" data-skip>Set aside</button>' : '<span class="facts">Set aside</span><button class="plain" data-write>Write a reply</button>'}</div>`}
   </div></article>`;
@@ -440,35 +463,35 @@ function nothing() {
 /* App Store stars come as totals for each country, Google Play stars one by one */
 function totals() {
   const i = total(app, "ios"); if (shop === "android" || !i.count) return rows.length || stars || find ? "" : nothing();
-  const lands = Object.entries(i.by).sort(([, a], [, b]) => (order === "low" ? a.sum / a.count - b.sum / b.count : order === "high" ? b.sum / b.count - a.sum / a.count : 0) || b.count - a.count);
-  return `<section class="group"><h2>App Store, by country</h2><p>${rate(i)}. Apple only shares totals, without names or dates.</p><div class="lands">${lands.map(([c, b]) => `<div><span>${flag(c)}&ensp;${esc(region(c.toUpperCase()))}</span><span>${(b.sum / b.count).toFixed(1)}</span><span>${b.count.toLocaleString()}</span></div>`).join("")}</div></section>`;
+  const some = (b) => stars ? b.split[stars - 1] : b.count, lands = Object.entries(i.by).filter(([, b]) => some(b)).sort(([, a], [, b]) => (order === "low" ? a.sum / a.count - b.sum / b.count : order === "high" ? b.sum / b.count - a.sum / a.count : 0) || some(b) - some(a));
+  if (!lands.length) return "";
+  return `<section class="group"><h2>App Store, by country</h2><p>${stars ? `${plural(lands.reduce((n, [, b]) => n + some(b), 0), "person", "people")} gave ${stars} ★` : rate(i)}. Apple doesn't say who or when.</p><div class="lands">${lands.map(([c, b]) => `<div><span>${flag(c)}&ensp;${esc(region(c.toUpperCase()))}</span><span>${(b.sum / b.count).toFixed(1)}</span><span>${some(b).toLocaleString()}</span></div>`).join("")}</div></section>`;
 }
 
-/* a card to share: one app's rating on the colour of its own icon */
-let chosen = "", ground = "icon", tints = {}, ready = null;
-const isDark = (c) => c.reduce((s, v, i) => s + (v / 255) ** 2.2 * [.2126, .7152, .0722][i], 0) < .18;
-/* every card in a colour from its own icon, and no two alike if the icons allow it */
-async function mix() {
-  const found = await Promise.all(D.apps.map(async (a) => { const img = a.icon && await picture(a.icon); return [a.key, img ? hues(img) : []]; })), taken = [];
-  const apart = (x, y) => Math.min(Math.abs(x - y), 24 - Math.abs(x - y)), spread = (l) => l.filter((h, i) => l.slice(0, i).every((k) => apart(h[4], k[4]) > 2)).length;
-  const rated = (k) => total(k).count ? 0 : 1;
-  for (const [key, list] of found.sort((a, b) => rated(a[0]) - rated(b[0]) || spread(a[1]) - spread(b[1]))) {
-    const pick = list.find((h) => taken.every((k) => apart(h[4], k) > 2)) || list[0]; if (pick) taken.push(pick[4]);
-    tints[key] = pick ? pick.slice(1, 4) : [255, 179, 0];
-  }
+/* A card to share: one app or all of them, as liquid glass over the app's own artwork, or as a flat poster */
+let chosen = "", ground = "glass", tints = {}, ready = null, linked = true;
+const LINK = "github.com/apoorvdarshan/review-desk";
+function signed(g, x, y, px, fill) {                    // the GitHub mark and the link
+  g.save(); g.translate(x, y - px * .86); g.scale(px / 24, px / 24); g.fillStyle = fill; g.fill(new Path2D(document.querySelector(".links path").getAttribute("d"))); g.restore();
+  write(g, LINK, x + px * 1.4, y, px, 500, fill);
 }
+const isDark = (c) => c.reduce((s, v, i) => s + (v / 255) ** 2.2 * [.2126, .7152, .0722][i], 0) < .18;
+const rated = () => D.apps.filter((a) => total(a.key).count).sort((a, b) => total(b.key).count - total(a.key).count);
+const folder = () => `<span class="folder" aria-hidden="true">${D.apps.slice(0, 4).map(icon).join("")}</span>`;
+const subject = (key) => key === "all" ? { key, name: "All apps", t: total(""), icon: "" } : { ...D.apps.find((a) => a.key === key), t: total(key) };
 function drawDeck() {
-  if (D.apps.some((a) => !tints[a.key])) { D.apps.length && mix().then(drawDeck); return; }
-  const list = D.apps.filter((a) => (!app || a.key === app) && total(a.key).count).sort((a, b) => total(b.key).count - total(a.key).count);
+  const list = app ? rated().filter((a) => a.key === app).map((a) => a.key) : rated().length > 1 ? ["all", ...rated().map((a) => a.key)] : rated().map((a) => a.key);
   $("deck").hidden = !list.length;
-  $("deck").innerHTML = list.map((a) => {
-    const t = total(a.key), c = tints[a.key], open = `data-share="${esc(a.key)}" class="deal-in ${isDark(c) ? "dark" : ""} ${app ? "solo" : ""}" style="--c:${c}" title="Share this rating"`;
-    const stores = ["ios", "android"].map((s) => [STORE[s], total(a.key, s)]).filter(([, v]) => v.count);
-    return app ? `<button ${open}>${icon(a)}<b>${t.avg.toFixed(1)}</b><span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}</span>${stores.map(([n, v]) => `<span><strong>${v.avg.toFixed(1)}</strong>${n}, ${v.count.toLocaleString()}</span>`).join("")}<em>Share ${GIVE}</em></button>`
-      : `<button ${open}><b>${t.avg.toFixed(1)}</b><span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}</span>${GIVE}</button>`;
+  $("deck").innerHTML = list.map((key) => {
+    const a = subject(key), t = a.t, art = (key === "all" ? D.apps : [a]).filter((x) => x.icon).slice(0, 4);
+    const back = `background-image:${art.map((x) => `url('${esc(x.icon)}')`).join(",")}` + (key === "all" ? `;background-size:104px;background-position:${art.map((_, i) => `${i * 33}% 50%`).join(",")}` : "");
+    const stores = app ? ["ios", "android"].map((s) => [STORE[s], total(key, s)]).filter(([, v]) => v.count) : [];
+    return `<button data-share="${esc(key)}" class="deal-in ${app ? "solo" : ""}" title="Share this rating"><i style="${back}"></i>${key === "all" ? folder() : icon(a)}<span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}${app ? "" : GIVE}</span><b>${t.avg.toFixed(1)}</b>${stores.map(([n, v]) => `<span><strong>${v.avg.toFixed(1)}</strong>${n}, ${v.count.toLocaleString()}</span>`).join("")}${app ? `<em>Share ${GIVE}</em>` : ""}</button>`;
   }).join("");
 }
+
 const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+const large = (a) => a.icon ? picture(a.art || a.icon) : null;
 function hues(img) {                                    // the strong colours in an icon, strongest first: [weight, r, g, b, where on the wheel]
   const c = document.createElement("canvas"), n = c.width = c.height = 48, g = c.getContext("2d"); g.drawImage(img, 0, 0, n, n);
   const px = g.getImageData(0, 0, n, n).data, bins = Array.from({ length: 24 }, () => [0, 0, 0, 0]);
@@ -480,35 +503,122 @@ function hues(img) {                                    // the strong colours in
   const list = bins.map(([w, r, y, b], at) => [w, Math.round(r / w), Math.round(y / w), Math.round(b / w), at]).filter(([w]) => w > 4).sort((a, b) => b[0] - a[0]);
   return list.filter(([w]) => w > list[0][0] * .1);
 }
-async function paint() {
-  const a = D.apps.find((x) => x.key === chosen), t = total(chosen), img = a.icon && await picture(a.icon), own = tints[chosen];
-  const field = { icon: own, black: [0, 0, 0], white: [255, 255, 255] }[ground], dark = isDark(field);
-  const ink = (o = 1) => dark ? `rgba(255,255,255,${o})` : `rgba(0,0,0,${o})`, W = 1200, H = 675, c = $("sheet").querySelector("canvas"), g = c.getContext("2d");
-  const put = (text, x, y, px, w, o = 1, align = "left", tight = 0) => { g.font = `${w} ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`; g.letterSpacing = tight * px + "px"; g.fillStyle = ink(o); g.textAlign = align; g.fillText(text, x, y); };
-  c.width = W * 2; c.height = H * 2; g.scale(2, 2);
-  g.fillStyle = `rgb(${field})`; g.fillRect(0, 0, W, H);
-  g.save(); g.beginPath(); g.roundRect(64, 60, 124, 124, 28); g.clip();
-  if (img) g.drawImage(img, 64, 60, 124, 124); else { g.fillStyle = ink(); g.fillRect(64, 60, 124, 124); }
-  g.restore();
-  g.beginPath(); g.roundRect(64.5, 60.5, 123, 123, 27.500); g.strokeStyle = ink(.16); g.lineWidth = 1; g.stroke();
-  let size = 62; do put("", 0, 0, size -= 2, 720, 1, "left", -.025); while (g.measureText(a.name).width > 900);
-  put(a.name, 216, 122 + size * .36, size, 720, 1, "left", -.025);
-  put(t.avg.toFixed(1), 46, 611, 470, 780, 1, "left", -.065);
-  // five stars, the last one filled only as far as the rating goes
-  const x = 786, wide = W - 64 - x, step = wide / 5, star = (cx, cy, r) => { g.beginPath(); for (let k = 0; k < 10; k++) { const p = k % 2 ? r * .44 : r, q = Math.PI * (k / 5 - .5); g.lineTo(cx + p * Math.cos(q), cy + p * Math.sin(q)); } g.closePath(); };
-  for (const [part, o] of [[5, .2], [t.avg, 1]]) { g.save(); g.beginPath(); for (let k = 0; k < Math.ceil(part); k++) g.rect(x + k * step - 1, 270, 62 * Math.min(1, part - k), 80); g.clip(); g.fillStyle = ink(o); for (let k = 0; k < 5; k++) { star(x + k * step + 30, 313, 32); g.fill(); } g.restore(); }
-  put(plural(t.count, "rating", "ratings"), x, 414, 46, 720, 1, "left", -.02);
-  const each = ["ios", "android"].map((s) => [STORE[s], total(chosen, s)]).filter(([, v]) => v.count);
-  each.forEach(([name, v], k) => {
-    const y = 611 - (each.length - 1 - k) * 58; g.fillStyle = ink(.28); g.fillRect(x, y - 41, wide, 1.5);
-    put(name, x, y, 27, 520); put(v.avg.toFixed(1), W - 64, y, 27, 720, 1, "right"); put(v.count.toLocaleString(), W - 130, y, 27, 450, .72, "right");
-  });
-  c.setAttribute("aria-label", `${a.name}: ${rate(t)}`); $("copy").textContent = "Copy image";
-  ready = await png();                                  // made before you press Copy, so the browser allows it
-  $("which").innerHTML = D.apps.filter((x) => total(x.key).count).map((x) => `<button data-share="${esc(x.key)}" aria-pressed="${x.key === chosen}" aria-label="${esc(x.name)}" title="${esc(x.name)}">${icon(x)}</button>`).join("");
-  $("grounds").innerHTML = [["icon", `rgb(${own})`, "Colour of the icon"], ["black", "#000", "Black"], ["white", "#fff", "White"]].map(([k, v, name]) => `<button data-ground="${k}" style="--c:${v}" aria-pressed="${k === ground}" aria-label="${name}" title="${name}"></button>`).join("");
+/* every poster in a colour from its own icon, and no two alike if the icons allow it */
+async function mix() {
+  const found = await Promise.all(D.apps.map(async (a) => { const img = a.icon && await picture(a.icon); return [a.key, img ? hues(img) : []]; })), taken = [];
+  const apart = (x, y) => Math.min(Math.abs(x - y), 24 - Math.abs(x - y)), spread = (l) => l.filter((h, i) => l.slice(0, i).every((k) => apart(h[4], k[4]) > 2)).length;
+  const late = (k) => total(k).count ? 0 : 1;
+  for (const [key, list] of found.sort((a, b) => late(a[0]) - late(b[0]) || spread(a[1]) - spread(b[1]))) {
+    const pick = list.find((h) => taken.every((k) => apart(h[4], k) > 2)) || list[0]; if (pick) taken.push(pick[4]);
+    tints[key] = pick ? pick.slice(1, 4) : [255, 179, 0];
+  }
+  tints.all = [255, 179, 0];
 }
-async function share(key) { chosen = key; await paint(); if (!$("sheet").open) { $("sheet").showModal(); $("copy").focus(); } }
+
+const W = 1200, H = 675;
+const sheet2d = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+const FACE = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+function write(g, text, x, y, px, w, fill, align = "left", tight = 0) { g.font = `${w} ${px}px ${FACE}`; g.letterSpacing = tight * px + "px"; g.fillStyle = fill; g.textAlign = align; g.fillText(text, x, y); }
+function fitted(g, text, wide, px, w) { g.font = `${w} ${px}px ${FACE}`; g.letterSpacing = "0px"; while (g.measureText(text).width > wide && text.length > 3) text = text.replace(/.…?$/, "") + "…"; return text; }
+function badge(g, img, name, x, y, s) {
+  g.save(); g.beginPath(); g.roundRect(x, y, s, s, s * .225); g.clip();
+  if (img) g.drawImage(img, x, y, s, s); else { g.fillStyle = "#fff"; g.fillRect(x, y, s, s); write(g, name[0], x + s / 2, y + s * .7, s * .56, 700, "#000", "center"); }
+  g.restore(); g.beginPath(); g.roundRect(x + .5, y + .5, s - 1, s - 1, s * .225); g.strokeStyle = "rgba(255,255,255,.22)"; g.lineWidth = 1; g.stroke();
+}
+function starLine(g, x, y, r, step, avg, on, off) {     // the last star is filled only as far as the rating goes
+  for (const [part, fill] of [[5, off], [avg, on]]) {
+    g.save(); g.beginPath(); for (let k = 0; k < Math.ceil(part); k++) g.rect(x + k * step - 1, y - r - 2, (2 * r + 2) * Math.min(1, part - k), 2 * r + 4); g.clip(); g.fillStyle = fill;
+    for (let k = 0; k < 5; k++) { g.beginPath(); for (let p = 0; p < 10; p++) { const d = p % 2 ? r * .45 : r, q = Math.PI * (p / 5 - .5); g.lineTo(x + r + k * step + d * Math.cos(q), y + d * Math.sin(q)); } g.closePath(); g.fill(); }
+    g.restore();
+  }
+}
+/* the artwork: a tilted wall of the app's icon, or of all of them */
+function artwork(g, imgs) {
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  if (!imgs.length) return;
+  g.save(); g.translate(W / 2, H / 2); g.rotate(-.21);
+  const s = imgs.length > 1 ? 196 : 300, step = s + (imgs.length > 1 ? 22 : 10);
+  for (let y = -4, n = 0; y <= 4; y++) for (let x = -5; x <= 5; x++, n++) { const px = x * step + (y & 1 ? step / 2 : 0) - s / 2, py = y * step - s / 2; g.save(); g.beginPath(); g.roundRect(px, py, s, s, s * .225); g.clip(); g.drawImage(imgs[((x + 5) + (y + 4) * 3) % imgs.length], px, py, s, s); g.restore(); }
+  g.restore();
+}
+/* a thick pane: frosted and dark in the middle, clear at the rim, where it bends the artwork and catches the light */
+function pane(g, imgs, b) {
+  const sharp = sheet2d(W, H), tiny = sheet2d(W / 15, H / 15), soft = sheet2d(W, H); artwork(sharp, imgs);
+  tiny.drawImage(sharp.canvas, 0, 0, W / 15, H / 15); soft.imageSmoothingQuality = "high"; soft.filter = "blur(9px)"; soft.drawImage(tiny.canvas, -8, -8, W + 16, H + 16);
+  const S = sharp.getImageData(0, 0, W, H).data, B = soft.getImageData(0, 0, W, H).data, out = sharp.createImageData(b.w, b.h), O = out.data, rim = 44;
+  for (let j = 0, i = 0; j < b.h; j++) for (let k = 0; k < b.w; k++, i += 4) {
+    const cx = Math.min(Math.max(k + .5, b.r), b.w - b.r), cy = Math.min(Math.max(j + .5, b.r), b.h - b.r); let nx = k + .5 - cx, ny = j + .5 - cy, d = Math.hypot(nx, ny), deep = b.r - d;
+    if (!d) { const e = [k, b.w - k, j, b.h - j], m = Math.min(...e), at = e.indexOf(m); deep = m; nx = at === 0 ? -1 : at === 1 ? 1 : 0; ny = at === 2 ? -1 : at === 3 ? 1 : 0; } else { nx /= d; ny /= d; }
+    const t = Math.max(0, 1 - deep / rim), bend = t * t * t * 120, x = Math.min(W - 1, Math.max(0, Math.round(b.x + k - nx * bend))), y = Math.min(H - 1, Math.max(0, Math.round(b.y + j - ny * bend))), p = (y * W + x) * 4;
+    const clear = t * t * .85, dim = .4 + .42 * t * t, lit = (nx * -.55 + ny * -.84), shine = 255 * (.05 + (t > .9 ? (t - .9) * 5 : 0) * lit * lit + t * t * .05);
+    const m = (B[p] + B[p + 1] + B[p + 2]) / 3, calm = 1 - .5 * m / 255 * (1 - t);      // bright artwork is held back so the words stay readable
+    for (let q = 0; q < 3; q++) { const frost = m + (B[p + q] - m) * 1.45; O[i + q] = (S[p + q] * clear + frost * (1 - clear)) * dim * calm + shine; }
+    O[i + 3] = 255;
+  }
+  const lay = sheet2d(b.w, b.h); lay.putImageData(out, 0, 0);
+  g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 90; g.shadowOffsetY = 40; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); g.fillStyle = "#000"; g.fill(); g.restore();
+  g.save(); g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(lay.canvas, b.x, b.y); g.restore();
+  const e = g.createLinearGradient(b.x, b.y, b.x + b.w * .7, b.y + b.h); e.addColorStop(0, "rgba(255,255,255,.75)"); e.addColorStop(.3, "rgba(255,255,255,.16)"); e.addColorStop(.7, "rgba(255,255,255,.1)"); e.addColorStop(1, "rgba(255,255,255,.55)");
+  g.beginPath(); g.roundRect(b.x + .75, b.y + .75, b.w - 1.5, b.h - 1.5, b.r); g.strokeStyle = e; g.lineWidth = 1.5; g.stroke();
+}
+function glassCard(g, a, imgs, small) {
+  const t = a.t, b = { x: 60, y: 54, w: 1080, h: 567, r: 64 }, ink = "#fff", dim = "rgba(255,255,255,.74)", gold = "#ffc233", all = a.key === "all";
+  artwork(g, imgs); pane(g, imgs, b);
+  if (all) small.slice(0, 7).forEach((s, i) => badge(g, s.img, s.name, 116 + i * 68, 108, 58));
+  else { badge(g, small[0].img, a.name, 116, 104, 84); let px = 50; do { g.font = `720 ${--px}px ${FACE}`; } while (g.measureText(a.name).width > 360 && px > 26); write(g, a.name, 222, 146 + px * .36, px, 720, ink, "left", -.02); }
+  write(g, t.avg.toFixed(1), 104, 430, 250, 760, ink, "left", -.055);
+  starLine(g, 117, 484, 21, 47, t.avg, gold, "rgba(255,255,255,.24)");
+  write(g, plural(t.count, "rating", "ratings"), 368, 494, 29, 660, ink, "left", -.01);
+  const each = ["ios", "android"].map((s) => [STORE[s], total(all ? "" : a.key, s)]).filter(([, v]) => v.count);
+  let x = 117; for (const [name, v] of each) { write(g, v.avg.toFixed(1), x, 562, 24, 700, ink); x += g.measureText(v.avg.toFixed(1)).width + 9; write(g, name, x, 562, 24, 450, dim); x += g.measureText(name).width + 34; }
+  // right: how many of each star, then the countries
+  const L = 660, R = 1084, top = Math.max(1, ...t.split), lands = Object.entries(t.by).sort(([, p], [, q]) => q.count - p.count), y0 = lands.length ? (linked ? 120 : 128) : linked ? 200 : 236, gap = linked ? 36 : 40, head = linked ? 342 : 400, row = linked ? 47 : 53;
+  [5, 4, 3, 2, 1].forEach((n, i) => {
+    const y = y0 + i * gap, k = t.split[n - 1], wide = R - L - 118; write(g, String(n), L + 14, y + 8, 23, 600, ink, "right"); starLine(g, L + 22, y, 8.5, 0, 1, gold, gold);
+    g.fillStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.roundRect(L + 54, y - 5, wide, 10, 5); g.fill();
+    if (k) { g.fillStyle = ink; g.beginPath(); g.roundRect(L + 54, y - 5, Math.max(10, wide * k / top), 10, 5); g.fill(); }
+    write(g, k.toLocaleString(), R, y + 8, 23, 600, k ? ink : dim, "right");
+  });
+  if (linked) signed(g, L, 562, 20, dim);
+  if (!lands.length) return;
+  write(g, `Rated in ${plural(lands.length, "country", "countries")}`, L, head, 27, 680, ink, "left", -.01);
+  const wide = (R - L - 28) / 2;
+  lands.slice(0, 6).forEach(([c, v], i) => {
+    const x = L + Math.floor(i / 3) * (wide + 28), y = head + row + 3 + i % 3 * row, two = c.toUpperCase();
+    write(g, flag(c), x, y + 1, 29, 400, ink); write(g, v.count.toLocaleString(), x + wide, y, 21, 600, ink, "right");
+    const room = wide - 52 - g.measureText(v.count.toLocaleString()).width, name = region(two); write(g, fitted(g, fitted(g, name, room, 21, 450) === name ? name : tight.of(two), room, 21, 450), x + 42, y, 21, 450, dim);
+  });
+}
+function poster(g, a, img) {
+  const t = a.t, field = { icon: tints[a.key], black: [0, 0, 0], white: [255, 255, 255] }[ground], dark = isDark(field), ink = (o = 1) => dark ? `rgba(255,255,255,${o})` : `rgba(0,0,0,${o})`, x = 786, wide = W - 64 - x;
+  g.fillStyle = `rgb(${field})`; g.fillRect(0, 0, W, H);
+  if (a.key !== "all") badge(g, img, a.name, 64, 60, 124);
+  const name = a.key === "all" ? "All my apps" : a.name, left = a.key === "all" ? 64 : 216; let px = 64; do { g.font = `720 ${px -= 2}px ${FACE}`; } while (g.measureText(name).width > 900);
+  write(g, name, left, 122 + px * .36, px, 720, ink(), "left", -.025); write(g, t.avg.toFixed(1), 46, 611, 470, 780, ink(), "left", -.065);
+  starLine(g, x, 313, 30, wide / 5, t.avg, ink(), ink(.2)); write(g, plural(t.count, "rating", "ratings"), x, 414, 46, 720, ink(), "left", -.02);
+  if (linked) signed(g, x, 650, 17.5, ink(.72));
+  const each = ["ios", "android"].map((s) => [STORE[s], total(a.key === "all" ? "" : a.key, s)]).filter(([, v]) => v.count);
+  each.forEach(([n, v], k) => {
+    const y = 611 - (each.length - 1 - k) * 58; g.fillStyle = ink(.28); g.fillRect(x, y - 41, wide, 1.5);
+    write(g, n, x, y, 27, 520, ink()); write(g, v.avg.toFixed(1), W - 64, y, 27, 720, ink(), "right"); write(g, v.count.toLocaleString(), W - 130, y, 27, 450, ink(.72), "right");
+  });
+}
+async function paint() {
+  if (!tints[chosen]) await mix();
+  const a = subject(chosen), who = chosen === "all" ? [...rated(), ...D.apps.filter((x) => !total(x.key).count)] : [a], small = await Promise.all(who.map(async (x) => ({ name: x.name, img: await large(x) })));
+  const c = $("sheet").querySelector("canvas"), g = c.getContext("2d"), imgs = small.map((s) => s.img).filter(Boolean);
+  c.width = W * 2; c.height = H * 2; g.scale(2, 2);
+  if (ground === "glass") glassCard(g, a, imgs, small); else poster(g, a, small[0].img);
+  c.setAttribute("aria-label", `${a.name}: ${rate(a.t)}`); $("copy").textContent = "Copy"; $("said").textContent = "";
+  $("which").innerHTML = ["all", ...rated().map((x) => x.key)].map((k) => { const s = subject(k); return `<button data-share="${esc(k)}" aria-pressed="${k === chosen}" aria-label="${esc(s.name)}" title="${esc(s.name)}">${k === "all" ? folder() : icon(s)}</button>`; }).join("");
+  $("grounds").innerHTML = [["glass", "Glass", `background:url('${esc((a.icon ? a : who[0]).icon || "")}') center/150%`], ["icon", "Colour", `background:rgb(${tints[chosen]})`], ["black", "Black", "background:#000"], ["white", "White", "background:#fff"]].map(([k, name, css]) => `<button data-ground="${k}" style="${css}" aria-pressed="${k === ground}" aria-label="${name}" title="${name}"></button>`).join("");
+  ready = await png();                                  // made before you press Copy, so the browser allows it
+  $("more").hidden = !navigator.canShare?.({ files: [file()] });
+}
+const file = () => new File([ready], `${chosen}-rating.png`, { type: "image/png" });
+const words = () => { const a = subject(chosen), on = ["ios", "android"].filter((s) => total(chosen === "all" ? "" : chosen, s).count).map(onStore).join(" and "); return `${chosen === "all" ? "My apps are" : a.name + " is"} at ${a.t.avg.toFixed(1)} ★ from ${plural(a.t.count, "rating", "ratings")} on ${on}\n\nMade with Review desk by @apoorvdarshan${linked ? "\n" + LINK : ""}`; };
+const copy = () => navigator.clipboard.write([new ClipboardItem({ "image/png": ready })]);
+async function share(key) { chosen = key; await paint(); if (!$("sheet").open) { $("sheet").showModal(); $("post").focus(); } }
 const png = () => new Promise((ok) => $("sheet").querySelector("canvas").toBlob(ok, "image/png"));
 
 function count() {
@@ -569,13 +679,19 @@ document.addEventListener("click", async (e) => {
   else if (d.stars) { stars = stars === +d.stars ? 0 : +d.stars; render(); }
   else if ("land" in d) { land = land === d.land ? "" : d.land; render(); }
   else if ("everywhere" in d) { everywhere = true; drawFilters(); }
-  else if (b.id === "copy") { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": ready })]); b.textContent = "Copied"; } catch { b.textContent = "Couldn't copy, save it instead"; } }
-  else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(ready); a.download = `${chosen}-rating.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  else if (b.id === "copy") { try { await copy(); b.textContent = "Copied"; } catch { $("said").textContent = "Your browser didn't allow copying. Save it instead."; } }
+  else if (b.id === "save") { const a = document.createElement("a"); a.href = URL.createObjectURL(ready); a.download = file().name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  else if (b.id === "post") {                             // X can't take a picture from a link, so it goes to the clipboard first
+    let how = "The picture is copied. Paste it into your post."; try { await copy(); } catch { how = "Save the picture and add it to your post."; }
+    $("said").textContent = how; window.open("https://x.com/intent/post?text=" + encodeURIComponent(words()), "_blank", "noopener");
+  }
+  else if (b.id === "more") navigator.share({ files: [file()], text: words() }).catch(() => {});
   else if (b.id === "shut") $("sheet").close();
   else if (b.id === "sync") { try { D = await ask("/api/sync", {}); } catch {} render(true); const t = setInterval(async () => { await load(); if (!D.syncing) clearInterval(t); }, 2000); }
   else if (b.id === "theme") { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; localStorage.setItem("theme", t); }
 });
 $("sheet").addEventListener("close", () => { const c = $("sheet").querySelector("canvas"); c.width = c.height = 0; ready = null; });      // give the memory back
+$("linked").addEventListener("change", (e) => { linked = e.target.checked; paint(); });
 document.addEventListener("submit", (e) => { e.preventDefault(); drafts[writing] = $("text").value.trim(); asking = true; problem = ""; redo(writing); document.querySelector("[data-yes]").focus(); });
 document.addEventListener("input", (e) => {
   if (e.target.id === "find") { find = e.target.value.trim().toLowerCase(); clearTimeout(typing); typing = setTimeout(render, 120); }

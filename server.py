@@ -35,7 +35,7 @@ def payload():
     cfg = desk.config()
     data = desk.read_archive()
     icons = {f.stem: "/icons/" + f.name for f in desk.ICONS.glob("*.*")} if desk.ICONS.is_dir() else {}
-    apps = [{"key": a["key"], "name": a["name"], "icon": icons.get(a["key"]), "community": a.get("community"),
+    apps = [{"key": a["key"], "name": a["name"], "icon": icons.get(a["key"]), "art": icons.get("large-" + a["key"]), "community": a.get("community"),
              "stores": [s for s in ("ios", "android") if a.get(s)]} for a in cfg.get("apps", [])]
     known = {a["key"] for a in apps}
     reviews = []

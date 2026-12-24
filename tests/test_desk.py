@@ -153,7 +153,8 @@ class Desk(unittest.TestCase):
             with mock.patch.object(desk, "send", store):
                 self.fetch_ratings(CFG, 600)
             with desk.archive() as data:
-                self.assertEqual(desk.ratings(CFG, data)["shut"]["ios"], {"count": 4, "sum": 20, "by": {"us": [3, 5], "fr": [1, 5]}})
+                self.assertEqual(desk.ratings(CFG, data)["shut"]["ios"], {"count": 4, "sum": 20, "split": [0, 0, 0, 0, 4],
+                                                                               "by": {"us": [3, 5, [0, 0, 0, 0, 3]], "fr": [1, 5, [0, 0, 0, 0, 1]]}})
                 data["ratings"]["at"] = None
         self.broken = False
         with mock.patch.object(desk, "send", store):
@@ -162,6 +163,13 @@ class Desk(unittest.TestCase):
             self.fetch_ratings(CFG, 600)
             asked.assert_not_called()
             self.assertRaises(AssertionError, self.fetch_ratings, CFG, 0)      # a run that wants fresh stars gets them
+
+    def test_star_split_comes_from_the_store_page_and_waits_for_a_page_that_agrees(self):
+        with mock.patch.object(desk, "send", return_value=b'x"ratingCounts":[2,0,1,0,1]x'):
+            self.assertEqual(desk.star_split(2, "es", 4, 3.5), [1, 0, 1, 0, 2])      # the page lists 5 stars first
+            self.assertIsNone(desk.star_split(2, "es", 5, 3.4))                      # one rating newer than the page
+        with mock.patch.object(desk, "send", return_value=b"no such thing"):
+            self.assertIsNone(desk.star_split(2, "es", 4, 3.5))
 
     def test_unanswered_old_google_reviews_are_not_given_to_the_agent(self):
         self.listed("open:android", [("a", rec(date="2020-01-01T00:00:00Z"))])

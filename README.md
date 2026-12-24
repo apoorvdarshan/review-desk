@@ -6,13 +6,13 @@ Every App Store and Google Play review of all your apps on one local page: who w
 language, and the reply you gave. Star ratings without words are there too, with one total for both stores. A coding agent
 can answer the new reviews for you.
 
-![The desk in the dark theme: each app's rating on the App Store, on Google Play and in total, a coloured rating card for each app, and the reviews in columns with the reply under each](docs/desk-dark.webp)
+![The desk in the dark theme: each app's rating on the App Store, on Google Play and in total, a glass rating card for each app, and the reviews in columns with the reply under each](docs/desk-dark.webp)
 
 - **The whole history**, including Google Play reviews older than the 7 days its API lists.
 - **In your language.** Foreign reviews and replies are translated, with the original beside them.
 - **Every rating side by side**: App Store, Google Play and total for each app, including people who rated without writing
   anything. Click any number to see just those reviews.
-- **A card to share** for each app: its rating in the colour of its icon, on black or on white.
+- **A glass card to share** for one app or all of them, with the average, the stars and the top countries.
 - **One-click sorting** by newest, oldest, worst, best or longest.
 - **Filters** for app, store, time, stars and country, and a search that also covers names and translations.
 - **Light.** One plain HTML file. It only draws what you scroll to, and does nothing while nothing has changed.
@@ -107,14 +107,18 @@ The Stars only tab shows them, and an app that nobody has written about yet open
 ![The Stars only tab: Google Play ratings by number of stars, App Store ratings by country, and single Google Play ratings below](docs/stars-dark.webp)
 
 Google lists each rating with its date, phone language and app version, so this needs `reports_bucket`. Apple only shares
-totals per country, which come from the public App Store pages of 175 countries. They refresh when you press Refresh, when
+totals per country, with how many people gave each number of stars. They come from the public App Store pages of 175 countries. They refresh when you press Refresh, when
 the agent runs, and every six hours in between.
 
 ## Share your ratings
 
-Press an app's card to copy or save its rating as a picture.
+Press a card above the reviews. You get a picture of the rating behind liquid glass, or a plain poster in the colour of the
+icon, black or white. Copy it, save it, or press Share on X: the picture is copied and the post is already written, so you
+only paste and send. Untick GitHub link to leave the link to this project out of the picture and the post.
 
-<img src="docs/share.webp" width="560" alt="The shared card of a made-up app called Loaf: icon, name, a very large 4.8, stars, 94 ratings, and the App Store and Google Play ratings">
+| One app | All apps |
+|---|---|
+| ![The shared card of a made-up app called Loaf: a pane of glass over its bread icon with a very large 4.8, 94 ratings, a bar for each number of stars and the top countries](docs/share-loaf.webp) | ![The same card for all four made-up apps: 4.7 from 387 ratings in 12 countries, over a tilted wall of their icons](docs/share-all.webp) |
 
 ## Config
 

@@ -85,6 +85,18 @@ silent = {"reviews/reviews_com.example.%s_202612.csv" % app: {
     str(n): {"stars": R.choice([5] * 14 + [4] * 4 + [3, 2]), "date": at(R.randrange(200)), "language": R.choice(["en", "en", "en", "de", "es", "ja", "fr"]),
              "version": "4.%d" % R.randrange(3), "device": "oriole"} for n in range(many)} for app, many in (("tidepool", 74), ("loaf", 31), ("nightjar", 12))}
 
+
+def split(count, average):
+    """How many of each star would make this average."""
+    stars, missing = [0, 0, 0, 0, count], round(count * (5 - average))
+    while missing > 0:
+        down = min(missing, R.choice([1, 1, 1, 2, 4]))
+        stars[4], stars[4 - down], missing = stars[4] - 1, stars[4 - down] + 1, missing - down
+    return stars
+
+
+by_country = {app: {c: [n, avg, split(n, avg)] for c, (n, avg) in lands.items()} for app, lands in by_country.items()}
+
 (OUT / "icons").mkdir(parents=True, exist_ok=True)
 for key, _, colour, art, _, _ in APPS:
     (OUT / "icons" / (key + ".svg")).write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="%s"/>%s</svg>' % (colour, art))

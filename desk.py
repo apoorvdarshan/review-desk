@@ -414,6 +414,17 @@ def look_up(cfg):
 
 # ---------------------------------------------------------------- star ratings, with and without words
 
+def star_split(app_id, country, count, average):
+    """How many people gave 1, 2, 3, 4 and 5 stars, from the public store page. None if the page can't tell yet."""
+    if average == 5:
+        return [0, 0, 0, 0, count]
+    page = send("App Store", urllib.request.Request("https://apps.apple.com/%s/app/id%s" % (country, app_id),
+                                                    headers={"User-Agent": "Mozilla/5.0"}), raw=True)
+    found = re.search(rb'"ratingCounts":\[(\d+(?:,\d+){4})\]', page)
+    split = [int(n) for n in found.group(1).split(b",")][::-1] if found else []
+    return split if sum(split) == count else None
+
+
 def fetch_ratings(cfg, age):
     """Apple only shares star counts per country, on the public store pages. Asked again when the last answer is older than age seconds."""
     ids = {str(a["ios"]): a["key"] for a in cfg.get("apps", []) if a.get("ios")}
@@ -432,11 +443,23 @@ def fetch_ratings(cfg, age):
     failed = [c for c, rows in answers.items() if rows is None]
     if len(failed) == len(COUNTRIES):
         raise DeskError("The App Store's star ratings can't be refreshed right now")
-    apps = {key: {c: v for c, v in old.get("apps", {}).get(key, {}).items() if c in failed} for key in ids.values()}
+    apps, changed = {key: {c: v for c, v in old.get("apps", {}).get(key, {}).items() if c in failed} for key in ids.values()}, []
     for country, rows in answers.items():
         for r in rows or []:
             if r.get("userRatingCount") and str(r.get("trackId")) in ids:
-                apps[ids[str(r["trackId"])]][country] = [r["userRatingCount"], r["averageUserRating"]]
+                key = ids[str(r["trackId"])]
+                was = old.get("apps", {}).get(key, {}).get(country) or []
+                apps[key][country] = [r["userRatingCount"], r["averageUserRating"], was[2] if len(was) > 2 else None]
+                if was[:2] != apps[key][country][:2] or sum((was + [None])[2] or []) != r["userRatingCount"]:
+                    changed.append((r["trackId"], country, apps[key][country]))
+
+    def count(job):
+        try:
+            job[2][2] = star_split(job[0], job[1], *job[2][:2]) or job[2][2]
+        except DeskError:
+            pass                                      # the old split stays, and the next run asks again
+    with ThreadPoolExecutor(5) as pool:
+        list(pool.map(count, changed))
     with archive() as data:                           # too many gaps: keep what came and try again next time
         data["ratings"] = {"apps": apps, "at": now() if len(failed) <= len(COUNTRIES) // 10 else old.get("at")}
 
@@ -452,7 +475,7 @@ def quiet(cfg, data):
 
 
 def ratings(cfg, data):
-    """All stars per app and store, with words or not. Apple splits them "by" country, Google by number of stars ("split", from 1 up)."""
+    """All stars per app and store, with words or not. "split" is how many of each, from 1 up. Apple's also come "by" country."""
     out = {a["key"]: {s: {"count": 0, "sum": 0, "split": [0] * 5} for s in ("ios", "android") if a.get(s)} for a in cfg.get("apps", [])}
 
     def add(box, stars):
@@ -466,9 +489,10 @@ def ratings(cfg, data):
     for r in quiet(cfg, data):
         add(out[r["app"]]["android"], r["stars"])
     for key, by in ((data.get("ratings") or {}).get("apps") or {}).items():
-        total = sum(n for n, _ in by.values())
+        total = sum(v[0] for v in by.values())
         if "ios" in out.get(key, {}) and total >= out[key]["ios"]["count"]:                 # Apple's count includes the written ones
-            out[key]["ios"] = {"count": total, "sum": sum(n * avg for n, avg in by.values()), "by": by}
+            splits = [v[2] for v in by.values() if len(v) > 2 and v[2]]
+            out[key]["ios"] = {"count": total, "sum": sum(v[0] * v[1] for v in by.values()), "by": by, "split": [sum(n) for n in zip(*splits)] or [0] * 5}
     return out
 
 
@@ -505,21 +529,23 @@ def sync(cfg, age=600):
 
 
 def save_icon(app):
-    """The app's own icon: "icon" in the config, or the public App Store artwork."""
-    if any(ICONS.glob(app["key"] + ".*")) if ICONS.is_dir() else False:
+    """The app's own icon: "icon" in the config, or the public App Store artwork. A small one for the page, a large one for the card to share."""
+    have = {f.stem for f in ICONS.glob("*.*")} if ICONS.is_dir() else set()
+    todo = [(name, size) for name, size in ((app["key"], 256), ("large-" + app["key"], 1024)) if name not in have]
+    if not todo:
         return
     try:
         if app.get("icon"):
             src = Path(app["icon"]).expanduser()
-            raw, ext = src.read_bytes(), src.suffix.lower()
+            ext, fetch = src.suffix.lower(), lambda size: src.read_bytes()
         elif app.get("ios"):
-            found = send("App Store", urllib.request.Request("https://itunes.apple.com/lookup?id=" + str(app["ios"])))
-            raw = urllib.request.urlopen(found["results"][0]["artworkUrl512"].replace("512x512", "256x256"), timeout=30).read()
-            ext = ".jpg"
+            url = send("App Store", urllib.request.Request("https://itunes.apple.com/lookup?id=" + str(app["ios"])))["results"][0]["artworkUrl512"]
+            ext, fetch = ".jpg", lambda size: urllib.request.urlopen(url.replace("512x512", "%dx%d" % (size, size)), timeout=30).read()
         else:
             return
         ICONS.mkdir(parents=True, exist_ok=True)
-        (ICONS / (app["key"] + ext)).write_bytes(raw)
+        for name, size in todo:
+            (ICONS / (name + ext)).write_bytes(fetch(size))
     except (DeskError, OSError, LookupError):
         pass                                          # the page draws a letter instead
 
