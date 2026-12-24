@@ -6,7 +6,7 @@ Every App Store and Google Play review of all your apps on one local page: who w
 language, and the reply you gave. Star ratings without words are there too, with one total for both stores. A coding agent
 can answer the new reviews for you.
 
-![The desk in the dark theme: a glass panel with each app's rating on the App Store, on Google Play and in total, next to the reviews with the reply under each](docs/desk-dark.png)
+![The desk in the dark theme: a glass panel with each app's rating on the App Store, on Google Play and in total, next to the reviews with the reply under each](docs/desk-dark.webp)
 
 - **The whole history**, including Google Play reviews older than the 7 days its API lists.
 - **In your language.** Foreign reviews and replies are translated, with the original beside them.
@@ -95,7 +95,7 @@ in when the page knows them, and it won't post while any are left.
 
 | Light theme, a translated review | Phone |
 |---|---|
-| ![Japanese reviews in the light theme: the translation, the original under it, and the reply with its own translation](docs/translated-light.png) | <img src="docs/phone.png" width="240" alt="The page at phone width"> |
+| ![Japanese reviews in the light theme: the translation, the original under it, and the reply with its own translation](docs/translated-light.webp) | <img src="docs/phone.webp" width="240" alt="The page at phone width"> |
 
 `J` and `K` move between reviews and `/` searches.
 
@@ -103,7 +103,7 @@ in when the page knows them, and it won't post while any are left.
 
 The Stars only tab shows them, and an app that nobody has written about yet opens there by itself.
 
-![The Stars only tab: Google Play ratings by number of stars, App Store ratings by country, and single Google Play ratings below](docs/stars-dark.png)
+![The Stars only tab: Google Play ratings by number of stars, App Store ratings by country, and single Google Play ratings below](docs/stars-dark.webp)
 
 Google lists each rating with its date, phone language and app version, so this needs `reports_bucket`. Apple only shares
 totals per country, which come from the public App Store pages of 175 countries. They refresh when you press Refresh, when
@@ -113,7 +113,7 @@ the agent runs, and every six hours in between.
 
 Share makes a picture of all apps or one app, ready to copy or save.
 
-<img src="docs/share.png" width="560" alt="The shared picture: the total, App Store and Google Play ratings on top and one row per app below, with made-up apps">
+<img src="docs/share.webp" width="560" alt="The shared picture: the total, App Store and Google Play ratings on top and one row per app below, with made-up apps">
 
 ## Config
 
