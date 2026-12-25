@@ -54,8 +54,11 @@ def payload():
             "synced": max(data["synced"].values(), default=None), "syncing": syncing.locked()}
 
 
-def run_sync(age=600):
-    if not syncing.acquire(blocking=False):
+STARS_AGE = 6 * 3600 - 300                            # App Store stars (175 countries) every six hours, new reviews every time
+
+
+def run_sync(age=600, wait=False):
+    if not syncing.acquire(blocking=wait):
         return
     try:
         desk.sync(desk.config(), age)
@@ -73,7 +76,7 @@ def keep_synced():
         except desk.DeskError:
             minutes = 0
         if minutes:
-            run_sync(6 * 3600 - 300)                  # new reviews every time, App Store stars (175 countries) every six hours
+            run_sync(STARS_AGE)
         time.sleep(max(minutes, 5) * 60)
 
 
@@ -124,7 +127,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 65536)) or b"{}")
             path = urlsplit(self.path).path
-            if path == "/api/sync":
+            if path == "/api/sync" and body.get("wait"):          # for a scheduled job: answers once the new reviews are in
+                run_sync(STARS_AGE, wait=True)
+            elif path == "/api/sync":
                 threading.Thread(target=run_sync, daemon=True).start()
                 time.sleep(.2)
             elif path == "/api/reply":
