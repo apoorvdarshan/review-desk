@@ -89,7 +89,8 @@ What it does with each review:
 
 `desk.py` enforces the important parts itself, so a confused agent can't get around them. It refuses to overwrite a
 reply, to link a private repository, to open a second issue for the same review, to name the reviewer in an issue, and to
-promise dates or "free forever". A reply that an agent writes may only link your community, your site, your public issues
+promise dates or "free forever". It also refuses replies that read alike: the same opening as one of the last five, five words
+in a row from the last thirty, or stock support lines. A reply that an agent writes may only link your community, your site, your public issues
 and store support.
 
 Change [`prompts/daily.md`](https://github.com/apoorvdarshan/review-desk/blob/main/prompts/daily.md) to fit how you work. It's written to be edited.

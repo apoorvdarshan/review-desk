@@ -61,6 +61,8 @@ AGENT_RULES = [
     (r"free forever|forever free|always (be )?free", "promises the app stays free"),
     (r"\b5[- ]?stars?\b|\bfive[- ]stars?\b|(change|update|raise|edit) your (rating|review)", "asks about the rating"),
     (r"\b(next|this) (week|month)\b|\btomorrow\b|\b(in|within) \d+ (hours?|days?|weeks?)\b", "promises a date"),
+    (r"\bwe (really |truly )?(appreciate|value)\b|\bvalued (user|customer)|\bdear (user|customer)|(do not|don['\u2019]t) hesitate"
+     r"|thank(s| you) for (your|the) (\w+ )?(feedback|review|rating|support)\b", "sounds like a template"),
 ]
 _tokens = {}
 
@@ -606,6 +608,28 @@ def links_in(text):
     return [re.sub(r"^https?://(www\.)?", "", l).rstrip(".,!?/") for l in found]
 
 
+def recent(data, skip=None):
+    """What the agent wrote lately, newest first, for every app: people read these next to each other."""
+    sent = [(r["reply"].get("sent") or "", r["reply"]["text"]) for rid, r in data["reviews"].items()
+            if rid != skip and (r.get("reply") or {}).get("by") == "agent"]
+    return [text for _, text in sorted(sent, key=lambda x: when(x[0]).timestamp() if x[0] else 0, reverse=True)]
+
+
+def echoes(text, earlier):
+    """Why a reply would look copy-pasted next to the earlier ones: the same first words, or five words in a row again."""
+    def words(t):
+        return re.findall(r"[^\W_]+(?:['\u2019][^\W_]+)*", re.sub(r"\S+\.\w+/\S*", " ", t.lower()))
+    mine, bad = words(text), []
+    old = [words(t) for t in earlier[:30]]
+    if len(mine) > 1 and any(mine[:2] == o[:2] for o in old[:5]):
+        bad.append('starts with "%s" like one of the last five replies' % " ".join(mine[:2]))
+    used = {tuple(o[i:i + 5]) for o in old for i in range(len(o) - 4)}
+    same = next((mine[i:i + 5] for i in range(len(mine) - 4) if tuple(mine[i:i + 5]) in used), None)
+    if same or mine in old:
+        bad.append('repeats "%s" from an earlier reply' % " ".join(same or mine))
+    return bad
+
+
 def problems(app, store, text, agent):
     bad = []
     if not text:
@@ -649,6 +673,8 @@ def post_reply(cfg, rid, text, by, dry=False):
     app, store, _ = locate(cfg, rid)
     text = text.strip()
     bad = problems(app, store, text, by == "agent")
+    if by == "agent":
+        bad += echoes(text, recent(read_archive(), rid))
     if bad:
         raise DeskError("Refused, the reply " + "; ".join(bad))
     if cfg.get("demo"):
@@ -746,14 +772,16 @@ def too_late(store, rec):
 
 def pending(cfg):
     apps = {a["key"]: a for a in cfg.get("apps", [])}
-    out = []
-    for rid, rec in read_archive()["reviews"].items():
+    out, data = [], read_archive()
+    lately = recent(data)[:10]
+    for rid, rec in data["reviews"].items():
         key, store, _ = rid.split(":", 2)
         if key in apps and (status(rec) == "changed" or status(rec) == "waiting" and not too_late(store, rec)):
             app = apps[key]
             out.append({"id": rid, "needs": "a reply" if status(rec) == "waiting" else "a look: edited down after your reply",
                         "app": app["name"], "store": STORE_NAME[store], "community": app.get("community"),
                         "repo": app.get("repo"), "facts": app.get("facts"), "voice": app.get("voice") or cfg.get("voice"),
+                        "recent": lately,
                         **{k: rec.get(k) for k in ("stars", "title", "body", "country", "language", "version", "device",
                                                    "android_api", "date", "issue", "reply") if rec.get(k)}})
     return sorted(out, key=lambda r: r["date"])

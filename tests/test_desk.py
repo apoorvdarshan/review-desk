@@ -83,6 +83,19 @@ class Desk(unittest.TestCase):
                      "Please update your rating discord.gg/abc", "See evil.com discord.gg/abc", "x" * 340 + " discord.gg/abc"):
             self.assertTrue(desk.problems(OPEN, "android", text, True), text)
         self.assertTrue(desk.problems(SHUT, "ios", "Join our Discord", True))
+        self.assertTrue(desk.problems(SHUT, "ios", "Thank you for your kind review!", True))
+
+    def test_replies_that_read_alike_are_refused(self):
+        first = "Coming from a paper diary is a big jump, Robin. Tell me what you would add next!"
+        self.listed("shut:ios", [("1", rec()), ("2", rec()), ("3", rec())])
+        desk.post_reply(CFG, "shut:ios:1", first, "agent")
+        for text, why in ((first, "repeats"), ("Ha! So please tell me what you would add next.", "repeats"), ("Coming from Berlin? Hello!", "starts with")):
+            with self.assertRaisesRegex(desk.DeskError, why):
+                desk.post_reply(CFG, "shut:ios:2", text, "agent")
+        self.assertEqual(desk.pending(CFG)[0]["recent"], [first])
+        desk.post_reply(CFG, "shut:ios:2", "The barcode trick took me weeks, so this made me smile.", "agent")
+        desk.post_reply(CFG, "shut:ios:3", first, "you")          # your own words are never judged
+        self.assertEqual(len(self.sent), 3)
 
     def test_google_reviews_outlive_the_seven_days(self):
         self.listed("open:android", [("a", rec())])
