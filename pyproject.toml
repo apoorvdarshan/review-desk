@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "review-desk"
-version = "1.0.1"
+version = "1.0.2"
 description = "Every App Store and Google Play review of your apps on one page on your computer: translated, with replies, and an agent that answers new ones."
 readme = "README.md"
 license = "MIT"
