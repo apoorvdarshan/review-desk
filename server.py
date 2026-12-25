@@ -26,6 +26,7 @@ STATIC = {"/logo.svg": HERE / "icons/logo.svg", "/favicon.svg": HERE / "icons/fa
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 syncing = threading.Lock()
+ready = {}                                            # the last answer, kept until something changes
 
 
 def stamp():
@@ -111,7 +112,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_response(304)
                 return self.end_headers()
             try:
-                return self.reply(200, payload(), tag=tag)
+                if ready.get("tag") != tag:
+                    ready.update(tag=tag, body=json.dumps(payload(), ensure_ascii=False).encode())
+                return self.reply(200, ready["body"], tag=tag)
             except desk.DeskError as e:
                 return self.reply(200, {"setup": str(e)})
         file = STATIC.get("/favicon.svg" if path == "/favicon.ico" else path)

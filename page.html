@@ -11,8 +11,11 @@
     var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   })();
+  var first = fetch("/api/reviews");                      // asked for before the page is even read
+  first.catch(function () {});
 </script>
 <style>
+  /* macOS keeps every size and weight of the system font in memory by itself: stay with 12, 13, 14.5 and 16 px, 400, 600 and 700. */
   /* Flat page, no boxes. Colour belongs to the app icons and the stars. Glass is only for the two controls that float over the reviews. */
   :root {
     --page: #fff; --ink: #000; --soft: #333; --quiet: #696969; --turned: #fff;
@@ -45,7 +48,7 @@
   #board { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 14px 0 10px; }
   .brand { display: flex; align-items: center; gap: 9px; padding: 0 4px 14px 8px; }
   .brand img { width: 30px; height: 30px; }
-  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; margin-right: auto; }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin-right: auto; }
   .tool { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--quiet); flex: none; }
   .tool:hover { background: var(--fill); color: var(--ink); }
   .tool svg { width: 17px; height: 17px; }
@@ -55,9 +58,9 @@
   .score { display: grid; grid-template-columns: minmax(0, 1fr) 66px 78px 54px; align-items: stretch; border-radius: 9px; }
   .score > button { min-height: 44px; border-radius: 7px; }
   .score > .num { text-align: right; padding-right: 8px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .num b { display: block; font-size: 15px; font-weight: 500; }
+  .num b { display: block; font-size: 14.5px; font-weight: 400; }
   .num small { font-size: 12px; color: var(--quiet); }
-  .num.sum b { font-weight: 750; font-size: 16px; }
+  .num.sum b { font-weight: 700; font-size: 16px; }
   .score > button:disabled { cursor: default; }
   .score:not(.heads):hover { background: var(--fill); }
   .score.on, .score.on:hover { background: var(--press); }
@@ -74,12 +77,12 @@
   /* filters */
   #filters { margin-top: 18px; }
   #filters > summary { display: none; }
-  #filters h2 { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--quiet); display: grid; grid-template-columns: minmax(0, 1fr) 40px 52px; padding: 0 8px 3px; }
+  #filters h2 { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--quiet); display: grid; grid-template-columns: minmax(0, 1fr) 40px 52px; padding: 0 8px 3px; }
   #filters h2 span + span { text-align: right; }
   #filters h2 button { color: var(--ink); margin-left: 9px; }
   #filters h2 button:hover, .more:hover { text-decoration: underline; }
   #filters section + section { margin-top: 14px; }
-  .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr) 30px 42px; gap: 10px; align-items: center; width: 100%; height: 25px; padding: 0 8px; border-radius: 6px; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .pick { display: grid; grid-template-columns: 24px minmax(0, 1fr) 30px 42px; gap: 10px; align-items: center; width: 100%; height: 25px; padding: 0 8px; border-radius: 6px; font-variant-numeric: tabular-nums; font-size: 14.5px; }
   .one .pick { grid-template-columns: 24px minmax(0, 1fr) 42px; } #filters.one h2 { grid-template-columns: minmax(0, 1fr) 52px; }
   .pick:disabled { cursor: default; }
   .pick:enabled:hover { background: var(--fill); }
@@ -89,10 +92,10 @@
   .pick em { font-style: normal; white-space: nowrap; } .pick em i { font-style: normal; color: var(--star); font-size: 12px; margin-left: 2px; }
   .rail { height: 6px; border-radius: 3px; background: var(--fill); } .pick:enabled:hover .rail, .pick[aria-pressed="true"] .rail { background: var(--line); }
   .rail i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--ink); }
-  .when { display: flex; gap: 2px; padding: 0 2px; } .when button { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 13.5px; color: var(--soft); } .when button:hover { background: var(--fill); } .when [aria-pressed="true"] { background: var(--press); color: var(--ink); font-weight: 600; }
+  .when { display: flex; gap: 2px; padding: 0 2px; } .when button { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 13px; color: var(--soft); } .when button:hover { background: var(--fill); } .when [aria-pressed="true"] { background: var(--press); color: var(--ink); font-weight: 600; }
   .more { font-size: 13px; color: var(--quiet); padding: 4px 8px; }
   .links { display: flex; gap: 16px; padding: 10px 8px 0; }
-  .links a { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); text-decoration: none; font-size: 12.5px; }
+  .links a { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); text-decoration: none; font-size: 12px; }
   .links a:hover { color: var(--ink); }
   .links svg { width: 13px; height: 13px; flex: none; }
 
@@ -100,7 +103,8 @@
   main { min-width: 0; padding-top: 12px; container-type: inline-size; }
   main::before { content: ""; display: block; position: sticky; top: 0; z-index: 4; height: 66px; margin: -12px 0 -54px; pointer-events: none; background: linear-gradient(var(--page) 25%, transparent); }
   #bar { position: sticky; top: 12px; z-index: 5; display: flex; gap: 10px; justify-content: space-between; margin-left: -4px; pointer-events: none; }
-  .glass { pointer-events: auto; border-radius: 20px; background: var(--pane); box-shadow: var(--shine); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  .glass { pointer-events: auto; border-radius: 20px; background: var(--pane); box-shadow: var(--shine); }
+  .over .glass { -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }      /* only while reviews are under it: a live blur costs memory */
   .tabs { position: relative; display: flex; flex: none; padding: 3px; }
   .tabs button { position: relative; height: 34px; padding: 0 12px; border-radius: 17px; white-space: nowrap; color: var(--soft); }
   .tabs button:hover { color: var(--ink); }
@@ -114,19 +118,19 @@
   /* one card for each app: a slice of its own artwork behind dark glass. Press it to share it */
   #deck { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; border-radius: 22px; scrollbar-width: none; }
   .deal-in { flex: 1 0 auto; width: 204px; height: 80px; border-radius: 22px; padding: 0 16px 0 15px; display: flex; align-items: center; gap: 12px; color: #fff; background: #000; position: relative; overflow: hidden; isolation: isolate; text-align: left; }
-  .deal-in > i { position: absolute; inset: -14px; z-index: -2; background-size: 118%; background-position: 50%; background-repeat: no-repeat; filter: blur(9px) saturate(1.5); }
+  .deal-in > i { position: absolute; inset: -14px; z-index: -2; background: 50% / 100% 100% no-repeat; }
   .deal-in::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.52)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.17), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(255,255,255,.2), inset 0 0 18px rgba(255,255,255,.13); }
   .deal-in:hover::before { background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.4)); }
   .deal-in > .app, .deal-in > .folder { width: 46px; height: 46px; border-radius: 11px; }
   .deal-in > .folder { background: rgba(255,255,255,.2); padding: 6px; gap: 3px; } .deal-in .folder .app { width: 15.5px; height: 15.5px; border-radius: 4px; }
-  .deal-in > span:not(.folder, .app) { min-width: 0; line-height: 1.35; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.86); white-space: nowrap; }
-  .deal-in strong { display: block; font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: #fff; overflow: hidden; text-overflow: ellipsis; }
+  .deal-in > span:not(.folder, .app) { min-width: 0; line-height: 1.35; font-size: 13px; font-weight: 400; color: rgba(255,255,255,.86); white-space: nowrap; }
+  .deal-in strong { display: block; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; color: #fff; overflow: hidden; text-overflow: ellipsis; }
   .deal-in > span svg { width: 13px; height: 13px; display: inline-block; vertical-align: -2px; margin-left: 6px; opacity: .8; }
-  .deal-in > b { margin-left: auto; font-size: 40px; line-height: 1; font-weight: 760; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+  .deal-in > b { margin-left: auto; font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
   .deal-in.solo { gap: 14px; } .deal-in.solo > b { margin-left: 26px; font-size: 48px; } .deal-in.solo > b ~ span { margin-left: 22px; }
-  .deal-in.solo > em { margin-left: auto; font-style: normal; font-weight: 650; display: flex; align-items: center; gap: 8px; } .solo em svg { width: 16px; height: 16px; }
+  .deal-in.solo > em { margin-left: auto; font-style: normal; font-weight: 600; display: flex; align-items: center; gap: 8px; } .solo em svg { width: 16px; height: 16px; }
 
-  @container (max-width: 1190px) { .deal-in:not(.solo) { width: 186px; height: 68px; gap: 9px; padding: 0 12px 0 11px; border-radius: 19px; } .deal-in:not(.solo) > .app, .deal-in:not(.solo) > .folder { width: 36px; height: 36px; border-radius: 9px; } .deal-in:not(.solo) > .folder { padding: 4px; gap: 2px; } .deal-in:not(.solo) .folder .app { width: 13px; height: 13px; } .deal-in:not(.solo) > b { font-size: 30px; } .deal-in:not(.solo) > span svg { display: none; } .deal-in:not(.solo) strong { font-size: 14px; } }
+  @container (max-width: 1190px) { .deal-in:not(.solo) { width: 186px; height: 68px; gap: 7px; padding: 0 12px 0 11px; border-radius: 19px; } .deal-in:not(.solo) > .app, .deal-in:not(.solo) > .folder { width: 36px; height: 36px; border-radius: 9px; } .deal-in:not(.solo) > .folder { padding: 4px; gap: 2px; } .deal-in:not(.solo) .folder .app { width: 13px; height: 13px; } .deal-in:not(.solo) > b { font-size: 30px; } .deal-in:not(.solo) > span svg { display: none; } .deal-in:not(.solo) strong { font-size: 14.5px; } }
 
   /* the reviews: plain columns, like a newspaper */
   #feed { padding-top: 6px; }
@@ -137,21 +141,21 @@
   .past header, .past .from, .past h3, .past .said, .past .answer { opacity: .5; }
   .card .app { margin-top: 2px; }
   .card header { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; line-height: 1.3; }
-  .card header b { font-weight: 650; overflow-wrap: anywhere; }
+  .card header b { font-weight: 600; overflow-wrap: anywhere; }
   .card time { color: var(--quiet); font-size: 13px; white-space: nowrap; }
   .from { display: flex; gap: 6px; align-items: center; color: var(--quiet); font-size: 13px; line-height: 1.4; }
   .from .stars { margin-right: 3px; }
   .mark svg { width: 12px; height: 12px; }
-  .card h3 { font-size: 15.5px; line-height: 1.32; font-weight: 700; letter-spacing: -.008em; margin-top: 8px; overflow-wrap: anywhere; }
-  .said { margin-top: 7px; font-size: 15px; line-height: 1.47; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .card h3 { font-size: 16px; line-height: 1.32; font-weight: 700; letter-spacing: -.008em; margin-top: 8px; overflow-wrap: anywhere; }
+  .said { margin-top: 7px; font-size: 14.5px; line-height: 1.47; white-space: pre-wrap; overflow-wrap: anywhere; }
   h3 + .said { margin-top: 2px; }
   .facts { margin-top: 5px; color: var(--quiet); font-size: 13px; }
-  details { margin-top: 5px; color: var(--soft); font-size: 14px; }
+  details { margin-top: 5px; color: var(--soft); font-size: 14.5px; }
   summary { cursor: pointer; color: var(--quiet); font-size: 13px; width: fit-content; }
   summary:hover { color: var(--ink); }
   details p { white-space: pre-wrap; margin-top: 5px; overflow-wrap: anywhere; }
-  .note { margin-top: 8px; color: var(--soft); font-size: 14px; }
-  .note a { font-weight: 620; color: var(--ink); text-underline-offset: 3px; }
+  .note { margin-top: 8px; color: var(--soft); font-size: 14.5px; }
+  .note a { font-weight: 600; color: var(--ink); text-underline-offset: 3px; }
   .answer { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; margin-top: 9px; font-size: 14.5px; line-height: 1.42; color: var(--soft); }
   .answer > svg { width: 14px; height: 14px; margin-top: 3px; color: var(--quiet); }
   .answer p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -159,17 +163,17 @@
   .answer span { color: var(--quiet); font-size: 13px; margin-left: 5px; white-space: normal; }
   .turn { display: flex; gap: 4px; align-items: center; margin-top: 11px; }
   .turn .facts { margin: 0; }
-  .main { background: var(--ink); color: var(--turned); border-radius: 8px; padding: 6px 13px; font-weight: 620; }
+  .main { background: var(--ink); color: var(--turned); border-radius: 8px; padding: 6px 13px; font-weight: 600; }
   .main:hover { opacity: .85; }
   .main:disabled { opacity: .35; cursor: default; }
   .plain { color: var(--soft); border-radius: 8px; padding: 6px 11px; }
   .plain:hover { background: var(--fill); color: var(--ink); }
   form { margin-top: 12px; }
-  form label { font-weight: 620; display: block; margin-bottom: 6px; }
+  form label { font-weight: 600; display: block; margin-bottom: 6px; }
   .starters { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 8px; }
-  .starters button { font-size: 13.5px; color: var(--quiet); text-decoration: underline; text-decoration-color: var(--press); text-underline-offset: 4px; }
+  .starters button { font-size: 13px; color: var(--quiet); text-decoration: underline; text-decoration-color: var(--press); text-underline-offset: 4px; }
   .starters button:hover { color: var(--ink); }
-  textarea { width: 100%; min-height: 104px; resize: vertical; border: 0; background: var(--fill); border-radius: 9px; padding: 10px 12px; font-size: 15px; line-height: 1.47; display: block; }
+  textarea { width: 100%; min-height: 104px; resize: vertical; border: 0; background: var(--fill); border-radius: 9px; padding: 10px 12px; font-size: 14.5px; line-height: 1.47; display: block; }
   .send { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .count { margin-right: auto; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
   .count.over { color: var(--bad); font-weight: 700; }
@@ -180,7 +184,7 @@
   /* stars without words */
   .group { padding-top: 14px; }
   .group + .group { padding-top: 30px; }
-  .group h2 { font-size: 17px; letter-spacing: -.015em; }
+  .group h2 { font-size: 16px; letter-spacing: -.015em; }
   .group > p { color: var(--quiet); margin-bottom: 8px; }
   .lands, .taps { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); column-gap: 44px; font-variant-numeric: tabular-nums; }
   .taps { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
@@ -215,7 +219,7 @@
     #side { overflow: visible; margin: 0; padding: 0; }
     .score { grid-template-columns: minmax(0, 1fr) 20% 20% 16%; }
     #filters { margin-top: 10px; }
-    #filters > summary { display: list-item; padding: 6px 8px; font-size: 14px; }
+    #filters > summary { display: list-item; padding: 6px 8px; font-size: 14.5px; }
     #filters > div { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 6px; } #filters section + section { margin: 0; }
     .links { order: 9; }
   }
@@ -224,13 +228,13 @@
     .score { grid-template-columns: minmax(0, 1fr) 60px 74px 50px; margin: 0 -6px; }
     .app-name { gap: 8px; padding-left: 6px; }
     #bar { position: static; flex-wrap: wrap; margin: 0 -4px; gap: 8px; } main::before { display: none; }
-    .tabs { flex: 1 0 100%; } .tabs button { flex: 1 1 auto; padding: 0 6px; text-align: center; font-size: 13.5px; }
+    .tabs { flex: 1 0 100%; } .tabs button { flex: 1 1 auto; padding: 0 6px; text-align: center; font-size: 13px; }
     #deck .deal-in { width: 214px; } #deck { margin: 12px -14px 0; padding: 0 14px; border-radius: 0; } .deal-in { width: 214px; } .deal-in.solo > b ~ span { display: none; } .deal-in.solo > b { margin-left: 8px; font-size: 40px; }
     #find { flex: 1 0 100%; font-size: 16px; } textarea { font-size: 16px; }
     .deal { flex-wrap: wrap; }
   }
   @media (prefers-reduced-motion: no-preference) { .tabs .lens { transition: transform .32s cubic-bezier(.3, 1.2, .45, 1), width .25s ease-out; } }
-  @media (prefers-reduced-transparency: reduce) { .glass { background: var(--fill); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  @media (prefers-reduced-transparency: reduce) { .glass, .over .glass { background: var(--fill); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 </style>
 <body>
 <aside id="board" aria-label="Ratings by app and store">
@@ -262,6 +266,7 @@
 </dialog>
 <script>
 const $ = (id) => document.getElementById(id);
+const put = (el, html) => el.was !== html && (el.innerHTML = el.was = html, true);      // draw only what changed
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const GIVE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v6.500A2.500 2.500 0 0 0 7.500 21h9a2.500 2.500 0 0 0 2.500-2.500V12"/></svg>';
 const BACK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v4.500A3.500 3.500 0 0 0 6.500 10H13M10 6.500 13.500 10 10 13.500"/></svg>';
@@ -347,8 +352,8 @@ function drawBoard() {
     const n = D.reviews.filter((r) => (!a.key || r.app === a.key) && needs(r)).length;
     return `<div class="score ${app === a.key ? "on" : ""} ${app === a.key && shop ? "part" : ""}"><button class="app-name" data-app="${esc(a.key)}" data-shop="" tabindex="-1">${glyph}<span>${esc(a.name)}${n ? `<span class="due" title="Need a reply">${n}</span>` : ""}</span></button>${cell(a, "ios")}${cell(a, "android")}${cell(a, "")}</div>`;
   };
-  $("scores").innerHTML = `<div class="score heads"><span></span><button class="${shop === "ios" ? "on" : ""}" data-app="" data-shop="ios" tabindex="-1">App Store</button><button class="${shop === "android" ? "on" : ""}" data-app="" data-shop="android" tabindex="-1">Google Play</button><button class="sum" data-app="" data-shop="" tabindex="-1">Total</button></div>`
-    + line({ key: "", name: "All apps", stores: ["ios", "android"] }, `<span class="folder" aria-hidden="true">${D.apps.slice(0, 4).map(icon).join("")}</span>`) + D.apps.map((a) => line(a, icon(a))).join("");
+  put($("scores"), `<div class="score heads"><span></span><button class="${shop === "ios" ? "on" : ""}" data-app="" data-shop="ios" tabindex="-1">App Store</button><button class="${shop === "android" ? "on" : ""}" data-app="" data-shop="android" tabindex="-1">Google Play</button><button class="sum" data-app="" data-shop="" tabindex="-1">Total</button></div>`
+    + line({ key: "", name: "All apps", stores: ["ios", "android"] }, `<span class="folder" aria-hidden="true">${D.apps.slice(0, 4).map(icon).join("")}</span>`) + D.apps.map((a) => line(a, icon(a))).join(""));
 }
 
 function drawBar() {
@@ -378,9 +383,9 @@ function drawFilters() {
   if (land) place(land);
   const list = Object.entries(lands).sort(([, a], [, b]) => b.all - a.all || b.read - a.read), few = everywhere || list.length < 8 || list.findIndex(([c]) => c === land) > 5 ? list : list.slice(0, 6);
   $("filters").classList.toggle("one", !all);
-  $("filters").lastElementChild.innerHTML = `<section><h2><span>When</span></h2><div class="when">${[[0, "Any time"], [7, "Week"], [30, "Month"], [365, "Year"]].map(([n, name]) => `<button data-since="${n}" aria-pressed="${since === n}">${name}</button>`).join("")}</div></section>`
+  put($("filters").lastElementChild, `<section><h2><span>When</span></h2><div class="when">${[[0, "Any time"], [7, "Week"], [30, "Month"], [365, "Year"]].map(([n, name]) => `<button data-since="${n}" aria-pressed="${since === n}">${name}</button>`).join("")}</div></section>`
     + (long.some(Boolean) || stars ? `<section>${head("Stars", stars, 'stars="0"')}${[5, 4, 3, 2, 1].map((n) => `<button class="pick" data-stars="${n}" aria-pressed="${stars === n}" aria-label="${n} stars: ${long[n - 1]}"><em>${n}<i>★</i></em><span class="rail">${long[n - 1] ? `<i style="width:${long[n - 1] / top * 100}%"></i>` : ""}</span>${two(long[n - 1], some[n - 1])}</button>`).join("")}</section>` : "")
-    + (!lone && list.length ? `<section>${head("App Store countries", land, 'land=""')}${few.map(([c, k]) => `<button class="pick" data-land="${esc(c)}" aria-pressed="${land === c}" ${k.read || land === c ? "" : 'disabled title="Nobody here wrote a review"'}><span>${country(c).flag}</span><span class="name">${esc(country(c).name)}</span>${two(k.all, k.read)}</button>`).join("")}${few.length < list.length ? `<button class="more" data-everywhere>${plural(list.length - few.length, "more country", "more countries")}</button>` : ""}</section>` : "");
+    + (!lone && list.length ? `<section>${head("App Store countries", land, 'land=""')}${few.map(([c, k]) => `<button class="pick" data-land="${esc(c)}" aria-pressed="${land === c}" ${k.read || land === c ? "" : 'disabled title="Nobody here wrote a review"'}><span>${country(c).flag}</span><span class="name">${esc(country(c).name)}</span>${two(k.all, k.read)}</button>`).join("")}${few.length < list.length ? `<button class="more" data-everywhere>${plural(list.length - few.length, "more country", "more countries")}</button>` : ""}</section>` : ""));
 }
 function slide() {                                      // the lens under the chosen button
   for (const id of ["views", "order"]) { const b = $(id).querySelector('[aria-pressed="true"]'), l = $(id).querySelector(".lens"); l.style.width = b.offsetWidth + "px"; l.style.transform = `translateX(${b.offsetLeft}px)`; }
@@ -397,6 +402,7 @@ function drawFeed(stay) {
   $("feed").innerHTML = (trouble.length ? `<p class="note">${trouble.map(esc).join("<br>")}</p>` : "") + (lone ? totals() : "") + (rows.length || lone ? "" : nothing());
   more(enough);
   scrollTo(0, stay ? y : 0);
+  end.unobserve($("end")); end.observe($("end"));        // look again at how far the end is, now that the page has changed
   count();
   if (caret && $("text")) { $("text").focus({ preventScroll: true }); $("text").setSelectionRange(...caret); }
 }
@@ -406,12 +412,19 @@ function more(n) {
     $("feed").insertAdjacentHTML("beforeend", lone ? `<section class="group"><h2>Google Play, one by one</h2><p>${plural(rows.length, "person", "people")} tapped stars without writing anything</p><div class="taps"></div></section>` : `<div class="wall">${"<div></div>".repeat(columns())}</div>`);
     const box = $("feed").querySelector(".taps, .wall"); walls = (lone ? [box] : [...box.children]).map((el) => ({ el, tall: 0 }));
   }
-  const parts = walls.map(() => ""), wide = walls[0]?.el.clientWidth || 400;
+  const parts = walls.map(() => document.createDocumentFragment()), wide = walls[0]?.el.clientWidth || 400;
   for (const r of rows.slice(drawn, drawn += n)) {
     const at = walls.reduce((best, w, i) => w.tall < walls[best].tall ? i : best, 0);        // the shorter column gets the next one
-    parts[at] += lone ? tap(r) : card(r); walls[at].tall += lone ? 0 : guess(r, wide);
+    parts[at].append(made(r, lone ? tap(r) : card(r))); walls[at].tall += lone ? 0 : guess(r, wide);
   }
-  parts.forEach((html, i) => html && walls[i].el.insertAdjacentHTML("beforeend", html));
+  parts.forEach((part, i) => walls[i].el.append(part));
+}
+const kept = new Map(), mould = document.createElement("template");
+function made(r, html) {                                // a card that looks the same as last time is moved, not built again
+  const id = r.id || [r.app, r.date, r.device, r.stars].join(), was = kept.get(id); let el = was?.el;
+  if (was?.html !== html) { mould.innerHTML = html; kept.set(id, { html, el: el = mould.content.firstElementChild }); }
+  if (r.id) el.classList.toggle("on", r.id === open);
+  return el;
 }
 const guess = (r, wide) => { const t = english(r), line = (text, px) => Math.ceil(text.length * px / (wide - (app ? 0 : 42))); return 74 + (t.title ? 29 : 7) + line(t.body, 7.2) * 22 + (r.version || r.device ? 24 : 0) + (r.reply ? 9 + line(r.reply.text + " ".repeat(14), 7) * 21 : 44) + (r.translation ? 24 : 0); };
 
@@ -450,7 +463,7 @@ function form(r) {
 }
 function redo(id) {                                     // draw one card again
   const r = D.reviews.find((x) => x.id === id), el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
-  if (r && el) { el.outerHTML = card(r); count(); }
+  if (r && el) { el.replaceWith(made(r, card(r))); count(); }
 }
 
 function nothing() {
@@ -482,12 +495,22 @@ const subject = (key) => key === "all" ? { key, name: "All apps", t: total(""), 
 function drawDeck() {
   const list = app ? rated().filter((a) => a.key === app).map((a) => a.key) : rated().length > 1 ? ["all", ...rated().map((a) => a.key)] : rated().map((a) => a.key);
   $("deck").hidden = !list.length;
-  $("deck").innerHTML = list.map((key) => {
-    const a = subject(key), t = a.t, art = (key === "all" ? D.apps : [a]).filter((x) => x.icon).slice(0, 4);
-    const back = `background-image:${art.map((x) => `url('${esc(x.icon)}')`).join(",")}` + (key === "all" ? `;background-size:104px;background-position:${art.map((_, i) => `${i * 33}% 50%`).join(",")}` : "");
+  if (!put($("deck"), list.map((key) => {
+    const a = subject(key), t = a.t;
     const stores = app ? ["ios", "android"].map((s) => [STORE[s], total(key, s)]).filter(([, v]) => v.count) : [];
-    return `<button data-share="${esc(key)}" class="deal-in ${app ? "solo" : ""}" title="Share this rating"><i style="${back}"></i>${key === "all" ? folder() : icon(a)}<span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}${app ? "" : GIVE}</span><b>${t.avg.toFixed(1)}</b>${stores.map(([n, v]) => `<span><strong>${v.avg.toFixed(1)}</strong>${n}, ${v.count.toLocaleString()}</span>`).join("")}${app ? `<em>Share ${GIVE}</em>` : ""}</button>`;
-  }).join("");
+    return `<button data-share="${esc(key)}" class="deal-in ${app ? "solo" : ""}" title="Share this rating"><i></i>${key === "all" ? folder() : icon(a)}<span><strong>${esc(a.name)}</strong>${plural(t.count, "rating", "ratings")}${app ? "" : GIVE}</span><b>${t.avg.toFixed(1)}</b>${stores.map(([n, v]) => `<span><strong>${v.avg.toFixed(1)}</strong>${n}, ${v.count.toLocaleString()}</span>`).join("")}${app ? `<em>Share ${GIVE}</em>` : ""}</button>`;
+  }).join(""))) return;
+  for (const el of $("deck").children) backdrop(el.dataset.share, el.offsetWidth + 28, el.offsetHeight + 28).then((url) => el.firstChild.style.backgroundImage = `url(${url})`);
+}
+/* The artwork behind a tile, blurred once into a tiny picture. The same blur in CSS is worked out again and again, in memory of its own. */
+const soft = {};
+function backdrop(key, w, h) {
+  return soft[key + w] ||= (async () => {
+    const all = key === "all", art = (await Promise.all((all ? D.apps.slice(0, 4) : D.apps.filter((a) => a.key === key)).map((a) => a.icon && picture(a.icon)))).filter(Boolean).reverse();      // the first one ends up on top
+    const k = 5, c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }), s = (all ? 104 : w * 1.18) / k; c.width = Math.round(w / k); c.height = Math.round(h / k);
+    for (const f of ["none", `blur(${9 / k}px) saturate(1.5)`]) { g.filter = f; art.forEach((img, i) => g.drawImage(img, all ? (c.width - s) * (art.length - 1 - i) * .33 : (c.width - s) / 2, (c.height - s) / 2, s, s)); if (all && f === "none") g.clearRect(0, 0, c.width, c.height); }
+    return c.toDataURL();
+  })();
 }
 
 const picture = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -555,9 +578,10 @@ function pane(g, imgs, b) {
     for (let q = 0; q < 3; q++) { const frost = m + (B[p + q] - m) * 1.45; O[i + q] = (S[p + q] * clear + frost * (1 - clear)) * dim * calm + shine; }
     O[i + 3] = 255;
   }
-  const lay = sheet2d(b.w, b.h); lay.putImageData(out, 0, 0);
+  const lay = sheet2d(b.w, b.h); lay.putImageData(out, 0, 0); const spent = [sharp, tiny, soft, lay];
   g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 90; g.shadowOffsetY = 40; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); g.fillStyle = "#000"; g.fill(); g.restore();
   g.save(); g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, b.r); g.clip(); g.imageSmoothingQuality = "high"; g.drawImage(lay.canvas, b.x, b.y); g.restore();
+  for (const x of spent) x.canvas.width = x.canvas.height = 0;            // give the memory back now, not when the browser gets to it
   const e = g.createLinearGradient(b.x, b.y, b.x + b.w * .7, b.y + b.h); e.addColorStop(0, "rgba(255,255,255,.75)"); e.addColorStop(.3, "rgba(255,255,255,.16)"); e.addColorStop(.7, "rgba(255,255,255,.1)"); e.addColorStop(1, "rgba(255,255,255,.55)");
   g.beginPath(); g.roundRect(b.x + .75, b.y + .75, b.w - 1.5, b.h - 1.5, b.r); g.strokeStyle = e; g.lineWidth = 1.5; g.stroke();
 }
@@ -642,10 +666,10 @@ async function ask(path, body) {
 }
 async function load() {
   try {
-    const res = await fetch("/api/reviews", { headers: tag ? { "If-None-Match": tag } : {} });
+    const res = await (first || fetch("/api/reviews", { headers: tag ? { "If-None-Match": tag } : {} })); first = null;
     if (res.status === 304) return;                     // nothing new, so nothing is drawn again
     D = { apps: [], reviews: [], ratings: {}, quiet: [], errors: {}, templates: [], ...await res.json() }; tag = res.headers.get("ETag");
-  } catch { D.errors = { page: "Review desk isn't running. Start it with: python3 server.py" }; tag = ""; }
+  } catch { first = null; D.errors = { page: "Review desk isn't running. Start it with: python3 server.py" }; tag = ""; }
   render(started);
   if (!started) go(decodeURIComponent(location.hash.slice(1)));
   started = true;
@@ -705,6 +729,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "j" && rows[0]?.id) go(rows[Math.min(at + 1, rows.length - 1)].id);
   if (e.key === "k" && rows[0]?.id) go(rows[Math.max(at - 1, 0)].id);
 });
+addEventListener("scroll", () => $("bar").classList.toggle("over", scrollY > 4), { passive: true });
 const end = new IntersectionObserver((seen) => { if (seen.at(-1).isIntersecting && drawn && drawn < rows.length) { more(12); end.unobserve($("end")); end.observe($("end")); } }, { rootMargin: "700px" });
 end.observe($("end"));
 
