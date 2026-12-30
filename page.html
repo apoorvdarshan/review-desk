@@ -434,6 +434,8 @@ function tap(r) {
   return `<div class="tap">${app ? "" : icon(appOf(r))}${starRow(r.stars)}<span>${about.charAt(0).toUpperCase() + about.slice(1)}</span><time datetime="${esc(r.date)}">${day(r.date)}</time></div>`;
 }
 
+const about = ({ issue: i }) => i.told ? `is solved, and the reply says so since version ${esc(i.told)}` : i.closed === "completed" ? "is solved. The reply is updated once the fix is in the store"
+  : i.closed ? "was closed without a change" : i.public ? "is public, so the reply can link it" : "is in a private repo, so the reply never links it";
 function card(r) {
   const a = appOf(r), t = english(r), from = country(r.country), late = r.store === "android" && Date.now() - new Date(r.date) > 7 * 864e5;
   const facts = [r.version && "Version " + r.version, (r.device || "").replace(/^\S+ \((.+)\)$/, "$1"), r.android_api && android(r.android_api)].filter(Boolean).join(", ");
@@ -446,8 +448,8 @@ function card(r) {
     ${r.translation ? `<details><summary>Translated from ${esc(spoken(r))}</summary><p dir="auto" lang="${lang}">${r.title ? `<b>${esc(r.title)}</b>\n` : ""}${esc(r.body)}</p></details>` : ""}
     ${(r.before || []).length ? `<details><summary>Edited, see the earlier version</summary>${[...r.before].reverse().map((b) => `<p>${starRow(b.stars)} ${dayLong(b.date)}\n${esc([b.title, b.body].filter(Boolean).join("\n"))}</p>`).join("")}</details>` : ""}
     ${facts ? `<p class="facts">${esc(facts)}</p>` : ""}
-    ${r.issue ? `<p class="note"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a> ${r.issue.public ? "is public, so the reply can link it" : "is in a private repo, so the reply never links it"}</p>` : ""}
-    ${r.reply ? `<div class="answer">${BACK}<div><p dir="auto">${esc(r.reply.text.trim())}<span>${by}${r.reply.date ? ", " + day(r.reply.date) : ""}${r.reply.state === "publishing" ? ", still being published" : ""}</span></p>${r.reply.translation ? `<p>${esc(r.reply.translation.text)}</p>` : ""}</div></div>` : ""}
+    ${r.issue ? `<p class="note"><a href="${esc(r.issue.url)}" target="_blank" rel="noreferrer">Issue #${esc(r.issue.url.split("/").pop())}</a> ${about(r)}</p>` : ""}
+    ${r.reply ? `<div class="answer">${BACK}<div><p dir="auto">${esc(r.reply.text.trim())}<span>${by}${r.reply.date ? ", " + day(r.reply.date) : ""}${r.reply.edited ? ", edited" : ""}${r.reply.state === "publishing" ? ", still being published" : ""}</span></p>${r.reply.translation ? `<p>${esc(r.reply.translation.text)}</p>` : ""}</div></div>` : ""}
     ${r.status === "changed" ? `<p class="note"><b>The rating dropped after this reply.</b> Edit the reply in ${r.store === "ios" ? "App Store Connect" : "Play Console"} so it fits.</p>` : ""}
     ${r.status === "removed" ? `<p class="note">Deleted from ${onStore(r.store)}, so it doesn't count in the ratings</p>` : r.reply ? ""
       : late ? `<p class="note">Google only takes replies here in the first 7 days. ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer">Answer it in Play Console</a>` : "Answer it in Play Console."}</p>`

@@ -46,7 +46,7 @@ def payload():
     for rid, rec in data["reviews"].items():
         key, store, _ = rid.split(":", 2)
         if key in known:
-            reviews.append({"id": rid, "app": key, "store": store, "status": desk.status(rec),
+            reviews.append({"id": rid, "app": key, "store": store, "status": desk.status(rec), "solved": desk.solved(rec),
                             **{k: v for k, v in rec.items() if k != "seen_change"}})
     reviews.sort(key=lambda r: desk.when(r["date"]), reverse=True)
     templates = json.loads((HERE / "templates/replies.json").read_text())

@@ -232,6 +232,56 @@ class Desk(unittest.TestCase):
                 self.assertEqual(json.loads(base64.urlsafe_b64decode(claims + "==")), {"iss": "me"})
                 self.assertEqual(len(raw), 64 if elliptic else 256)
 
+    def test_a_reply_is_updated_once_when_the_fix_is_live(self):
+        url, github, live = "https://github.com/me/shut/issues/4", {"state": "OPEN", "stateReason": ""}, ["1.0"]
+        answer = lambda *args: subprocess.CompletedProcess(args, 0, json.dumps(github), "")
+        with mock.patch.object(desk, "gh", answer), mock.patch.object(desk, "live_version", lambda *a: live[0]):
+            self.listed("shut:ios", [("9", rec(stars=2))])
+            with self.assertRaisesRegex(desk.DeskError, "not an issue of"):
+                desk.open_issue(CFG, "shut:ios:9", None, None, False, "https://github.com/other/one/issues/4")
+            desk.open_issue(CFG, "shut:ios:9", None, None, False, url)
+            desk.post_reply(CFG, "shut:ios:9", "Sorry! It is logged.", "agent")
+            first = {"text": "Sorry! It is logged.", "date": "2026-12-02T00:00:00Z", "state": "live"}
+            rows = lambda: [("9", rec(stars=2, reply=dict(first)))]
+            self.listed("shut:ios", rows())
+            self.assertEqual(desk.pending(CFG), [])
+            with self.assertRaisesRegex(desk.DeskError, "only edits its own reply"):
+                desk.post_reply(CFG, "shut:ios:9", "It works now.", "agent", edit=True)
+            github.update(state="CLOSED", stateReason="NOT_PLANNED")
+            self.listed("shut:ios", rows())
+            self.assertEqual(desk.pending(CFG), [])
+            github.update(stateReason="COMPLETED")
+            self.listed("shut:ios", rows())
+            self.assertIn("issue is solved", desk.pending(CFG)[0]["needs"])
+            desk.wait(CFG, "shut:ios:9")                              # 1.0 doesn't have it yet
+            self.listed("shut:ios", rows())
+            self.assertEqual(desk.pending(CFG), [])
+            live[0] = "1.1"
+            self.listed("shut:ios", rows())
+            self.assertEqual(len(desk.pending(CFG)), 1)
+            desk.post_reply(CFG, "shut:ios:9", "It works in 1.1 now.", "agent", edit=True)
+            live[0] = "1.2"
+            self.listed("shut:ios", rows())                           # the store is slow and still lists the old text
+        after = desk.read_archive()["reviews"]["shut:ios:9"]
+        self.assertEqual((after["reply"]["text"], after["reply"]["by"], after["issue"]["told"]), ("It works in 1.1 now.", "agent", "1.1"))
+        self.assertEqual((desk.pending(CFG), len(self.sent)), ([], 2))
+        with self.assertRaisesRegex(desk.DeskError, "only edits its own reply"):
+            desk.post_reply(CFG, "shut:ios:9", "And again.", "agent", edit=True)
+
+    def test_an_agent_leaves_the_owners_reply_alone(self):
+        self.listed("shut:ios", [("9", rec(reply={"text": "Mine", "date": "2026-12-02T00:00:00Z", "state": "live"}))])
+        with desk.archive() as data:
+            data["reviews"]["shut:ios:9"]["issue"] = {"url": "x", "closed": "completed", "live": "1.1"}
+        self.assertEqual(desk.pending(CFG), [])
+        with self.assertRaisesRegex(desk.DeskError, "only edits its own reply"):
+            desk.post_reply(CFG, "shut:ios:9", "New", "agent", edit=True)
+
+    def test_google_play_live_version(self):
+        shown = lambda name, code, state: {"releaseName": name, "activeArtifacts": [{"versionCode": code}], "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_" + state}
+        answer = {"releases": [shown("1.0", 9, "PUBLISHED"), shown("1.2", 11, "IN_REVIEW"), shown("1.1", 10, "PUBLISHED")]}
+        with mock.patch.object(desk, "call", lambda *a: answer):
+            self.assertEqual(desk.live_version(CFG, OPEN, "android"), "1.1")
+
 
 if __name__ == "__main__":
     unittest.main()

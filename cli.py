@@ -6,7 +6,7 @@
   review-desk doctor     check the config, keys and access to every app
   review-desk --version
 
-These work as they do with python3 desk.py: sync, check, pending, issue, reply, skip, untranslated, translate.
+These work as they do with python3 desk.py: sync, check, pending, issue, reply, wait, skip, untranslated, translate.
 Keys and reviews stay in ~/.review-desk, or $REVIEW_DESK_DATA. $REVIEW_DESK_PORT changes the port.
 """
 import shutil
