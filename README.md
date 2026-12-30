@@ -82,8 +82,11 @@ What it does with each review:
 |---|---|
 | Praise | A personal reply in the reviewer's language, with an invite to your community if the app has one |
 | Bug or clear complaint | Opens a GitHub issue, then says sorry and that it will be taken care of, with the issue link |
-| Same, but the repo is private | Still opens the issue; the reply never links or mentions it |
-| Low rating without details | Asks what went wrong |
+| Asks for a missing feature, whatever the stars | Opens a GitHub issue, then says it is logged, with the issue link |
+| Asks for something the app already has | Says where to find it, without an issue |
+| Doesn't like paying | Says sorry and points to any free way to use the app, without an issue |
+| Any issue, when the repo is private | Still opens the issue; the reply never links or mentions it |
+| Too vague to act on | Asks what they would change, or what went wrong |
 | Spam or abuse | Leaves it alone and tells you |
 | Rating lowered after your reply | Leaves it alone and tells you |
 

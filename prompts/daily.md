@@ -26,10 +26,13 @@ If `desk.py` refuses a reply, it says why. Fix the text and try again; never wor
 | Review | Do |
 |---|---|
 | 4 or 5 stars, praise | Reply. |
-| 4 or 5 stars with a feature idea | If the app has a `community`, reply and invite them to share it there. If not, open an issue with `--feature`, then reply. |
 | Any stars, reports a bug | Open an issue, then reply. |
-| 1 to 3 stars, missing feature or clear complaint | Open an issue (`--feature` if it is a feature), then reply. |
-| 1 to 3 stars, nothing specific | No issue. Say sorry and ask what went wrong. |
+| Any stars, asks for something the app doesn't have | Open an issue with `--feature`, then reply. A community invite is extra, never instead of the issue. |
+| Asks for several things and the app has some of them | Open an issue for what is missing only. In the reply, say where to find the rest. |
+| Asks for something the app already has | No issue. Say where to find it. |
+| 1 to 3 stars, a complaint about something that could be changed in the app | Open an issue, then reply. |
+| Doesn't like paying, or the price | No issue. Say sorry, and tell them how to use the app without paying if `facts` says there is a way. |
+| A wish or complaint too vague to act on ("make it nicer") | No issue. Ask for the one thing they would change first. Low rating: say sorry first. |
 | Refund, charge or download trouble | Point to support.apple.com or support.google.com/googleplay. No issue unless the app is at fault. |
 | Abuse, spam, or not about the app | `skip`, and tell the owner so they can report it to the store. |
 | "edited down after your reply" | Never reply. `skip`, and tell the owner: the rating dropped and the old reply still shows. |
@@ -46,6 +49,8 @@ If `desk.py` refuses a reply, it says why. Fix the text and try again; never wor
 - Never say something is fixed, give a date, deny the problem, blame the person, mention ratings, or promise that
   anything stays free. Check `facts` before saying what the app does.
 - Bad reviews: sorry first, no jokes.
+- Requests and problems, whatever the stars: take them seriously. Answer the request itself first, plainly: what is logged, or
+  where to find it. No jokes about it, and no "tell us more" in place of an answer.
 
 ### Sound like a person, not a template
 
@@ -82,8 +87,11 @@ yet, including the replies you just posted. Write a JSON list to a temporary fil
 
 ## The issue
 
+- Is it worth one? Only when a developer could do something with it: a bug, a missing feature, or a clear change. Check
+  `facts` first, so nobody is asked to build what is already there.
 - Search first: `gh issue list -R REPO --state all --search "words"`. If an open issue already covers it, don't open
-  another; link that one if the repo is public.
+  another; link that one if the repo is public. If it was closed as not planned, don't open it again and don't say it is
+  logged. If it was closed as completed, open a new one only when the review shows that it still isn't right.
 - Title in English, starting with `Bug:` or `Feature:`.
 - Body: "Reported in an App Store review (3 stars, date)" or the Google Play equivalent, the review quoted, an English
   translation if needed, app version and device if known, and what is still unknown. Only facts from the review.
